@@ -15,7 +15,7 @@ On load, the game starts in Demo mode, playing a repeating scripted chase along 
 
 - Camera schedule in Demo mode: chase view from ahead of the car at 0 seconds, satellite view at 5.5 seconds, and a fixed roadside camera on the seawall side at 8 seconds.
 - Looping: a demo run ends and restarts after every chasing vehicle passes the roadside camera or after 30 seconds.
-- Starting live play: click or tap `Play`, or press any key except `M`. Pressing `M` (or tapping `Sound` on a touch screen) activates or mutes audio while keeping Demo mode active.
+- Starting live play: click or tap `Play`, or press any key except `M`, `N`, or (while Cheat mode is active) `L`. Pressing `M` (or tapping `Sound` on a touch screen) activates or mutes audio, pressing `N` changes the radio song, and pressing `L` in Cheat mode toggles day and night while keeping Demo mode active.
 - Returning to Demo mode: press `R` or tap `Restart`.
 
 ## The Island
@@ -81,7 +81,8 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 ## Cameras
 
 - Chase camera: tracks behind the actor, flips to look ahead when reversing faster than 5.0 mph (2.2 m/s), pulls inward to avoid clipping inside buildings, and stays at least 2.0 ft (0.61 m) above water level.
-- Satellite camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun is hidden while clouds remain visible, and distance haze is reduced.
+- Satellite camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun, moon, and stars are hidden while clouds remain visible, and distance haze is reduced.
+- Day and night mode: on page load, the game chooses day (6:00 AM to 6:00 PM local time) or night (6:00 PM to 6:00 AM local time) from the local clock. While Cheat mode is active, press `L` or click/tap `Night` / `Day` in the top-right bar to switch between day and night. Night mode darkens the sky and ambient lighting, displays a low moon above the southeast ocean horizon with a shimmering water reflection and starfield, and highlights glowing building windows, streetlamp pools, car headlight beams, taillights, and police siren ground glow.
 - Camera orbit: dragging horizontally rotates the camera around the actor. Releasing the drag smoothly returns the camera behind the actor.
 
 ## Audio and Car Radio
@@ -103,6 +104,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Enter / exit / commandeer vehicle | `E` |
 | Keyboard | Toggle chase / satellite view | `C` |
 | Keyboard | Toggle mute | `M` |
+| Keyboard | Toggle day / night (in Cheat mode) | `L` |
 | Keyboard | Pause / resume (or release pointer lock) | `Esc` |
 | Keyboard | Return to Demo mode | `R` |
 | Keyboard | Next radio song (in working car) | `N` |
@@ -118,6 +120,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Touch | Toggle view | Bottom-right `Satellite` / `Chase` button |
 | Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
+| Mouse / Touch | Toggle day / night (in Cheat mode) | Top-right `Night` / `Day` button |
 
 Note on mouse steering: pressing a keyboard steering or throttle key hands that axis back to keyboard control until the mouse moves again.
 

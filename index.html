@@ -493,6 +493,7 @@
       <button id="btn-sound" type="button" class="touch-btn bar-btn">Sound</button>
       <button id="btn-skip" type="button" class="touch-btn bar-btn" hidden>Next Song</button>
       <button id="btn-help" type="button" class="touch-btn bar-btn" aria-label="Toggle controls help" hidden>?</button>
+      <button id="btn-time" type="button" class="touch-btn bar-btn" hidden>Night</button>
       <button id="btn-tough" type="button" class="touch-btn bar-btn" hidden>Cheat</button>
       <div id="touch-bar" class="touch-only" aria-label="Game controls">
         <button id="btn-pause" type="button" class="touch-btn bar-btn">Pause</button>
@@ -506,7 +507,7 @@
     <b>Shift</b> sprint · <b>Space</b> handbrake · <b>C</b> chase / satellite view<br>
     <b>Mouse up/down</b> gas / brake (walk / back) · <b>Mouse left/right</b> steer / turn<br>
     <b>Left click</b> chase / satellite view · <b>Right hold</b> handbrake<br>
-    <b>Middle-drag</b> look · <b>Double-click</b> capture mouse · <b>Esc</b> release / pause · <b>R</b> restart · <b>N</b> next song · <b>M</b> <span id="sound-state">mute</span> · <b>H</b> help
+    <b>Middle-drag</b> look · <b>Double-click</b> capture mouse · <b>Esc</b> release / pause · <b>R</b> restart · <b>N</b> next song · <span id="time-help" hidden><b>L</b> <span id="time-state">night</span> · </span><b>M</b> <span id="sound-state">mute</span> · <b>H</b> help
   </div>
 
   <div id="touch-steer" aria-label="Move and steer joystick">
@@ -670,7 +671,17 @@ const TRACK_SOUTH_BANK_ANGLE = 18 * Math.PI / 180;
 const TRACK_START_POS = { x: TRACK_CENTER_X - TRACK_MID_RADIUS, z: TRACK_CENTER_Z - 4, a: 0 };
 
 const SKY_COLOR = [0.56, 0.77, 0.94];
+const NIGHT_SKY_COLOR = [0.03, 0.05, 0.12];
 const SUN_DIR = [0.52, 0.34, -0.78];
+// Moon hangs close to the southeast ocean horizon (~4.6 deg elevation) so
+// drivers on the south and east shores see it and its reflection on the water.
+const MOON_RAW_DIR = [0.52, 0.08, -0.85];
+const MOON_RAW_LEN = Math.hypot(MOON_RAW_DIR[0], MOON_RAW_DIR[1], MOON_RAW_DIR[2]);
+const MOON_DIR = [
+  MOON_RAW_DIR[0] / MOON_RAW_LEN,
+  MOON_RAW_DIR[1] / MOON_RAW_LEN,
+  MOON_RAW_DIR[2] / MOON_RAW_LEN,
+];
 
 const PALETTE = {
   asphalt: hexToRgb('414252'),
@@ -694,7 +705,12 @@ const PALETTE = {
   beacon: hexToRgb('ffd077'),
   sunCore: hexToRgb('fff9d6'),
   sunHalo: hexToRgb('ffd175'),
+  moonCore: hexToRgb('f4f7ff'),
+  moonMare: hexToRgb('e1e7f5'),
   cloud: hexToRgb('f6f8fc'),
+  nightCloud: hexToRgb('1e2a45'),
+  starWarm: hexToRgb('fff3d6'),
+  starCool: hexToRgb('cfe0ff'),
   sirenRedOn: hexToRgb('ff4680'),
   sirenRedOff: hexToRgb('64324f'),
   sirenBlueOn: hexToRgb('55aaff'),
@@ -867,6 +883,16 @@ function pushTri(mesh, x0, y0, z0, x1, y1, z1, x2, y2, z2, r, g, b) {
   mesh.len = o;
 }
 
+function pushGradTri(mesh, x0, y0, z0, r0, g0, b0, x1, y1, z1, r1, g1, b1, x2, y2, z2, r2, g2, b2) {
+  mesh.ensure(18);
+  const buf = mesh.data;
+  let offset = mesh.len;
+  buf[offset++] = x0; buf[offset++] = y0; buf[offset++] = z0; buf[offset++] = r0; buf[offset++] = g0; buf[offset++] = b0;
+  buf[offset++] = x1; buf[offset++] = y1; buf[offset++] = z1; buf[offset++] = r1; buf[offset++] = g1; buf[offset++] = b1;
+  buf[offset++] = x2; buf[offset++] = y2; buf[offset++] = z2; buf[offset++] = r2; buf[offset++] = g2; buf[offset++] = b2;
+  mesh.len = offset;
+}
+
 function pushQuad(mesh, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, r, g, b) {
   mesh.ensure(36);
   const d = mesh.data;
@@ -994,6 +1020,14 @@ const MOUSE_THROTTLE_DEADZONE = 0.16;
 const ENTER_CAR_DISTANCE = 14 * FOOT_TO_M;
 const ENTER_CAR_MAX_SPEED = 45 * MPH_TO_MPS;
 
+const DAY_START_HOUR = 6;
+const NIGHT_START_HOUR = 18;
+
+function isLocalNight(nowDate) {
+  const hour = nowDate.getHours();
+  return hour < DAY_START_HOUR || hour >= NIGHT_START_HOUR;
+}
+
 const game = {
   player: null,
   car: null,
@@ -1028,6 +1062,7 @@ const game = {
   // null, or the victory celebration sequence in progress.
   celebration: null,
   cheatUsedInRun: false,
+  night: isLocalNight(new Date()),
 };
 
 // Cheat codes, typed as words during play. They stay on across restarts.
@@ -1849,20 +1884,26 @@ const sound = {
         musicBus.gain.value = 0;
         musicBus.connect(master);
 
+        const musicPlayer = window.AudioEngine
+          ? window.AudioEngine.createPlayer({
+              audioCtx: ctx,
+              destination: musicBus,
+              volume: 1.0,
+              onStateChange: null,
+              onError: null,
+              onSongEnd: () => { this.advanceRadioSong(); },
+            })
+          : null;
+        const engine = makeLoop('sawtooth', 48, 210);
+        const siren = makeLoop('triangle', 700, 1900);
+
         this.ctx = ctx;
         this.master = master;
         this.musicBus = musicBus;
-        this.musicPlayer = window.AudioEngine.createPlayer({
-          audioCtx: ctx,
-          destination: musicBus,
-          volume: 1.0,
-          onStateChange: null,
-          onError: null,
-          onSongEnd: () => { this.advanceRadioSong(); },
-        });
+        this.musicPlayer = musicPlayer;
         this.noise = noise;
-        this.engine = makeLoop('sawtooth', 48, 210);
-        this.siren = makeLoop('triangle', 700, 1900);
+        this.engine = engine;
+        this.siren = siren;
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -2121,7 +2162,7 @@ const sound = {
       const keepDemoRadio = game.demo && this.wasDemo && Boolean(this.radio);
       this.radioCar = runningCar;
       this.wasDemo = game.demo;
-      this.radio = !runningCar ? null
+      this.radio = !runningCar || !window.AudioEngine ? null
         : keepDemoRadio ? this.radio
         : game.demo ? window.AudioEngine.getSongById(DEMO_RADIO_SONG_ID)
         : runningCar.police ? window.AudioEngine.getSongById(POLICE_RADIO_SONG_ID)
@@ -2844,8 +2885,23 @@ function cube(floats) {
   box(floats, 0, 0, 0, 1, 1, 1, SLOT_BODY);
 }
 
+const DISC_SEGMENTS = 24;
+function disc(floats) {
+  for (let seg = 0; seg < DISC_SEGMENTS; seg++) {
+    const angle0 = (seg / DISC_SEGMENTS) * TAU;
+    const angle1 = ((seg + 1) / DISC_SEGMENTS) * TAU;
+    const x0 = Math.cos(angle0) * 0.5;
+    const y0 = Math.sin(angle0) * 0.5;
+    const x1 = Math.cos(angle1) * 0.5;
+    const y1 = Math.sin(angle1) * 0.5;
+    vertex(floats, 0, 0, 0, SLOT_BODY, 1, 0);
+    vertex(floats, x1, y1, 0, SLOT_BODY, 1, 0);
+    vertex(floats, x0, y0, 0, SLOT_BODY, 1, 0);
+  }
+}
+
 const TEMPLATE_BUILDERS = {
-  sedan, police, slick, wreck, human, humanShadow, lampEast: lamp(1), lampWest: lamp(-1), cube,
+  sedan, police, slick, wreck, human, humanShadow, lampEast: lamp(1), lampWest: lamp(-1), cube, disc,
 };
 
 function buildTemplates() {
@@ -4950,18 +5006,92 @@ const perf = {
 
 const view = { camAngle: 0 };
 
-const SKY_GLSL = `vec3(${SKY_COLOR[0]}, ${SKY_COLOR[1]}, ${SKY_COLOR[2]})`;
+const PASS_STATIC = 0;
+const PASS_INSTANCED = 1;
+const PASS_SKY = 2;
+const PASS_GLOW = 3;
 
 // Fog is computed per pixel, so a large triangle fogs correctly across its area.
 const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform float uFogScale;
+uniform vec3 uSkyColor;
+uniform float uNight;
+uniform float uTime;
+uniform vec3 uMoonDir;
+uniform float uWaterY;
+uniform float uPass;
 in vec3 vColor;
 in vec3 vRel;
+in vec3 vWorldPos;
+in float vLightsOff;
 out vec4 outColor;
 void main() {
-  float fog = smoothstep(105.0, 460.0, length(vRel)) * uFogScale;
-  outColor = vec4(mix(vColor, ${SKY_GLSL}, fog), 1.0);
+  float dist = length(vRel);
+  float fog = smoothstep(105.0, 460.0, dist) * uFogScale;
+  if (uPass > 2.5) {
+    outColor = vec4(vColor * (1.0 - fog), 1.0);
+    return;
+  }
+
+  vec3 color = vColor;
+  vec3 fogColor = uSkyColor;
+
+  if (uNight > 0.5 && uPass < 1.5) {
+    vec3 viewDir = vRel / max(dist, 0.001);
+    vec2 viewXZ = normalize(vec2(viewDir.x, viewDir.z) + vec2(0.0001));
+    vec2 moonXZ = normalize(vec2(uMoonDir.x, uMoonDir.z));
+    float moonHorizonAlign = max(dot(viewXZ, moonXZ), 0.0);
+    fogColor = uSkyColor + vec3(0.05, 0.075, 0.13) * pow(moonHorizonAlign, 4.0);
+
+    bool isStatic = uPass < 0.5;
+    bool isWater = isStatic && vWorldPos.y <= uWaterY + 0.02 && vWorldPos.y >= uWaterY - 0.25;
+    if (isWater) {
+      vec3 nightWater = color * vec3(0.11, 0.17, 0.28);
+      float detailFade = smoothstep(380.0, 55.0, dist);
+      float waveA = sin(vWorldPos.x * 0.20 + vWorldPos.z * 0.16 + uTime * 1.35);
+      float waveB = sin(vWorldPos.x * 0.47 - vWorldPos.z * 0.37 - uTime * 2.05) * (0.4 + 0.6 * detailFade);
+      float waveC = sin(vWorldPos.x * 1.05 + vWorldPos.z * 0.83 + uTime * 3.10) * detailFade;
+      float rippleX = waveA * 0.032 + waveB * 0.022 + waveC * 0.012;
+      float rippleZ = waveA * 0.028 - waveB * 0.024 + waveC * 0.014;
+      vec3 waterNormal = normalize(vec3(rippleX, 1.0, rippleZ));
+      vec3 reflDir = reflect(viewDir, waterNormal);
+      float specAlign = max(dot(reflDir, uMoonDir), 0.0);
+      float shimmerBand = 0.55 + 0.45 * sin(vWorldPos.x * 0.38 - vWorldPos.z * 0.52 + uTime * 2.6 + waveA * 1.4);
+      float coreGlint = pow(specAlign, 180.0) * (1.25 + 0.45 * waveC);
+      float pathGlow = pow(specAlign, 28.0) * 0.58 * shimmerBand;
+      float broadSheen = pow(moonHorizonAlign, 6.0) * (0.08 + 0.04 * waveA);
+      vec3 moonReflColor = vec3(0.90, 0.94, 1.0) * coreGlint
+        + vec3(0.58, 0.70, 0.92) * pathGlow
+        + vec3(0.20, 0.30, 0.50) * broadSheen;
+      float waterFog = fog * 0.72;
+      color = mix(nightWater, fogColor, waterFog) + moonReflColor * (1.0 - waterFog * 0.55);
+      outColor = vec4(min(color, vec3(1.0)), 1.0);
+      return;
+    }
+
+    bool isEmissive = false;
+    if (isStatic) {
+      bool isLitWindow = vWorldPos.y > 1.2 && color.r > 0.55 && color.g > 0.40 && (color.r - color.b) > 0.18;
+      bool isBeacon = vWorldPos.y > 0.06 && color.r > 0.68 && color.g > 0.52 && color.b < 0.55;
+      isEmissive = isLitWindow || isBeacon;
+    } else {
+      bool lightsOn = vLightsOff < 0.5;
+      bool isHeadlight = lightsOn && color.r > 0.86 && color.g > 0.82 && color.b > 0.70 && (color.r - color.b) > 0.08;
+      bool isLampBulb = vWorldPos.y > 3.5 && color.r > 0.60 && color.g > 0.45 && (color.r - color.b) > 0.20;
+      bool isRedLight = lightsOn && color.r > 0.80 && color.g < 0.35 && color.b < 0.60;
+      bool isBlueLight = color.b > 0.85 && color.r < 0.40 && color.g > 0.55;
+      isEmissive = isHeadlight || isLampBulb || isRedLight || isBlueLight;
+    }
+
+    if (isEmissive) {
+      color = min(color * 1.15, vec3(1.0));
+    } else {
+      color = color * vec3(0.24, 0.30, 0.44);
+    }
+  }
+
+  outColor = vec4(mix(color, fogColor, fog), 1.0);
 }`;
 
 const STATIC_VERTEX_SHADER = `#version 300 es
@@ -4971,10 +5101,14 @@ uniform mat4 uVP;
 uniform vec3 uEye;
 out vec3 vColor;
 out vec3 vRel;
+out vec3 vWorldPos;
+out float vLightsOff;
 void main() {
   gl_Position = uVP * vec4(aPos, 1.0);
   vColor = aColor;
   vRel = aPos - uEye;
+  vWorldPos = aPos;
+  vLightsOff = 0.0;
 }`;
 
 // A template vertex is scaled, its limb swung, turned by preYaw, rolled,
@@ -4996,6 +5130,8 @@ uniform mat4 uVP;
 uniform vec3 uEye;
 out vec3 vColor;
 out vec3 vRel;
+out vec3 vWorldPos;
+out float vLightsOff;
 vec3 yawTurn(vec3 p, float a) {
   float s = sin(a), c = cos(a);
   return vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
@@ -5013,14 +5149,24 @@ void main() {
   vec3 base = slot == 1 ? iColor1 : slot == 2 ? iColor2 : slot == 3 ? iColor3 : aColor.rgb;
   vColor = min(base * aColor.a, vec3(1.0));
   vRel = p - uEye;
+  vWorldPos = p;
+  vLightsOff = abs(aMeta.y) < 0.01 && iSwing > 0.5 ? 1.0 : 0.0;
   gl_Position = uVP * vec4(p, 1.0);
 }`;
 
 let gl = null;
 let renderCanvasEl = null;
 const surface = { width: 0, height: 0 };
-const staticDraw = { program: null, uVP: null, uEye: null, uFogScale: null, islandVao: null, islandVerts: 0, fxVao: null, fxBuffer: null };
-const instancedDraw = { program: null, uVP: null, uEye: null, uFogScale: null, vao: null, instanceBuffer: null };
+const staticDraw = {
+  program: null, uVP: null, uEye: null, uFogScale: null, uSkyColor: null,
+  uNight: null, uTime: null, uMoonDir: null, uWaterY: null, uPass: null,
+  islandVao: null, islandVerts: 0, fxVao: null, fxBuffer: null, glowVao: null, glowBuffer: null,
+};
+const instancedDraw = {
+  program: null, uVP: null, uEye: null, uFogScale: null, uSkyColor: null,
+  uNight: null, uTime: null, uMoonDir: null, uWaterY: null, uPass: null,
+  vao: null, instanceBuffer: null,
+};
 
 const STATIC_VERTEX_BYTES = 24;
 const TEMPLATE_VERTEX_BYTES = TEMPLATE_FLOATS * 4;
@@ -5055,6 +5201,12 @@ function linkProgram(vertexSource, target) {
   target.uVP = gl.getUniformLocation(program, 'uVP');
   target.uEye = gl.getUniformLocation(program, 'uEye');
   target.uFogScale = gl.getUniformLocation(program, 'uFogScale');
+  target.uSkyColor = gl.getUniformLocation(program, 'uSkyColor');
+  target.uNight = gl.getUniformLocation(program, 'uNight');
+  target.uTime = gl.getUniformLocation(program, 'uTime');
+  target.uMoonDir = gl.getUniformLocation(program, 'uMoonDir');
+  target.uWaterY = gl.getUniformLocation(program, 'uWaterY');
+  target.uPass = gl.getUniformLocation(program, 'uPass');
 }
 
 function createStaticVao(buffer) {
@@ -5097,9 +5249,11 @@ function pushInstance(list, x, y, z, yaw, pitch, roll, preYaw, sx, sy, sz, c1, c
 let sceneLists = null;
 let sceneListArray = null;
 let skyList = null;
+let moonList = null;
 let lists = null;
 let uploadData = new Float32Array(INSTANCE_FLOATS * 1024);
 const fxMesh = createMeshBuilder(4096);
+const glowMesh = createMeshBuilder(4096);
 
 function initRenderer(canvas, islandMesh) {
   renderCanvasEl = canvas;
@@ -5117,6 +5271,8 @@ function initRenderer(canvas, islandMesh) {
   staticDraw.islandVao = createStaticVao(islandBuffer);
   staticDraw.fxBuffer = gl.createBuffer();
   staticDraw.fxVao = createStaticVao(staticDraw.fxBuffer);
+  staticDraw.glowBuffer = gl.createBuffer();
+  staticDraw.glowVao = createStaticVao(staticDraw.glowBuffer);
 
   const templates = buildTemplates();
   const templateBuffer = gl.createBuffer();
@@ -5150,13 +5306,21 @@ function initRenderer(canvas, islandMesh) {
     lampWest: createInstanceList(r.lampWest),
   };
   skyList = createInstanceList(r.cube);
+  moonList = createInstanceList(r.disc);
   sceneListArray = Object.values(sceneLists);
-  lists = [...sceneListArray, skyList];
+  lists = [...sceneListArray, skyList, moonList];
 
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.CULL_FACE);
   gl.cullFace(gl.BACK);
-  gl.clearColor(SKY_COLOR[0], SKY_COLOR[1], SKY_COLOR[2], 1);
+  const initialSky = game.night ? NIGHT_SKY_COLOR : SKY_COLOR;
+  gl.clearColor(initialSky[0], initialSky[1], initialSky[2], 1);
+}
+
+function hasHeadlightsOn(car) {
+  if (car.kind === 'wreck' || car.kind === 'parked') return false;
+  if (car.kind === 'cop') return car === game.car || game.cops.includes(car);
+  return true;
 }
 
 function pushCar(car) {
@@ -5183,7 +5347,8 @@ function pushCar(car) {
     red = active && flash ? PALETTE.sirenRedOn : PALETTE.sirenRedOff;
     blue = active && !flash ? PALETTE.sirenBlueOn : PALETTE.sirenBlueOff;
   }
-  pushInstance(list, car.x, groundY, car.z, car.a, pitch, roll, 0, 1, 1, 1, car.color, red, blue, 0);
+  const lightsOffFlag = hasHeadlightsOn(car) ? 0 : 1;
+  pushInstance(list, car.x, groundY, car.z, car.a, pitch, roll, 0, 1, 1, 1, car.color, red, blue, lightsOffFlag);
 }
 
 function pushHuman(person, shirtColor) {
@@ -5261,16 +5426,286 @@ function appendShoreFoam(mesh) {
 
 const SUN_DISTANCE = 620;
 const SUN_ANGLE = Math.atan2(SUN_DIR[0], SUN_DIR[2]);
+const MOON_DISTANCE = 620;
+const MOON_ANGLE = Math.atan2(MOON_DIR[0], MOON_DIR[2]);
+const MOON_PITCH = Math.asin(MOON_DIR[1]);
+const MOON_HALO_RADIUS = 72;
+const MOON_HALO_COLOR = [0.24, 0.31, 0.48];
+const MOON_DISC_SIZE = 44;
+const MOON_MARE_PATCHES = [
+  { right: -7.5, up: 6.0, size: 15 },
+  { right: 5.5, up: 7.5, size: 10 },
+  { right: 7.0, up: -3.5, size: 12 },
+  { right: -4.0, up: -7.0, size: 9 },
+];
+const STAR_DISTANCE = 680;
+const STAR_COUNT = 160;
+const STAR_MOON_EXCLUSION_DOT = 0.985;
+const NIGHT_SKY_FOG_SCALE = 0.05;
+
+const NIGHT_STARS = (() => {
+  const starList = [];
+  let state = 918273;
+  const nextRand = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  let attempts = 0;
+  while (starList.length < STAR_COUNT && attempts < STAR_COUNT * 4) {
+    attempts++;
+    const azimuth = nextRand() * TAU;
+    const elevation = 0.03 + nextRand() * 0.85;
+    const cosElev = Math.cos(elevation);
+    const dirX = Math.sin(azimuth) * cosElev;
+    const dirY = Math.sin(elevation);
+    const dirZ = Math.cos(azimuth) * cosElev;
+    const moonDot = dirX * MOON_DIR[0] + dirY * MOON_DIR[1] + dirZ * MOON_DIR[2];
+    if (moonDot > STAR_MOON_EXCLUSION_DOT) continue;
+    starList.push({
+      dirX,
+      dirY,
+      dirZ,
+      size: 1.5 + nextRand() * 1.4,
+      color: nextRand() < 0.4 ? PALETTE.starWarm : PALETTE.starCool,
+    });
+  }
+  return starList;
+})();
+
+const RADIAL_GLOW_SEGMENTS = 10;
+const MOON_HALO_SEGMENTS = 24;
+const LAMP_GLOW_RADIUS = 5.6;
+const LAMP_GLOW_COLOR = [0.22, 0.17, 0.085];
+const HEADLIGHT_PLAYER_LEN = 22;
+const HEADLIGHT_TRAFFIC_LEN = 14;
+const HEADLIGHT_PLAYER_COLOR = [0.24, 0.22, 0.15];
+const HEADLIGHT_TRAFFIC_COLOR = [0.13, 0.12, 0.08];
+const SIREN_GLOW_RADIUS = 6.8;
+const SIREN_RED_GLOW = [0.25, 0.04, 0.09];
+const SIREN_BLUE_GLOW = [0.04, 0.11, 0.27];
+
+function appendRadialGlow(mesh, centerX, centerY, centerZ, radius, color) {
+  const red = color[0], green = color[1], blue = color[2];
+  for (let seg = 0; seg < RADIAL_GLOW_SEGMENTS; seg++) {
+    const angle0 = (seg / RADIAL_GLOW_SEGMENTS) * TAU;
+    const angle1 = ((seg + 1) / RADIAL_GLOW_SEGMENTS) * TAU;
+    const x0 = centerX + Math.cos(angle0) * radius;
+    const z0 = centerZ + Math.sin(angle0) * radius;
+    const x1 = centerX + Math.cos(angle1) * radius;
+    const z1 = centerZ + Math.sin(angle1) * radius;
+    pushGradTri(
+      mesh,
+      centerX, centerY, centerZ, red, green, blue,
+      x1, centerY, z1, 0, 0, 0,
+      x0, centerY, z0, 0, 0, 0,
+    );
+  }
+}
+
+const HEADLIGHT_CLEARANCE = 0.10;
+const SIREN_GLOW_CLEARANCE = 0.12;
+// City sidewalks (0.18), park grass (0.21), and park walkways (0.23) sit above
+// groundHeightAt() === 0, so city light pools clear 0.23 just as human shadows do.
+const CITY_LAMP_GLOW_Y = 0.25;
+const CITY_HEADLIGHT_Y = 0.26;
+const CITY_SIREN_GLOW_Y = 0.27;
+
+function getCarFloorPlane(car) {
+  const sinYaw = Math.sin(car.a);
+  const cosYaw = Math.cos(car.a);
+  const groundY = groundHeightAt(car.x, car.z);
+  const hFwd = groundHeightAt(car.x + sinYaw * 1.8, car.z + cosYaw * 1.8);
+  const hBack = groundHeightAt(car.x - sinYaw * 1.8, car.z - cosYaw * 1.8);
+  const hRight = groundHeightAt(car.x + cosYaw * 1.0, car.z - sinYaw * 1.0);
+  const hLeft = groundHeightAt(car.x - cosYaw * 1.0, car.z + sinYaw * 1.0);
+  return {
+    sinYaw,
+    cosYaw,
+    groundY,
+    slopeFwd: (hFwd - hBack) / 3.6,
+    slopeRight: (hRight - hLeft) / 2.0,
+  };
+}
+
+function appendCarRadialGlow(mesh, car, plane, radius, color) {
+  const red = color[0], green = color[1], blue = color[2];
+  const centerY = plane.groundY === 0 ? CITY_SIREN_GLOW_Y : plane.groundY + SIREN_GLOW_CLEARANCE;
+  for (let seg = 0; seg < RADIAL_GLOW_SEGMENTS; seg++) {
+    const angle0 = (seg / RADIAL_GLOW_SEGMENTS) * TAU;
+    const angle1 = ((seg + 1) / RADIAL_GLOW_SEGMENTS) * TAU;
+    const right0 = Math.cos(angle0) * radius;
+    const fwd0 = Math.sin(angle0) * radius;
+    const right1 = Math.cos(angle1) * radius;
+    const fwd1 = Math.sin(angle1) * radius;
+    const x0 = car.x + plane.sinYaw * fwd0 + plane.cosYaw * right0;
+    const y0 = centerY + fwd0 * plane.slopeFwd + right0 * plane.slopeRight;
+    const z0 = car.z + plane.cosYaw * fwd0 - plane.sinYaw * right0;
+    const x1 = car.x + plane.sinYaw * fwd1 + plane.cosYaw * right1;
+    const y1 = centerY + fwd1 * plane.slopeFwd + right1 * plane.slopeRight;
+    const z1 = car.z + plane.cosYaw * fwd1 - plane.sinYaw * right1;
+    pushGradTri(
+      mesh,
+      car.x, centerY, car.z, red, green, blue,
+      x1, y1, z1, 0, 0, 0,
+      x0, y0, z0, 0, 0, 0,
+    );
+  }
+}
+
+const HEADLIGHT_BEAM_STEPS = 4;
+
+function appendHeadlightCone(mesh, car, plane) {
+  const isPlayerCar = car === game.car;
+  const frontDist = 2.35;
+  const beamLen = isPlayerCar ? HEADLIGHT_PLAYER_LEN : HEADLIGHT_TRAFFIC_LEN;
+  const nearHalf = 0.85;
+  const farHalf = isPlayerCar ? 4.6 : 3.2;
+  const color = isPlayerCar ? HEADLIGHT_PLAYER_COLOR : HEADLIGHT_TRAFFIC_COLOR;
+  const baseY = plane.groundY === 0 ? CITY_HEADLIGHT_Y : plane.groundY + HEADLIGHT_CLEARANCE;
+
+  const sampleBeamY = (worldX, worldZ, fwd, right) => {
+    const planeY = baseY + fwd * plane.slopeFwd + right * plane.slopeRight;
+    const sampleGroundY = groundHeightAt(worldX, worldZ);
+    const surfaceY = sampleGroundY === 0 ? CITY_HEADLIGHT_Y : sampleGroundY + HEADLIGHT_CLEARANCE;
+    return Math.max(planeY, surfaceY);
+  };
+
+  for (let step = 0; step < HEADLIGHT_BEAM_STEPS; step++) {
+    const t0 = step / HEADLIGHT_BEAM_STEPS;
+    const t1 = (step + 1) / HEADLIGHT_BEAM_STEPS;
+    const fwd0 = frontDist + beamLen * t0;
+    const fwd1 = frontDist + beamLen * t1;
+    const half0 = lerp(nearHalf, farHalf, t0);
+    const half1 = lerp(nearHalf, farHalf, t1);
+    const fade0 = 1 - t0;
+    const fade1 = 1 - t1;
+    const r0 = color[0] * fade0, g0 = color[1] * fade0, b0 = color[2] * fade0;
+    const r1 = color[0] * fade1, g1 = color[1] * fade1, b1 = color[2] * fade1;
+
+    const nlX = car.x + plane.sinYaw * fwd0 - plane.cosYaw * half0;
+    const nlZ = car.z + plane.cosYaw * fwd0 + plane.sinYaw * half0;
+    const nlY = sampleBeamY(nlX, nlZ, fwd0, -half0);
+
+    const nrX = car.x + plane.sinYaw * fwd0 + plane.cosYaw * half0;
+    const nrZ = car.z + plane.cosYaw * fwd0 - plane.sinYaw * half0;
+    const nrY = sampleBeamY(nrX, nrZ, fwd0, half0);
+
+    const flX = car.x + plane.sinYaw * fwd1 - plane.cosYaw * half1;
+    const flZ = car.z + plane.cosYaw * fwd1 + plane.sinYaw * half1;
+    const flY = sampleBeamY(flX, flZ, fwd1, -half1);
+
+    const frX = car.x + plane.sinYaw * fwd1 + plane.cosYaw * half1;
+    const frZ = car.z + plane.cosYaw * fwd1 - plane.sinYaw * half1;
+    const frY = sampleBeamY(frX, frZ, fwd1, half1);
+
+    pushGradTri(mesh, nlX, nlY, nlZ, r0, g0, b0, flX, flY, flZ, r1, g1, b1, frX, frY, frZ, r1, g1, b1);
+    pushGradTri(mesh, nlX, nlY, nlZ, r0, g0, b0, frX, frY, frZ, r1, g1, b1, nrX, nrY, nrZ, r0, g0, b0);
+  }
+}
+
+function appendMoonHalo(mesh, eye) {
+  const centerX = eye[0] + MOON_DIR[0] * (MOON_DISTANCE + 4);
+  const centerY = eye[1] + MOON_DIR[1] * (MOON_DISTANCE + 4);
+  const centerZ = eye[2] + MOON_DIR[2] * (MOON_DISTANCE + 4);
+  const rightX = Math.cos(MOON_ANGLE);
+  const rightZ = -Math.sin(MOON_ANGLE);
+  const upX = -Math.sin(MOON_ANGLE) * MOON_DIR[1];
+  const upY = Math.cos(MOON_PITCH);
+  const upZ = -Math.cos(MOON_ANGLE) * MOON_DIR[1];
+  const red = MOON_HALO_COLOR[0], green = MOON_HALO_COLOR[1], blue = MOON_HALO_COLOR[2];
+  for (let seg = 0; seg < MOON_HALO_SEGMENTS; seg++) {
+    const angle0 = (seg / MOON_HALO_SEGMENTS) * TAU;
+    const angle1 = ((seg + 1) / MOON_HALO_SEGMENTS) * TAU;
+    const c0 = Math.cos(angle0) * MOON_HALO_RADIUS;
+    const s0 = Math.sin(angle0) * MOON_HALO_RADIUS;
+    const c1 = Math.cos(angle1) * MOON_HALO_RADIUS;
+    const s1 = Math.sin(angle1) * MOON_HALO_RADIUS;
+    const x0 = centerX + rightX * c0 + upX * s0;
+    const y0 = centerY + upY * s0;
+    const z0 = centerZ + rightZ * c0 + upZ * s0;
+    const x1 = centerX + rightX * c1 + upX * s1;
+    const y1 = centerY + upY * s1;
+    const z1 = centerZ + rightZ * c1 + upZ * s1;
+    pushGradTri(
+      mesh,
+      centerX, centerY, centerZ, red, green, blue,
+      x1, y1, z1, 0, 0, 0,
+      x0, y0, z0, 0, 0, 0,
+    );
+  }
+}
+
+function appendNightGlow(mesh, eye, inView) {
+  if (!game.camSatellite) appendMoonHalo(mesh, eye);
+  for (let lampIndex = 0; lampIndex < game.lamps.length; lampIndex++) {
+    const lamp = game.lamps[lampIndex];
+    if (lamp.knocked || !inView(lamp, perf.cullDist, 8)) continue;
+    const poolX = lamp.x + lamp.sx * 0.48;
+    const poolZ = lamp.z;
+    const poolGroundY = groundHeightAt(poolX, poolZ);
+    const poolY = poolGroundY === 0 ? CITY_LAMP_GLOW_Y : poolGroundY + 0.08;
+    appendRadialGlow(mesh, poolX, poolY, poolZ, LAMP_GLOW_RADIUS, LAMP_GLOW_COLOR);
+  }
+  const sirenFlash = Math.floor(game.time * 9) % 2 === 1;
+  for (let carIndex = 0; carIndex < game.cars.length; carIndex++) {
+    const car = game.cars[carIndex];
+    if (!hasHeadlightsOn(car)) continue;
+    const drawDistance = perf.cullDist + (car.kind === 'cop' ? 80 : 0);
+    if (car !== game.car && !inView(car, drawDistance, 14)) continue;
+    const plane = getCarFloorPlane(car);
+    appendHeadlightCone(mesh, car, plane);
+    if (car.police && (car === game.car || game.cops.includes(car))) {
+      appendCarRadialGlow(mesh, car, plane, SIREN_GLOW_RADIUS, sirenFlash ? SIREN_RED_GLOW : SIREN_BLUE_GLOW);
+    }
+  }
+}
 
 function pushSky(eye, inView) {
   if (!game.camSatellite) {
-    const sx = eye[0] + SUN_DIR[0] * SUN_DISTANCE;
-    const sy = eye[1] + SUN_DIR[1] * SUN_DISTANCE;
-    const sz = eye[2] + SUN_DIR[2] * SUN_DISTANCE;
-    pushInstance(skyList, sx, sy - 26, sz, SUN_ANGLE, 0, 0, 0, 52, 52, 52, PALETTE.sunHalo, NO_COLOR, NO_COLOR, 0);
-    pushInstance(skyList, sx - SUN_DIR[0] * 14, sy - 18, sz - SUN_DIR[2] * 14, SUN_ANGLE, 0, 0, 0, 36, 36, 36, PALETTE.sunCore, NO_COLOR, NO_COLOR, 0);
+    if (game.night) {
+      const moonX = eye[0] + MOON_DIR[0] * MOON_DISTANCE;
+      const moonY = eye[1] + MOON_DIR[1] * MOON_DISTANCE;
+      const moonZ = eye[2] + MOON_DIR[2] * MOON_DISTANCE;
+      pushInstance(
+        moonList,
+        moonX, moonY, moonZ,
+        MOON_ANGLE, MOON_PITCH, 0, 0, MOON_DISC_SIZE, MOON_DISC_SIZE, 1,
+        PALETTE.moonCore, NO_COLOR, NO_COLOR, 0,
+      );
+      const rightX = Math.cos(MOON_ANGLE);
+      const rightZ = -Math.sin(MOON_ANGLE);
+      for (let patchIndex = 0; patchIndex < MOON_MARE_PATCHES.length; patchIndex++) {
+        const patch = MOON_MARE_PATCHES[patchIndex];
+        pushInstance(
+          moonList,
+          moonX - MOON_DIR[0] * 1.5 + rightX * patch.right,
+          moonY - MOON_DIR[1] * 1.5 + patch.up,
+          moonZ - MOON_DIR[2] * 1.5 + rightZ * patch.right,
+          MOON_ANGLE, MOON_PITCH, 0, 0, patch.size, patch.size, 1,
+          PALETTE.moonMare, NO_COLOR, NO_COLOR, 0,
+        );
+      }
+      for (let starIndex = 0; starIndex < NIGHT_STARS.length; starIndex++) {
+        const star = NIGHT_STARS[starIndex];
+        pushInstance(
+          skyList,
+          eye[0] + star.dirX * STAR_DISTANCE,
+          eye[1] + star.dirY * STAR_DISTANCE,
+          eye[2] + star.dirZ * STAR_DISTANCE,
+          0, 0, 0, 0, star.size, star.size, star.size,
+          star.color, NO_COLOR, NO_COLOR, 0,
+        );
+      }
+    } else {
+      const sx = eye[0] + SUN_DIR[0] * SUN_DISTANCE;
+      const sy = eye[1] + SUN_DIR[1] * SUN_DISTANCE;
+      const sz = eye[2] + SUN_DIR[2] * SUN_DISTANCE;
+      pushInstance(skyList, sx, sy - 26, sz, SUN_ANGLE, 0, 0, 0, 52, 52, 52, PALETTE.sunHalo, NO_COLOR, NO_COLOR, 0);
+      pushInstance(skyList, sx - SUN_DIR[0] * 14, sy - 18, sz - SUN_DIR[2] * 14, SUN_ANGLE, 0, 0, 0, 36, 36, 36, PALETTE.sunCore, NO_COLOR, NO_COLOR, 0);
+    }
   }
 
+  const cloudColor = game.night ? PALETTE.nightCloud : PALETTE.cloud;
   for (let i = 0; i < clouds.length; i++) {
     const cloud = clouds[i];
     if (!inView(cloud, perf.cloudDist, 55)) continue;
@@ -5278,7 +5713,7 @@ function pushSky(eye, inView) {
     for (let j = 0; j < puffs.length; j++) {
       const puff = puffs[j];
       pushInstance(skyList, cloud.x + puff.dx, cloud.y + puff.dy, cloud.z + puff.dz, 0, 0, 0, 0,
-        puff.w, puff.h, puff.d, PALETTE.cloud, NO_COLOR, NO_COLOR, 0);
+        puff.w, puff.h, puff.d, cloudColor, NO_COLOR, NO_COLOR, 0);
     }
   }
 }
@@ -5348,11 +5783,18 @@ function isRearviewActive() {
   return Boolean(game.car) && !game.demo && !game.camSatellite && !game.arrest && !game.celebration;
 }
 
-function setUniforms(target, vp, fogScale) {
+function setUniforms(target, vp, fogScale, pass) {
+  const skyColor = game.night ? NIGHT_SKY_COLOR : SKY_COLOR;
   gl.useProgram(target.program);
   gl.uniformMatrix4fv(target.uVP, false, vp);
   gl.uniform3fv(target.uEye, eyeUniform);
   gl.uniform1f(target.uFogScale, fogScale);
+  gl.uniform3f(target.uSkyColor, skyColor[0], skyColor[1], skyColor[2]);
+  gl.uniform1f(target.uNight, game.night ? 1.0 : 0.0);
+  gl.uniform1f(target.uTime, game.time);
+  gl.uniform3f(target.uMoonDir, MOON_DIR[0], MOON_DIR[1], MOON_DIR[2]);
+  gl.uniform1f(target.uWaterY, WATER_Y);
+  gl.uniform1f(target.uPass, pass);
 }
 
 function drawList(list, firstInstance) {
@@ -5505,8 +5947,10 @@ function renderFrame(dt) {
     : inMainView;
 
   fxMesh.reset();
+  glowMesh.reset();
   appendShoreFoam(fxMesh);
   if (!celebrating) appendBeaconMesh(fxMesh, target);
+  if (game.night) appendNightGlow(glowMesh, eye, inView);
   for (const list of lists) list.count = 0;
   for (let i = 0; i < game.peds.length; i++) {
     const ped = game.peds[i];
@@ -5537,6 +5981,8 @@ function renderFrame(dt) {
     offset += list.count;
   }
 
+  const activeSky = game.night ? NIGHT_SKY_COLOR : SKY_COLOR;
+  gl.clearColor(activeSky[0], activeSky[1], activeSky[2], 1);
   eyeUniform[0] = eye[0];
   eyeUniform[1] = eye[1];
   eyeUniform[2] = eye[2];
@@ -5545,7 +5991,7 @@ function renderFrame(dt) {
   // The satellite camera is over 100 m from the street, where full fog
   // would haze the whole view.
   const sceneFog = game.camSatellite ? SATELLITE_FOG_SCALE : 1.0;
-  setUniforms(staticDraw, vp, sceneFog);
+  setUniforms(staticDraw, vp, sceneFog, PASS_STATIC);
   gl.bindVertexArray(staticDraw.islandVao);
   gl.drawArrays(gl.TRIANGLES, 0, staticDraw.islandVerts);
   gl.bindBuffer(gl.ARRAY_BUFFER, staticDraw.fxBuffer);
@@ -5553,14 +5999,31 @@ function renderFrame(dt) {
   gl.bindVertexArray(staticDraw.fxVao);
   gl.drawArrays(gl.TRIANGLES, 0, fxMesh.len / 6);
 
-  setUniforms(instancedDraw, vp, sceneFog);
+  setUniforms(instancedDraw, vp, sceneFog, PASS_INSTANCED);
   gl.bindVertexArray(instancedDraw.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, instancedDraw.instanceBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, uploadData.subarray(0, totalInstances * INSTANCE_FLOATS), gl.DYNAMIC_DRAW);
   for (const list of sceneListArray) drawList(list, list.first);
-  gl.uniform1f(instancedDraw.uFogScale, SKY_FOG_SCALE);
+  gl.uniform1f(instancedDraw.uPass, PASS_SKY);
+  gl.uniform1f(instancedDraw.uFogScale, game.night ? NIGHT_SKY_FOG_SCALE : SKY_FOG_SCALE);
   drawList(skyList, skyList.first);
+  gl.uniform1f(instancedDraw.uFogScale, 0.0);
+  drawList(moonList, moonList.first);
   gl.bindVertexArray(null);
+
+  if (game.night && glowMesh.len > 0) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    setUniforms(staticDraw, vp, 0.0, PASS_GLOW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, staticDraw.glowBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, glowMesh.view(), gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(staticDraw.glowVao);
+    gl.drawArrays(gl.TRIANGLES, 0, glowMesh.len / 6);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
 
   if (rearviewActive) {
     const pipX = Math.max(0, Math.round((layout.pipLeft - layout.canvasLeft) * dpr));
@@ -5584,18 +6047,33 @@ function renderFrame(dt) {
       // Horizontal mirroring flips clip-space X, which reverses triangle winding.
       gl.frontFace(gl.CW);
 
-      setUniforms(staticDraw, rearVp, 1.0);
+      setUniforms(staticDraw, rearVp, 1.0, PASS_STATIC);
       gl.bindVertexArray(staticDraw.islandVao);
       gl.drawArrays(gl.TRIANGLES, 0, staticDraw.islandVerts);
       gl.bindVertexArray(staticDraw.fxVao);
       gl.drawArrays(gl.TRIANGLES, 0, fxMesh.len / 6);
 
-      setUniforms(instancedDraw, rearVp, 1.0);
+      setUniforms(instancedDraw, rearVp, 1.0, PASS_INSTANCED);
       gl.bindVertexArray(instancedDraw.vao);
       for (const list of sceneListArray) drawList(list, list.first);
-      gl.uniform1f(instancedDraw.uFogScale, SKY_FOG_SCALE);
+      gl.uniform1f(instancedDraw.uPass, PASS_SKY);
+      gl.uniform1f(instancedDraw.uFogScale, game.night ? NIGHT_SKY_FOG_SCALE : SKY_FOG_SCALE);
       drawList(skyList, skyList.first);
+      gl.uniform1f(instancedDraw.uFogScale, 0.0);
+      drawList(moonList, moonList.first);
       gl.bindVertexArray(null);
+
+      if (game.night && glowMesh.len > 0) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        setUniforms(staticDraw, rearVp, 0.0, PASS_GLOW);
+        gl.bindVertexArray(staticDraw.glowVao);
+        gl.drawArrays(gl.TRIANGLES, 0, glowMesh.len / 6);
+        gl.bindVertexArray(null);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
 
       gl.frontFace(gl.CCW);
       gl.disable(gl.SCISSOR_TEST);
@@ -5650,9 +6128,12 @@ function initHud() {
     job: $('job'),
     stats: $('stats'),
     msg: $('msg'),
+    timeHelp: $('time-help'),
+    timeState: $('time-state'),
     soundState: $('sound-state'),
     demoBar: $('demo-bar'),
     help: $('help'),
+    btnTime: $('btn-time'),
     btnHelp: $('btn-help'),
     btnSkip: $('btn-skip'),
     btnTough: $('btn-tough'),
@@ -5724,6 +6205,7 @@ function updatePageState(lockState) {
   }
   setHidden(els.celebration, !celebrating);
   updateLockPanel(lockState);
+  setText(els.timeState, game.night ? 'day' : 'night');
   setText(els.soundState, sound.muted ? 'unmute' : 'mute');
   setClass(els.btnHandbrake, 'active', isHeld('handbrake'));
   setClass(els.btnSprint, 'active', isHeld('sprint'));
@@ -5823,10 +6305,13 @@ function updateHud() {
 
   const celebrating = Boolean(game.celebration);
   setHidden(els.demoBar, !game.demo || game.paused || celebrating || lockState !== null);
+  setText(els.btnTime, game.night ? 'Day' : 'Night');
+  setHidden(els.btnTime, !cheats.noCrash || celebrating);
+  setHidden(els.timeHelp, !cheats.noCrash);
   const soundLabel = game.demo && !sound.isRunning() && !sound.muted ? 'Sound' : sound.muted ? 'Unmute' : 'Mute';
   setText(els.btnSound, soundLabel);
   const inRunningCar = Boolean(game.car && game.car.kind !== 'wreck');
-  const skipVisible = !game.paused && !game.arrest && !celebrating && inRunningCar && (!game.demo || sound.isReady());
+  const skipVisible = !game.paused && !game.arrest && !celebrating && inRunningCar && Boolean(window.AudioEngine) && (!game.demo || sound.isReady());
   setHidden(els.btnSkip, !skipVisible);
   const showHelp = !game.demo && !celebrating && !input.touch.enabled && (helpOpen || game.paused);
   setHidden(els.help, !showHelp);
@@ -5841,7 +6326,7 @@ function updateHud() {
 const TRACKED_KEYS = new Set([
   'w', 'a', 's', 'd',
   'arrowup', 'arrowdown', 'arrowleft', 'arrowright',
-  ' ', 'shift', 'e', 'escape', 'r', 'c', 'm', 'n', 'h',
+  ' ', 'shift', 'e', 'escape', 'r', 'c', 'm', 'n', 'h', 'l',
 ]);
 const STEER_KEYS = new Set(['a', 'd', 'arrowleft', 'arrowright']);
 const THROTTLE_KEYS = new Set(['w', 's', 'arrowup', 'arrowdown']);
@@ -5872,19 +6357,25 @@ function togglePause() {
   clearAllInput();
 }
 
-// Any key other than M or N ends the demo. The key is swallowed, so it does
-// not also act in the new game, for example R restarting it again.
-// M starts sound on the first press and toggles mute on later presses, as in
-// live play; N picks a random song without ending the demo.
+function toggleDayNight() {
+  game.night = !game.night;
+}
+
+// Any key other than M, N (or L while Cheat mode is active) ends the demo.
+// The key is swallowed, so it does not also act in the new game, for example
+// R restarting it again. M starts sound on the first press and toggles mute on
+// later presses, as in live play; N picks a random song without ending the demo.
 function onDemoKey(e) {
   e.preventDefault();
   const key = e.key.toLowerCase();
-  if (key !== 'm' && key !== 'n') {
+  if (key !== 'm' && key !== 'n' && !(key === 'l' && cheats.noCrash)) {
     exitDemo();
     return;
   }
   if (e.repeat) return;
-  if (key === 'n') {
+  if (key === 'l') {
+    toggleDayNight();
+  } else if (key === 'n') {
     sound.nextSong();
   } else if (sound.isRunning() || sound.muted) {
     toggleMute();
@@ -5902,6 +6393,7 @@ function onGameKey(e) {
   if (!e.repeat && !sound.muted && k !== 'm') sound.activate();
   if (game.celebration) {
     if (k === 'm' && !e.repeat) toggleMute();
+    if (k === 'l' && !e.repeat && cheats.noCrash) toggleDayNight();
     return;
   }
   if (k === 'escape' && !e.repeat) {
@@ -5909,6 +6401,8 @@ function onGameKey(e) {
     else togglePause();
   } else if (k === 'm' && !e.repeat) {
     toggleMute();
+  } else if (k === 'l' && !e.repeat && cheats.noCrash) {
+    toggleDayNight();
   } else if (k === 'h' && !e.repeat) {
     helpOpen = !helpOpen;
   } else if (k === 'r' && !e.repeat) {
@@ -6112,7 +6606,7 @@ function installInput(canvasEl) {
   window.addEventListener('pointercancel', event => releasePointer(event.pointerId));
 
   const touchSteer = $('touch-steer');
-  for (const el of [inputCanvasEl, $('demo-bar'), $('btn-sound'), $('btn-skip'), $('btn-help'), $('btn-tough'), $('touch-bar'), touchSteer, $('touch-right')]) {
+  for (const el of [inputCanvasEl, $('demo-bar'), $('btn-time'), $('btn-sound'), $('btn-skip'), $('btn-help'), $('btn-tough'), $('touch-bar'), touchSteer, $('touch-right')]) {
     el.addEventListener('contextmenu', event => event.preventDefault());
   }
   inputCanvasEl.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
@@ -6156,6 +6650,7 @@ function installInput(canvasEl) {
   });
 
   const tapButtons = {
+    'btn-time': () => { if (cheats.noCrash && !game.celebration) toggleDayNight(); },
     'btn-skip': () => { if (!game.paused && !game.arrest && !game.celebration) sound.nextSong(); },
     'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
     'btn-tough': () => turnCheatOff(),
