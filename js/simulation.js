@@ -39,7 +39,7 @@
   const PLAYER_LOOK_STORAGE_KEY = 'smallTheftAuto.playerLook.v1';
 
   const MAX_HEAT = 3;
-  const ARREST_SECONDS = 2.4;
+  const WASTED_SECONDS = 2.4;
   const HIT_PERSON_FINE = 50;
   const CRASH_FINE = 25;
   const TOTAL_CAR_FINE = 100;
@@ -51,6 +51,7 @@
   const CHEAT_NOTE_SECONDS = 3;
 
   const WALK_TURN_RATE = 2.45;
+  const MIN_FLIGHT_DIRECTION_SPEED = 1e-5;
   const PLAYER_RADIUS = 0.48;
   const PED_RADIUS = 0.4;
   const COP_COLLISION_RADIUS = 1.15;
@@ -199,7 +200,7 @@
     demo: false,
     camEye: null,
     camCut: false,
-    arrest: null,
+    wasted: null,
     celebration: null,
     cheatUsedInRun: false,
     night: isLocalNight(new Date()),
@@ -365,8 +366,18 @@
     input.touch.enabled = true;
   }
 
+  function isPlayerUnderwater() {
+    return WATER_Y - groundHeightAt(game.player.posX, game.player.posZ) > PLAYER_HEIGHT;
+  }
+
   function isNearWindsurf() {
-    return Boolean(!game.night && game.windsurf && !game.windsurf.riding && dist2D(game.player, game.windsurf) < ENTER_CAR_DISTANCE);
+    return Boolean(
+      game.windsurf &&
+      !game.windsurf.riding &&
+      game.submergedTime === 0 &&
+      !isPlayerUnderwater() &&
+      dist2D(game.player, game.windsurf) < ENTER_CAR_DISTANCE
+    );
   }
 
   function isNearColaVendor() {
@@ -499,7 +510,7 @@
     return cornerFrom;
   }
 
-  // Heat, fines, arrests, and Test Mode cheats.
+  // Heat, fines, wasted states, and Test Mode cheats.
   function addHeat() {
     if (game.demo) return;
     game.heat = Math.min(MAX_HEAT, game.heat + 1);
@@ -546,23 +557,23 @@
   }
 
   function deductCash(amount, reasonText) {
-    if (game.demo || game.arrest || game.celebration || amount <= 0) return 0;
+    if (game.demo || game.wasted || game.celebration || amount <= 0) return 0;
     game.cash -= amount;
     if (!game.cheatUsedInRun) persistSavedCash(game.cash);
     if (reasonText) say(`${reasonText} (-$${amount})`, NOTE_SECONDS);
     return amount;
   }
 
-  function beginArrest() {
-    if (game.arrest || cheats.noCrash) return;
-    game.arrest = { remaining: ARREST_SECONDS };
+  function beginWasted() {
+    if (game.wasted || cheats.noCrash) return;
+    game.wasted = { remaining: WASTED_SECONDS };
     if (game.car) game.car.speed = 0;
     clearAllInput();
-    sound.cue('arrest');
+    sound.cue('wasted');
   }
 
-  function finishArrest() {
-    game.arrest = null;
+  function finishWasted() {
+    game.wasted = null;
     if (!game.cheatUsedInRun) persistSavedCash(0);
     resetGame();
     game.cash = 0;
@@ -572,7 +583,7 @@
   function wreckPlayerCar(impactSpeed) {
     markWreck(game.car);
     if (impactSpeed >= WASTED_IMPACT) {
-      beginArrest();
+      beginWasted();
       return;
     }
     const lost = deductCash(TOTAL_CAR_FINE, null);
@@ -600,7 +611,7 @@
   }
 
   function putPlayerInClosestFastCar() {
-    if (game.demo || game.arrest) return 'none';
+    if (game.demo || game.wasted) return 'none';
     game.interactQueued = false;
     if (game.windsurf) {
       game.windsurf.riding = false;
@@ -1072,6 +1083,12 @@
     person.moving = false;
   }
 
+  function flightYawOrFallback(velX, velZ, fallbackYaw) {
+    return Math.hypot(velX, velZ) > MIN_FLIGHT_DIRECTION_SPEED
+      ? Math.atan2(velX, velZ)
+      : fallbackYaw;
+  }
+
   function advanceAir(person, deltaSeconds) {
     const air = person.air;
     if (air.jump) {
@@ -1098,10 +1115,15 @@
     const minAirY = Math.max(0, WATER_Y - groundHeightAt(person.posX, person.posZ));
     if (air.relY > minAirY) return false;
     person.air = null;
+    if (person === game.player) {
+      person.yaw = game.camYaw + game.camOrbit;
+      game.camYaw = person.yaw;
+      game.camOrbit = 0;
+    }
     if (person === game.player && air.fatal) {
       sound.crash(game.time, air.impactSpeed || WASTED_IMPACT, false);
       if (!cheats.noCrash) {
-        beginArrest();
+        beginWasted();
         return true;
       }
     }
@@ -1136,7 +1158,7 @@
     launchPerson(player, car, closing, deltaX * prevCos - deltaZ * prevSin);
     sound.crash(game.time, closing, false);
     if (closing >= PED_WASTED_IMPACT && !cheats.noCrash && !game.demo) {
-      beginArrest();
+      beginWasted();
     }
     return false;
   }
@@ -1207,7 +1229,7 @@
   }
 
   function updateDogs(deltaSeconds) {
-    const activeCar = !game.demo && !game.arrest && !game.celebration && game.car && Math.abs(game.car.speed) >= 2
+    const activeCar = !game.demo && !game.wasted && !game.celebration && game.car && Math.abs(game.car.speed) >= 2
       ? game.car
       : null;
     const carSin = activeCar ? Math.sin(activeCar.yaw) : 0;
@@ -1220,7 +1242,7 @@
         const forward = relX * carSin + relZ * carCos;
         const side = relX * carCos - relZ * carSin;
         if (Math.abs(forward) < 2.55 && Math.abs(side) < 1.35) {
-          beginArrest();
+          beginWasted();
           return;
         }
       }
@@ -1404,16 +1426,6 @@
   }
 
   function updateWindsurf(board, deltaSeconds, forward, manualTurn) {
-    if (game.night) {
-      board.riding = false;
-      board.neutralizing = false;
-      board.speed = 0;
-      board.leeway = 0;
-      board.yawRate = 0;
-      board.roll = 0;
-      return;
-    }
-
     const windBlowAngle = game.windFromAngle + Math.PI;
     const windSpeedMps = currentWindSpeedMps();
     const boardFx = Math.sin(board.yaw);
@@ -1730,10 +1742,10 @@
         if (player.moving) player.stride += speed * 2.25 * deltaSeconds;
       }
     }
-    if (!player.air && !game.demo && WATER_Y - groundHeightAt(player.posX, player.posZ) > PLAYER_HEIGHT) {
+    if (!player.air && !game.demo && isPlayerUnderwater()) {
       game.submergedTime += deltaSeconds;
       if (game.submergedTime >= UNDERWATER_AIR_SECONDS) {
-        beginArrest();
+        beginWasted();
       }
     } else {
       game.submergedTime = 0;
@@ -2392,7 +2404,7 @@
 
     game.unseenTime = spotted ? 0 : game.unseenTime + deltaSeconds;
     if (busted) {
-      beginArrest();
+      beginWasted();
     } else if (game.unseenTime > 10) {
       game.heat = 0;
       endPursuit();
@@ -2542,18 +2554,49 @@
     if (tooFast) {
       const travel = car.yaw + (car.slip || 0);
       const push = Math.sign(carSpeed || 1) * Math.min(exitSpeed, 45) * 0.65;
+      const velX = Math.sin(travel) * push;
+      const velZ = Math.cos(travel) * push;
       game.player.air = {
         jump: false,
         relY: 0.6,
         worldY: 0,
-        velX: Math.sin(travel) * push,
-        velZ: Math.cos(travel) * push,
+        velX,
+        velZ,
         velY: Math.min(7.5, exitSpeed * 0.24),
         spin: 5.5,
         fatal: true,
         impactSpeed: exitSpeed,
       };
+      game.camYaw = flightYawOrFallback(velX, velZ, car.yaw);
       game.player.moving = false;
+    }
+  }
+
+  function createWindsurf() {
+    return {
+      rideType: 'windsurf',
+      posX: WINDSURF_SPAWN_X,
+      posZ: WINDSURF_SPAWN_Z,
+      yaw: Math.PI,
+      speed: 0,
+      leeway: 0,
+      yawRate: 0,
+      roll: 0,
+      sailTrim: 0.45,
+      mastTilt: 0,
+      neutralizing: false,
+      riding: false,
+      color: PALETTE.vehicles[1],
+      sailColor: PALETTE.vehicles[2],
+    };
+  }
+
+  function syncWindsurfForDaylight() {
+    if (game.night) {
+      if (game.windsurf && game.windsurf.riding) dismountWindsurf(game.windsurf);
+      game.windsurf = null;
+    } else if (!game.windsurf) {
+      game.windsurf = createWindsurf();
     }
   }
 
@@ -2591,17 +2634,20 @@
     if (clearance > PARAMOTOR_SAFE_EXIT_HEIGHT) {
       const floorY = groundHeightAt(game.player.posX, game.player.posZ);
       const dropHeight = Math.max(0, craft.posY - Math.max(WATER_Y, floorY));
+      const velX = Math.sin(craft.yaw) * craftSpeed * 0.6;
+      const velZ = Math.cos(craft.yaw) * craftSpeed * 0.6;
       game.player.air = {
         jump: false,
         relY: Math.max(0, craft.posY - floorY),
         worldY: 0,
-        velX: Math.sin(craft.yaw) * craftSpeed * 0.6,
-        velZ: Math.cos(craft.yaw) * craftSpeed * 0.6,
+        velX,
+        velZ,
         velY: Math.min(0, craftVy),
         spin: 4.5,
         fatal: true,
         impactSpeed: Math.max(WASTED_IMPACT, Math.sqrt(2 * GRAVITY * dropHeight)),
       };
+      game.camYaw = flightYawOrFallback(velX, velZ, craft.yaw);
       game.player.moving = false;
     }
   }
@@ -2654,7 +2700,7 @@
   }
 
   function resetGame() {
-    game.arrest = null;
+    game.wasted = null;
     game.celebration = null;
     const deterministic = Boolean(cheats.noCrash);
     game.cheatUsedInRun = deterministic;
@@ -2677,22 +2723,7 @@
       game.windSpeedMph = WIND_MIN_MPH + Math.random() * (WIND_MAX_MPH - WIND_MIN_MPH);
     }
     game.windSpeedTargetMph = game.windSpeedMph;
-    game.windsurf = {
-      rideType: 'windsurf',
-      posX: WINDSURF_SPAWN_X,
-      posZ: WINDSURF_SPAWN_Z,
-      yaw: Math.PI,
-      speed: 0,
-      leeway: 0,
-      yawRate: 0,
-      roll: 0,
-      sailTrim: 0.45,
-      mastTilt: 0,
-      neutralizing: false,
-      riding: false,
-      color: PALETTE.vehicles[1],
-      sailColor: PALETTE.vehicles[2],
-    };
+    game.windsurf = game.night ? null : createWindsurf();
     game.paramotor = {
       rideType: 'paramotor',
       posX: PARAMOTOR_SPAWN_X,
@@ -2903,9 +2934,9 @@
       resetGame();
       startDemo();
     }
-    if (game.arrest) {
-      game.arrest.remaining -= deltaSeconds;
-      if (game.arrest.remaining <= 0) finishArrest();
+    if (game.wasted) {
+      game.wasted.remaining -= deltaSeconds;
+      if (game.wasted.remaining <= 0) finishWasted();
       return;
     }
     game.crashCooldown = Math.max(0, game.crashCooldown - deltaSeconds);
@@ -2950,7 +2981,7 @@
       updateTraffic(deltaSeconds);
       updatePursuit(deltaSeconds);
     }
-    if (!game.arrest) updateMission(deltaSeconds);
+    if (!game.wasted) updateMission(deltaSeconds);
   }
 
   Object.assign(STA, {
@@ -2992,6 +3023,7 @@
     exitDemo,
     returnToDemo,
     toggleVehicle,
+    syncWindsurfForDaylight,
     updateWindsurf,
     updateSimulation,
   });

@@ -1273,7 +1273,7 @@ void main() {
   }
 
   function isRearviewActive() {
-    return Boolean(game.car) && !game.demo && !game.camSatellite && !game.arrest && !game.celebration;
+    return Boolean(game.car) && !game.demo && !game.camSatellite && !game.wasted && !game.celebration;
   }
 
   function setUniforms(target, vpMatrix, fogScale, passId) {
@@ -1542,7 +1542,7 @@ void main() {
     }
 
     appendShoreFoam(fxMesh);
-    if (!game.night && game.windsurf) appendWindsurfWake(fxMesh, game.windsurf);
+    if (game.windsurf) appendWindsurfWake(fxMesh, game.windsurf);
     if (!celebrating) appendBeaconMesh(fxMesh, target);
     if (game.night) populateNightGlow(glowMesh, eye, inView);
 
@@ -1571,7 +1571,7 @@ void main() {
       if (inView(lamp, perf.cullDist, 6)) pushLamp(lamp);
     }
     if (inView(COLA_VENDOR_POS, perf.cullDist, 6)) pushColaVendor();
-    if (!game.night && game.windsurf && (game.windsurf.riding || inView(game.windsurf, perf.cullDist, 8))) {
+    if (game.windsurf && (game.windsurf.riding || inView(game.windsurf, perf.cullDist, 8))) {
       pushWindsurf(game.windsurf);
     }
     if (game.paramotor && (game.paramotor.riding || inView(game.paramotor, perf.cullDist + 100, 12))) {

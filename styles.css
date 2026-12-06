@@ -515,7 +515,7 @@ body.touch #msg {
   }
 }
 
-#arrest {
+#wasted {
   position: fixed;
   inset: 0;
   display: grid;
@@ -523,50 +523,25 @@ body.touch #msg {
   gap: 0.55rem;
   text-align: center;
   pointer-events: none;
-  background: radial-gradient(ellipse, #070b1344 10%, #080d1ceb 100%);
-  animation: arrest-in 2.4s ease both;
+  background: radial-gradient(ellipse, #5a000955 12%, #050000f0 100%);
+  animation: wasted-in 2.4s ease both;
 }
 
-#arrest strong {
-  color: #ff637c;
+#wasted strong {
+  color: #ff2438;
   font-size: clamp(46px, 12vw, 125px);
   letter-spacing: 0.14em;
-  text-shadow: 0 5px 30px #000;
+  text-shadow: 0 0 28px #a80010, 0 5px 24px #000;
 }
 
-#arrest span {
+#wasted span {
   color: #fff;
   font-size: 15px;
   text-shadow: 0 2px 8px #000;
 }
 
-@keyframes arrest-in {
-  0% {
-    opacity: 0;
-  }
-  12%,
-  74% {
-    opacity: 1;
-    background-color: transparent;
-  }
-  100% {
-    opacity: 1;
-    background-color: #05070d;
-  }
-}
-
 body.wasted #view {
   filter: grayscale(1) contrast(1.3) brightness(0.6) sepia(1) hue-rotate(-52deg) saturate(3.2);
-}
-
-#arrest.wasted {
-  background: radial-gradient(ellipse, #5a000955 12%, #050000f0 100%);
-  animation: wasted-in 2.4s ease both;
-}
-
-#arrest.wasted strong {
-  color: #ff2438;
-  text-shadow: 0 0 28px #a80010, 0 5px 24px #000;
 }
 
 @keyframes wasted-in {
@@ -585,8 +560,7 @@ body.wasted #view {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #arrest,
-  #arrest.wasted {
+  #wasted {
     animation: none;
   }
 }

@@ -242,7 +242,7 @@
       this.radioCar = runningCar;
       this.wasDemo = game.demo;
       this.radio = nextEntry;
-      if (this.musicPlayer && !this.muted && !game.paused && !game.arrest) {
+      if (this.musicPlayer && !this.muted && !game.paused && !game.wasted) {
         this.musicPlayer.play(nextEntry.id, null);
       }
       if (!game.demo) {
@@ -406,7 +406,7 @@
       } else if (kind === 'fail') {
         this.tone(315, 235, 0.17, 0.18, 0, 'triangle');
         this.tone(215, 120, 0.29, 0.17, 0.16, 'triangle');
-      } else if (kind === 'arrest') {
+      } else if (kind === 'wasted') {
         this.tone(105, 32, 0.65, 0.22, 0, 'sine');
         this.tone(196, 82, 0.9, 0.14, 0.12, 'triangle');
       } else if (kind === 'escaped') {

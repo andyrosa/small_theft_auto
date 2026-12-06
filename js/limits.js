@@ -615,7 +615,7 @@
     game.unseenTime = 0;
     game.copCooldown = 0;
     STA.endPursuit();
-    game.arrest = null;
+    game.wasted = null;
     game.paused = false;
     game.camSatellite = false;
     game.camDragging = false;

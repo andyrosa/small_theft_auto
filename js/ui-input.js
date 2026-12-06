@@ -16,7 +16,7 @@
     isHeld, applyStickDeadzone, mouseSteer, mouseThrottle,
     clearDriveMouse, syncMouseActor, clearTouchStick, endCameraDrag, clearAllInput, enableTouchUi,
     findAvailableInteraction, turnCheatOff, trackCheatKey, recordCheatTap,
-    startDemo, resetGame, exitDemo, returnToDemo, updateSimulation,
+    startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
   } = STA;
@@ -184,8 +184,8 @@
       btnInteract: byId('btn-interact'),
       btnHandbrake: byId('btn-handbrake'),
       btnSprint: byId('btn-sprint'),
-      arrest: byId('arrest'),
-      arrestDetail: byId('arrest-detail'),
+      wasted: byId('wasted'),
+      wastedDetail: byId('wasted-detail'),
       celebration: byId('celebration'),
       celebrationDetail: byId('celebration-detail'),
       lockPanel: byId('lock-panel'),
@@ -217,7 +217,7 @@
   }
 
   function updatePageState(lockState) {
-    const arrested = Boolean(game.arrest);
+    const wasted = Boolean(game.wasted);
     const celebrating = Boolean(game.celebration);
     // Treat the initial async storage probe ('checking') as unlocked for layout
     // so #demo-bar stays visible from frame 0 without popping in 30 milliseconds into startup.
@@ -226,13 +226,12 @@
     setClass(els.body, 'demo', game.demo);
     setClass(els.body, 'touch', input.touch.enabled);
     if (touchChanged) measurePip();
-    setClass(els.body, 'wasted', arrested);
+    setClass(els.body, 'wasted', wasted);
     setClass(els.body, 'celebrating', celebrating);
     setClass(els.body, 'locked', hardLocked);
     setClass(els.rearviewPip, 'pip-hidden', !isRearviewActive());
-    if (arrested) setText(els.arrestDetail, 'Game Over');
-    setClass(els.arrest, 'wasted', arrested);
-    setHidden(els.arrest, !arrested);
+    if (wasted) setText(els.wastedDetail, 'Game Over');
+    setHidden(els.wasted, !wasted);
     if (celebrating) {
       const countdownSeconds = Math.max(1, Math.ceil(game.celebration.remaining));
       setText(
@@ -278,7 +277,7 @@
     const keys = input.keys;
     const touch = input.touch;
     const wrecked = Boolean(activeRide && activeRide.rideType === 'car' && activeRide.kind === 'wreck');
-    const steerHidden = game.demo || game.paused || Boolean(game.arrest) || Boolean(game.celebration) || wrecked;
+    const steerHidden = game.demo || game.paused || Boolean(game.wasted) || Boolean(game.celebration) || wrecked;
     setHidden(els.touchSteer, steerHidden);
     if (steerHidden) {
       if (touch.steerPointerId !== null) clearTouchStick();
@@ -310,7 +309,7 @@
 
   function updateTouchHud(activeRide, available) {
     const celebrating = Boolean(game.celebration);
-    const controlsHidden = game.demo || game.paused || Boolean(game.arrest) || celebrating;
+    const controlsHidden = game.demo || game.paused || Boolean(game.wasted) || celebrating;
     const ridingWindsurf = Boolean(activeRide && activeRide.rideType === 'windsurf');
     const ridingParamotor = Boolean(activeRide && activeRide.rideType === 'paramotor');
     const inCar = Boolean(activeRide && activeRide.rideType === 'car');
@@ -433,7 +432,7 @@
     setText(els.btnSound, soundLabel);
 
     const inRunningCar = Boolean(game.car && game.car.kind !== 'wreck');
-    const skipVisible = !game.paused && !game.arrest && !celebrating && inRunningCar && Boolean(rootScope.AudioEngine) && (!game.demo || sound.isReady());
+    const skipVisible = !game.paused && !game.wasted && !celebrating && inRunningCar && Boolean(rootScope.AudioEngine) && (!game.demo || sound.isReady());
     setHidden(els.btnSkip, !skipVisible);
 
     const showHelp = !game.demo && !celebrating && !input.touch.enabled && (helpOpen || game.paused);
@@ -477,6 +476,7 @@
 
   function toggleDayNight() {
     game.night = !game.night;
+    syncWindsurfForDaylight();
   }
 
   function onDemoKey(keyEvent) {
@@ -798,7 +798,7 @@
           rootScope.open('sail-lab/index.html', '_blank', 'noopener');
         }
       },
-      'btn-skip': () => { if (!game.paused && !game.arrest && !game.celebration) sound.nextSong(); },
+      'btn-skip': () => { if (!game.paused && !game.wasted && !game.celebration) sound.nextSong(); },
       'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
       'btn-tough': () => turnCheatOff(),
       'btn-interact': () => { if (!game.paused && !game.demo && !game.celebration) game.interactQueued = true; },
