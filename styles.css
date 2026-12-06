@@ -403,6 +403,7 @@ body.touch #touch-bar {
   color: #d3d6e7b8;
   pointer-events: none;
   line-height: 1;
+  white-space: nowrap;
 }
 
 #touch-stick-up {
@@ -429,6 +430,16 @@ body.touch #touch-bar {
   top: 50%;
   transform: translateY(-50%);
   font-size: 13px;
+}
+
+#touch-steer.stick-word-sides #touch-stick-left {
+  left: 6px;
+  font-size: 10px;
+}
+
+#touch-steer.stick-word-sides #touch-stick-right {
+  right: 6px;
+  font-size: 10px;
 }
 
 #touch-steer-knob {

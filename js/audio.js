@@ -43,6 +43,7 @@
   const ENGINE_DOPPLER_MIN = 0.75;
   const ENGINE_DOPPLER_MAX = 1.35;
   const ENGINE_DOPPLER_MAX_DT = 0.1;
+  const ENGINE_OVERDRIVE_MAX_RPM = 1.6;
 
   function selectEngineGear(speedShare, reversing, currentGear, gearbox) {
     if (reversing) return 0;
@@ -57,7 +58,8 @@
   }
 
   function engineRpmForGear(speedShare, gear, gearbox) {
-    return clamp(speedShare * gearbox.ratios[gear], 0, 1);
+    const maxRpm = gear === gearbox.ratios.length - 1 ? ENGINE_OVERDRIVE_MAX_RPM : 1;
+    return clamp(speedShare * gearbox.ratios[gear], 0, maxRpm);
   }
 
   function engineDistanceGain(cameraDistance) {
@@ -467,7 +469,8 @@
       const topSpeed = runningCar && runningCar.slick ? SLICK_CAR_ENGINE.topSpeed : FAMILY_CAR_ENGINE.topSpeed;
       const drivenSpeed = !runningCar || mode === 'N' ? 0
         : mode === 'R' ? Math.max(0, -runningCar.speed) : Math.max(0, runningCar.speed);
-      const speedShare = clamp(drivenSpeed / topSpeed, 0, 1);
+      const rawSpeedShare = Math.max(0, drivenSpeed / topSpeed);
+      const speedShare = clamp(rawSpeedShare, 0, 1);
       const reversing = Boolean(runningCar && mode === 'R');
       const nextGear = !runningCar || mode === 'N' ? 0 : selectEngineGear(speedShare, reversing, this.gear, gearbox);
       if (mode === 'N') {
@@ -477,7 +480,7 @@
       }
       this.gear = nextGear;
 
-      const rpm = runningCar && mode !== 'N' ? engineRpmForGear(speedShare, this.gear, gearbox) : 0;
+      const rpm = runningCar && mode !== 'N' ? engineRpmForGear(rawSpeedShare, this.gear, gearbox) : 0;
       const shifting = currentTime < this.shiftDipUntil;
       const camCut = game.camCut;
       game.camCut = false;

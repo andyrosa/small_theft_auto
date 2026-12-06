@@ -34,6 +34,10 @@
     };
   }
 
+  function randomSeed() {
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+
   let sharedRng = createRng(0);
   function seedRandom(seedValue) {
     sharedRng = createRng(seedValue);
@@ -224,9 +228,9 @@
   const FAMILY_CAR_ENGINE = makeEngine(0.5, 75, 100 * MPH_TO_MPS);
   const SLICK_CAR_ENGINE = makeEngine(1.0, 300, 150 * MPH_TO_MPS);
 
-  function engineAccel(engine, speed) {
+  function engineAccel(engine, speed, uncapped) {
     const tractionOrPower = Math.min(engine.launchAccel, engine.wattsPerKg / Math.max(speed, MIN_GRIP_SPEED));
-    return tractionOrPower - engine.dragPerSpeedSquared * speed * speed;
+    return uncapped ? tractionOrPower : tractionOrPower - engine.dragPerSpeedSquared * speed * speed;
   }
 
   const WRECK_IMPACT = 35 * MPH_TO_MPS;
@@ -265,6 +269,7 @@
     hexToRgb,
     shade,
     createRng,
+    randomSeed,
     seedRandom,
     rand,
     pick,

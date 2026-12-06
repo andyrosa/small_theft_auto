@@ -725,9 +725,9 @@ void main() {
   const STAR_MOON_EXCLUSION_DOT = 0.985;
   const NIGHT_SKY_FOG_SCALE = 0.05;
 
-  const NIGHT_STARS = (function buildNightStars() {
+  function buildNightStars(seedValue) {
     const starList = [];
-    const starRng = createRng(STAR_SEED);
+    const starRng = createRng(seedValue);
     let attempts = 0;
     while (starList.length < STAR_COUNT && attempts < STAR_COUNT * 4) {
       attempts++;
@@ -748,7 +748,10 @@ void main() {
       });
     }
     return starList;
-  }());
+  }
+
+  let builtStarSeed = STAR_SEED;
+  let nightStars = buildNightStars(builtStarSeed);
 
   const SHOOTING_STAR_SLOTS = [
     { period: 6.2, offset: 0.8, duration: 0.95 },
@@ -775,7 +778,7 @@ void main() {
       if (localTime > slot.duration) continue;
       const prog = localTime / slot.duration;
       const env = Math.sin(prog * Math.PI);
-      const baseSeed = cycle * 31 + slotIdx * 997 + 17;
+      const baseSeed = (cycle * 31 + slotIdx * 997 + 17 + game.shootingStarSeed) >>> 0;
       const az0 = hashUnit(baseSeed) * TAU;
       const el0 = 0.20 + hashUnit(baseSeed + 1) * 0.30;
       const sweepSign = hashUnit(baseSeed + 2) < 0.5 ? -1 : 1;
@@ -833,8 +836,12 @@ void main() {
             PALETTE.moonMare, NO_COLOR, NO_COLOR, 0, 1,
           );
         }
-        for (let starIdx = 0; starIdx < NIGHT_STARS.length; starIdx++) {
-          const star = NIGHT_STARS[starIdx];
+        if (game.starSeed !== builtStarSeed) {
+          builtStarSeed = game.starSeed;
+          nightStars = buildNightStars(builtStarSeed);
+        }
+        for (let starIdx = 0; starIdx < nightStars.length; starIdx++) {
+          const star = nightStars[starIdx];
           pushInstance(
             skyCubeList,
             eye[0] + star.dirX * STAR_DISTANCE,

@@ -4,7 +4,7 @@
   const STA = rootScope.STA;
   const {
     TAU, clamp, lerp, dist2D, angleDiff, slowBy, approachSpeed,
-    shade, createRng, seedRandom, rand, pick,
+    shade, createRng, randomSeed, seedRandom, rand, pick,
     GRAVITY, FOOT_TO_M, MPH_TO_MPS,
     BLOCK_STEP, GRID_COLS, GRID_ROWS, TRACK_COL_START, TRACK_START_X,
     WORLD_END_X, WORLD_END_Z, WORLD_PAD,
@@ -12,7 +12,7 @@
     WATER_Y, WATER_LINE_OUT, PLAYER_HEIGHT, OCEAN_WALK_LIMIT_OUT,
     AUTO_JUMP_LOOKAHEAD, AUTO_JUMP_MIN_STEP, AUTO_JUMP_CLEARANCE, AUTO_JUMP_MIN_SPEED,
     TRACK_CENTER_X, TRACK_CENTER_Z, TRACK_INNER_HALF_X, TRACK_STRAIGHT_HALF_Z,
-    PALETTE, RESET_SEED, SPECTATOR_SEED, UNDERWATER_AIR_SECONDS,
+    PALETTE, RESET_SEED, SPECTATOR_SEED, STAR_SEED, UNDERWATER_AIR_SECONDS,
     CAR_WHEELBASE, FAMILY_MAX_FRONT_WHEEL_ANGLE, SLICK_MAX_FRONT_WHEEL_ANGLE,
     TIRE_GRIP_G, SLICK_TIRE_GRIP_G, MIN_GRIP_SPEED,
     HANDBRAKE_TURN_RATE, HANDBRAKE_DECEL, SLIDE_SCRUB_DECEL,
@@ -27,7 +27,7 @@
     COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE,
     CLOUD_WRAP,
     sandHeightAt, isletHeightAt, coastDistanceOut, groundHeightAt,
-    lampSpots, clouds, isSolid, isPlayerSolid, createPointGrid,
+    lampSpots, clouds, buildClouds, isSolid, isPlayerSolid, createPointGrid,
     sound,
     WIN_CASH_TARGET, playLimits,
     syncPlayLimitsFromStorage, flushPlayLimits, persistSavedCash,
@@ -103,15 +103,22 @@
   const TESTMODE_WIND_FROM_SOUTH = -Math.PI / 2;
 
   const WINDSURF_TOP_SPEED = 32 * MPH_TO_MPS;
-  const WINDSURF_SAIL_POWER = 6.2;
-  const WINDSURF_WATER_DRAG = 0.042;
-  const WINDSURF_LINEAR_DRAG = 0.32;
-  const WINDSURF_BRAKE = 10.0;
+  const WINDSURF_SAIL_AERO = 0.14;
+  const WINDSURF_SAIL_LIFT_MAX = 1.55;
+  const WINDSURF_SAIL_DRAG_BASE = 0.13;
+  const WINDSURF_SAIL_DRAG_INDUCED = 1.15;
+  const WINDSURF_WATER_DRAG = 0.025;
+  const WINDSURF_LINEAR_DRAG = 0.12;
+  const WINDSURF_FIN_QUAD_DRAG = 2.2;
+  const WINDSURF_FIN_LINEAR_DRAG = 4.5;
   const WINDSURF_SAIL_TRIM_RATE = 1.9;
   const WINDSURF_MAX_SAIL_TRIM = 1.48;
-  const WINDSURF_NO_GO_HALF_ANGLE = Math.PI / 4;
   const WINDSURF_MAST_TILT_MAX = 0.32;
-  const WINDSURF_STEER_RATE = 1.65;
+  const WINDSURF_MAST_TORQUE_GAIN = 2.4;
+  const WINDSURF_YAW_QUAD_DRAG = 2.2;
+  const WINDSURF_YAW_LINEAR_DRAG = 1.6;
+  const WINDSURF_ROLL_GAIN = 0.014;
+  const WINDSURF_ROLL_MAX = 0.28;
   const WINDSURF_SPAWN_X = BLOCK_STEP + 9.0;
   const WINDSURF_SPAWN_Z = -WORLD_PAD - WATER_LINE_OUT - 3.0;
 
@@ -195,6 +202,8 @@
     celebration: null,
     cheatUsedInRun: false,
     night: isLocalNight(new Date()),
+    starSeed: STAR_SEED,
+    shootingStarSeed: 0,
   };
 
   const cheats = { noCrash: false };
@@ -400,11 +409,30 @@
   const HIT_Z = 2;
 
   function moveWithCollisionAxes(entity, deltaX, deltaZ, radius) {
+    const moveDist = Math.hypot(deltaX, deltaZ);
+    if (moveDist <= radius) {
+      let hits = 0;
+      if (!isSolid(entity.posX + deltaX, entity.posZ, radius)) entity.posX += deltaX;
+      else hits |= HIT_X;
+      if (!isSolid(entity.posX, entity.posZ + deltaZ, radius)) entity.posZ += deltaZ;
+      else hits |= HIT_Z;
+      return hits;
+    }
+    const stepCount = Math.ceil(moveDist / radius);
+    const stepX = deltaX / stepCount;
+    const stepZ = deltaZ / stepCount;
     let hits = 0;
-    if (!isSolid(entity.posX + deltaX, entity.posZ, radius)) entity.posX += deltaX;
-    else hits |= HIT_X;
-    if (!isSolid(entity.posX, entity.posZ + deltaZ, radius)) entity.posZ += deltaZ;
-    else hits |= HIT_Z;
+    for (let stepIdx = 0; stepIdx < stepCount; stepIdx++) {
+      if ((hits & HIT_X) === 0) {
+        if (!isSolid(entity.posX + stepX, entity.posZ, radius)) entity.posX += stepX;
+        else hits |= HIT_X;
+      }
+      if ((hits & HIT_Z) === 0) {
+        if (!isSolid(entity.posX, entity.posZ + stepZ, radius)) entity.posZ += stepZ;
+        else hits |= HIT_Z;
+      }
+      if (hits === (HIT_X | HIT_Z)) break;
+    }
     return hits;
   }
 
@@ -718,7 +746,7 @@
     let covered = 0;
     let elapsed = 0;
     while (covered < targetDist) {
-      speed = Math.min(SLICK_CAR_ENGINE.topSpeed, speed + engineAccel(SLICK_CAR_ENGINE, speed) * DEMO_PREDICTION_STEP);
+      speed = Math.min(SLICK_CAR_ENGINE.topSpeed, speed + engineAccel(SLICK_CAR_ENGINE, speed, false) * DEMO_PREDICTION_STEP);
       covered += speed * DEMO_PREDICTION_STEP;
       elapsed += DEMO_PREDICTION_STEP;
     }
@@ -1273,7 +1301,7 @@
 
   function buildTrackSpectators() {
     const crowd = [];
-    const specRng = createRng(SPECTATOR_SEED);
+    const specRng = createRng(cheats.noCrash ? SPECTATOR_SEED : randomSeed());
     const zSpan = TRACK_STRAIGHT_HALF_Z + SPECTATOR_INFIELD_RADIUS;
     let attempts = 0;
     while (crowd.length < SPECTATOR_COUNT && attempts < SPECTATOR_COUNT * 30) {
@@ -1367,6 +1395,8 @@
     if (game.night) {
       board.riding = false;
       board.speed = 0;
+      board.leeway = 0;
+      board.yawRate = 0;
       board.roll = 0;
       return;
     }
@@ -1377,37 +1407,58 @@
     const windSpeedMps = currentWindSpeedMps();
     const boardFx = Math.sin(board.yaw);
     const boardFz = Math.cos(board.yaw);
-    const appWindX = Math.sin(windBlowAngle) * windSpeedMps - boardFx * board.speed;
-    const appWindZ = Math.cos(windBlowAngle) * windSpeedMps - boardFz * board.speed;
+    const boardRx = boardFz;
+    const boardRz = -boardFx;
+    const velX = boardFx * board.speed + boardRx * board.leeway;
+    const velZ = boardFz * board.speed + boardRz * board.leeway;
+    const appWindX = Math.sin(windBlowAngle) * windSpeedMps - velX;
+    const appWindZ = Math.cos(windBlowAngle) * windSpeedMps - velZ;
     const appSpeed = Math.hypot(appWindX, appWindZ);
 
-    const sailAngle = board.yaw + board.sailTrim;
-    const sailNx = Math.cos(sailAngle);
-    const sailNz = -Math.sin(sailAngle);
-    const normalWind = appWindX * sailNx + appWindZ * sailNz;
-    const sailForce = normalWind * Math.min(appSpeed, 14) * 0.16 * WINDSURF_SAIL_POWER;
-    const angleOffWind = Math.abs(angleDiff(board.yaw, game.windFromAngle));
-    const luffFactor = clamp((angleOffWind - WINDSURF_NO_GO_HALF_ANGLE) / 0.14, 0, 1);
-    let keelDrive = sailForce * (sailNx * boardFx + sailNz * boardFz);
-    if (keelDrive > 0) keelDrive *= luffFactor;
-    const lateralForce = sailForce * (sailNx * boardFz - sailNz * boardFx);
-
-    const windSide = Math.sign(angleDiff(board.yaw, windBlowAngle)) || 1;
-    const tiltTurn = (board.mastTilt / WINDSURF_MAST_TILT_MAX) * windSide * WINDSURF_STEER_RATE;
-    board.yaw += tiltTurn * deltaSeconds;
-
-    const headwind = Math.max(0, -(appWindX * boardFx + appWindZ * boardFz));
-    const drag = WINDSURF_WATER_DRAG * board.speed * Math.abs(board.speed) + WINDSURF_LINEAR_DRAG * board.speed + (1 - luffFactor) * headwind * 0.18;
-    board.speed = clamp(board.speed + (keelDrive - drag) * deltaSeconds, -3.0, WINDSURF_TOP_SPEED);
-    if (input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2)) {
-      board.speed = slowBy(board.speed, WINDSURF_BRAKE * deltaSeconds);
+    let aeroX = 0;
+    let aeroZ = 0;
+    if (appSpeed > 1e-6) {
+      const windDirX = appWindX / appSpeed;
+      const windDirZ = appWindZ / appSpeed;
+      const liftDirX = -windDirZ;
+      const liftDirZ = windDirX;
+      const sailAngle = board.yaw + board.sailTrim;
+      const chordX = -Math.sin(sailAngle);
+      const chordZ = -Math.cos(sailAngle);
+      const sailNx = Math.cos(sailAngle);
+      const sailNz = -Math.sin(sailAngle);
+      const cosAlpha = windDirX * chordX + windDirZ * chordZ;
+      const sinAlpha = windDirX * sailNx + windDirZ * sailNz;
+      // Combine skin drag along apparent wind, flat-plate normal pressure
+      // perpendicular to the sail at all angles, and attached airfoil
+      // circulation lift only when flow enters from the leading edge.
+      const normalCoeff = WINDSURF_SAIL_DRAG_INDUCED * sinAlpha;
+      const circulationLiftCoeff = cosAlpha > 0
+        ? (WINDSURF_SAIL_LIFT_MAX * 2 - WINDSURF_SAIL_DRAG_INDUCED) * sinAlpha * cosAlpha
+        : 0;
+      const dynPressure = WINDSURF_SAIL_AERO * appSpeed * appSpeed;
+      aeroX = dynPressure * (WINDSURF_SAIL_DRAG_BASE * windDirX + normalCoeff * sailNx + circulationLiftCoeff * liftDirX);
+      aeroZ = dynPressure * (WINDSURF_SAIL_DRAG_BASE * windDirZ + normalCoeff * sailNz + circulationLiftCoeff * liftDirZ);
     }
-    board.roll = lerp(board.roll, clamp(-lateralForce * 0.035, -0.28, 0.28), Math.min(1, deltaSeconds * 6));
 
-    const leewayX = Math.sin(windBlowAngle) * windSpeedMps * 0.12;
-    const leewayZ = Math.cos(windBlowAngle) * windSpeedMps * 0.12;
-    const stepX = (Math.sin(board.yaw) * board.speed + leewayX) * deltaSeconds;
-    const stepZ = (Math.cos(board.yaw) * board.speed + leewayZ) * deltaSeconds;
+    const keelDrive = aeroX * boardFx + aeroZ * boardFz;
+    const lateralForce = aeroX * boardRx + aeroZ * boardRz;
+
+    const yawTorque = board.mastTilt * lateralForce * WINDSURF_MAST_TORQUE_GAIN;
+    const yawDragRate = WINDSURF_YAW_QUAD_DRAG * Math.abs(board.yawRate) + WINDSURF_YAW_LINEAR_DRAG;
+    board.yawRate = (board.yawRate + yawTorque * deltaSeconds) / (1 + yawDragRate * deltaSeconds);
+    board.yaw += board.yawRate * deltaSeconds;
+
+    const forwardDragRate = WINDSURF_WATER_DRAG * Math.abs(board.speed) + WINDSURF_LINEAR_DRAG;
+    board.speed = (board.speed + keelDrive * deltaSeconds) / (1 + forwardDragRate * deltaSeconds);
+    const finDragRate = WINDSURF_FIN_QUAD_DRAG * Math.abs(board.leeway) + WINDSURF_FIN_LINEAR_DRAG;
+    board.leeway = (board.leeway + lateralForce * deltaSeconds) / (1 + finDragRate * deltaSeconds);
+    board.roll = lerp(board.roll, clamp(-lateralForce * WINDSURF_ROLL_GAIN, -WINDSURF_ROLL_MAX, WINDSURF_ROLL_MAX), Math.min(1, deltaSeconds * 6));
+
+    const nextFx = Math.sin(board.yaw);
+    const nextFz = Math.cos(board.yaw);
+    const stepX = (nextFx * board.speed + nextFz * board.leeway) * deltaSeconds;
+    const stepZ = (nextFz * board.speed - nextFx * board.leeway) * deltaSeconds;
     const nextX = board.posX + stepX;
     const nextZ = board.posZ + stepZ;
     if (isNavigableWater(nextX, nextZ)) {
@@ -1416,11 +1467,15 @@
     } else if (isNavigableWater(nextX, board.posZ)) {
       board.posX = nextX;
       board.speed *= 0.92;
+      board.leeway *= 0.5;
     } else if (isNavigableWater(board.posX, nextZ)) {
       board.posZ = nextZ;
       board.speed *= 0.92;
+      board.leeway *= 0.5;
     } else {
       board.speed = 0;
+      board.leeway = 0;
+      board.yawRate = 0;
     }
     game.player.posX = board.posX;
     game.player.posZ = board.posZ;
@@ -1433,13 +1488,16 @@
     const airborne = craft.posY > floorY + 0.5;
     const minSpeed = airborne ? PARAMOTOR_MIN_AIR_SPEED : 0;
     if (forward > 0) {
-      craft.speed = Math.min(PARAMOTOR_TOP_SPEED, craft.speed + PARAMOTOR_ACCEL * deltaSeconds);
+      const nextSpeed = craft.speed + PARAMOTOR_ACCEL * deltaSeconds;
+      craft.speed = cheats.noCrash ? nextSpeed : Math.min(PARAMOTOR_TOP_SPEED, nextSpeed);
     } else if (forward < 0) {
       craft.speed = Math.max(minSpeed, craft.speed - PARAMOTOR_DECEL * deltaSeconds);
     } else if (!airborne) {
       craft.speed = slowBy(craft.speed, PARAMOTOR_GROUND_DRAG * deltaSeconds);
     } else if (craft.speed < PARAMOTOR_MIN_AIR_SPEED) {
       craft.speed = Math.min(PARAMOTOR_MIN_AIR_SPEED, craft.speed + PARAMOTOR_ACCEL * deltaSeconds);
+    } else if (!cheats.noCrash && craft.speed > PARAMOTOR_TOP_SPEED) {
+      craft.speed = slowBy(craft.speed, PARAMOTOR_DECEL * deltaSeconds);
     }
     const climbing = input.keys.has('shift') || isHeld('sprint');
     const descending = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
@@ -1504,6 +1562,7 @@
       : (touch.gas || (keyForward === 0 && mousePedal > 0)) ? 1 : forward;
     const engine = car.slick ? SLICK_CAR_ENGINE : FAMILY_CAR_ENGINE;
     const revSpeed = (car.slick ? -35 : -30) * MPH_TO_MPS;
+    const uncappedSpeed = cheats.noCrash && !game.demo;
     const throttleBrakes = throttle !== 0 && Math.abs(car.speed) > THROTTLE_BRAKE_MIN_SPEED && Math.sign(throttle) !== Math.sign(car.speed);
     car.slip = car.slip || 0;
     let longitudinalG = 0;
@@ -1512,11 +1571,12 @@
       longitudinalG = BRAKE_DECEL / GRAVITY;
       car.speed = slowBy(car.speed, BRAKE_DECEL * deltaSeconds);
     } else if (throttle > 0) {
-      const accel = engineAccel(engine, car.speed);
+      const accel = engineAccel(engine, car.speed, uncappedSpeed);
       longitudinalG = Math.max(0, accel) / GRAVITY;
       const vFwd = car.speed * Math.cos(car.slip) + accel * deltaSeconds;
       const vLat = car.speed * Math.sin(car.slip);
-      const nextSpeed = Math.min(engine.topSpeed, Math.hypot(vFwd, vLat));
+      const rawNextSpeed = Math.hypot(vFwd, vLat);
+      const nextSpeed = uncappedSpeed ? rawNextSpeed : Math.min(engine.topSpeed, rawNextSpeed);
       const nextSlip = Math.atan2(vLat, vFwd);
       if (Math.abs(nextSlip) > Math.PI / 2) {
         car.speed = -nextSpeed;
@@ -1527,7 +1587,8 @@
       }
     } else if (throttle < 0) {
       longitudinalG = REVERSE_ACCEL / GRAVITY;
-      car.speed = Math.max(revSpeed, car.speed - REVERSE_ACCEL * deltaSeconds);
+      const nextRevSpeed = car.speed - REVERSE_ACCEL * deltaSeconds;
+      car.speed = uncappedSpeed ? nextRevSpeed : Math.max(revSpeed, nextRevSpeed);
     } else if (!handbrake) {
       car.speed = slowBy(car.speed, COAST_DECEL * deltaSeconds);
     }
@@ -2315,9 +2376,9 @@
     let bestPt = null;
     let bestDist = -1;
     for (let attempt = 0; attempt < 40; attempt++) {
-      const alongZ = Math.random() < 0.5;
-      const road = Math.floor(Math.random() * ((alongZ ? GRID_COLS : GRID_ROWS) + 1)) * BLOCK_STEP;
-      const pos = 16 + Math.random() * ((alongZ ? WORLD_END_Z : WORLD_END_X) - 32);
+      const alongZ = rand() < 0.5;
+      const road = Math.floor(rand() * ((alongZ ? GRID_COLS : GRID_ROWS) + 1)) * BLOCK_STEP;
+      const pos = 16 + rand() * ((alongZ ? WORLD_END_Z : WORLD_END_X) - 32);
       const candidate = alongZ ? { posX: road, posZ: pos } : { posX: pos, posZ: road };
       if (candidate.posX > TRACK_START_X && candidate.posX < WORLD_END_X && candidate.posZ > WORLD_PAD && candidate.posZ < WORLD_END_Z - WORLD_PAD) {
         continue;
@@ -2333,10 +2394,10 @@
   }
 
   function generateMission(origin) {
-    const area = MISSION_AREAS[Math.floor(Math.random() * MISSION_AREAS.length)];
-    const mType = MISSION_TYPES[Math.floor(Math.random() * MISSION_TYPES.length)];
+    const area = MISSION_AREAS[Math.floor(rand() * MISSION_AREAS.length)];
+    const mType = MISSION_TYPES[Math.floor(rand() * MISSION_TYPES.length)];
     const start = randomRoadPoint(origin, 180);
-    const stopCount = 3 + Math.floor(Math.random() * 2);
+    const stopCount = 3 + Math.floor(rand() * 2);
     const stops = [];
     let prevPt = start;
     let totalDist = 0;
@@ -2468,6 +2529,8 @@
   function dismountWindsurf(board) {
     board.riding = false;
     board.speed = 0;
+    board.leeway = 0;
+    board.yawRate = 0;
     board.roll = 0;
     game.player.posX = board.posX;
     game.player.posZ = board.posZ;
@@ -2561,8 +2624,9 @@
   function resetGame() {
     game.arrest = null;
     game.celebration = null;
-    game.cheatUsedInRun = Boolean(cheats.noCrash);
-    seedRandom(RESET_SEED);
+    const deterministic = Boolean(cheats.noCrash);
+    game.cheatUsedInRun = deterministic;
+    seedRandom(deterministic ? RESET_SEED : randomSeed());
     game.player = {
       posX: PLAYER_START.posX,
       posZ: PLAYER_START.posZ,
@@ -2573,8 +2637,13 @@
       getUpAt: 0,
     };
     game.car = null;
-    game.windFromAngle = Math.random() * TAU;
-    game.windSpeedMph = WIND_MIN_MPH + Math.random() * (WIND_MAX_MPH - WIND_MIN_MPH);
+    if (deterministic) {
+      game.windFromAngle = TESTMODE_WIND_FROM_SOUTH;
+      game.windSpeedMph = TESTMODE_WIND_MPH;
+    } else {
+      game.windFromAngle = Math.random() * TAU;
+      game.windSpeedMph = WIND_MIN_MPH + Math.random() * (WIND_MAX_MPH - WIND_MIN_MPH);
+    }
     game.windSpeedTargetMph = game.windSpeedMph;
     game.windsurf = {
       rideType: 'windsurf',
@@ -2582,6 +2651,8 @@
       posZ: WINDSURF_SPAWN_Z,
       yaw: Math.PI,
       speed: 0,
+      leeway: 0,
+      yawRate: 0,
       roll: 0,
       sailTrim: 0.45,
       mastTilt: 0,
@@ -2631,18 +2702,6 @@
       }
     }
 
-    const pool = game.cars.slice(1);
-    for (let slotIdx = pool.length - 1; slotIdx > 0; slotIdx--) {
-      const swapIdx = Math.floor(Math.random() * (slotIdx + 1));
-      const held = pool[slotIdx];
-      pool[slotIdx] = pool[swapIdx];
-      pool[swapIdx] = held;
-    }
-    const slickCount = Math.max(1, Math.round(pool.length * 0.1));
-    for (let idx = 0; idx < slickCount; idx++) {
-      pool[idx].slick = true;
-    }
-
     let movedFromStarterSidewalk = false;
     game.peds = Array.from({ length: 42 }, (_unusedSlot, pedIndex) => {
       if (pedIndex === 0) {
@@ -2669,9 +2728,13 @@
       let lane = (1 + Math.floor(rand() * (laneCount - 1))) * BLOCK_STEP + pick([-13.7, 13.7]);
       const lo = Math.floor(rand() * walkCount) * BLOCK_STEP + 16;
       const hi = lo + BLOCK_STEP - 32;
-      if (!movedFromStarterSidewalk && !horizontal && Math.abs(lane - (BLOCK_STEP + 13.7)) < 0.1 && lo === 16) {
-        lane = BLOCK_STEP - 13.7;
-        movedFromStarterSidewalk = true;
+      if (!horizontal && Math.abs(lane - (BLOCK_STEP + 13.7)) < 0.1 && lo === 16) {
+        if (!movedFromStarterSidewalk) {
+          lane = BLOCK_STEP - 13.7;
+          movedFromStarterSidewalk = true;
+        } else {
+          lane = 2 * BLOCK_STEP + 13.7;
+        }
       }
       const pos = lerp(lo, hi, rand());
       const speed = pick([-1, 1]) * (1.8 + rand());
@@ -2693,6 +2756,18 @@
       };
     });
 
+    const pool = game.cars.slice(1);
+    for (let slotIdx = pool.length - 1; slotIdx > 0; slotIdx--) {
+      const swapIdx = Math.floor(rand() * (slotIdx + 1));
+      const held = pool[slotIdx];
+      pool[slotIdx] = pool[swapIdx];
+      pool[swapIdx] = held;
+    }
+    const slickCount = Math.max(1, Math.round(pool.length * 0.1));
+    for (let idx = 0; idx < slickCount; idx++) {
+      pool[idx].slick = true;
+    }
+
     game.cops = [];
     game.dogs = buildDogs(game.peds);
     trackSpectators = buildTrackSpectators();
@@ -2713,6 +2788,9 @@
     });
     game.cars.push(...game.policeFleet);
     game.mission = generateMission(game.player);
+    buildClouds(rand);
+    game.starSeed = deterministic ? STAR_SEED : randomSeed();
+    game.shootingStarSeed = deterministic ? 0 : randomSeed();
     game.stage = -1;
     game.timer = 0;
     syncPlayLimitsFromStorage(Date.now());

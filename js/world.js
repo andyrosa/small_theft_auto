@@ -107,6 +107,22 @@
     };
   }
 
+  // Float32Array writes convert undefined to NaN without throwing; validate materialId
+  // at startup so omitted material arguments fail immediately.
+  function assertMaterialId(materialId, label) {
+    if (!Number.isInteger(materialId) || materialId < MAT_SURFACE || materialId > MAT_CLOUD) {
+      throw new RangeError('Invalid materialId in ' + label + ': ' + String(materialId));
+    }
+  }
+
+  function assertStaticMeshMaterials(mesh, label) {
+    const data = mesh.data;
+    const totalFloats = mesh.len;
+    for (let offset = 6; offset < totalFloats; offset += STATIC_FLOATS_PER_VERTEX) {
+      assertMaterialId(data[offset], label);
+    }
+  }
+
   function pushTri(mesh, x0, y0, z0, x1, y1, z1, x2, y2, z2, red, green, blue, materialId) {
     mesh.ensure(21);
     const buf = mesh.data;
@@ -612,6 +628,38 @@
     });
   }
 
+  function buildClouds(nextRand) {
+    clouds.length = 0;
+    for (let cloudIdx = 0; cloudIdx < 38; cloudIdx++) {
+      const puffs = [];
+      const puffCount = 2 + Math.floor(nextRand() * 3);
+      for (let puffIdx = 0; puffIdx < puffCount; puffIdx++) {
+        const dx = (puffIdx - (puffCount - 1) / 2) * (12 + nextRand() * 8);
+        const randDy = (nextRand() - 0.5) * 3.5;
+        puffs.push({
+          dx,
+          // Monotonic puff vertical step plus distinct cloud altitude bands prevent coplanar puff Z-fighting.
+          dy: randDy * 0.2 + puffIdx * 0.85,
+          dz: (nextRand() - 0.5) * 12,
+          width: 18 + nextRand() * 20,
+          height: 4.5 + nextRand() * 4.5,
+          depth: 14 + nextRand() * 16,
+        });
+      }
+      const posX = nextRand() * 1200 - 340;
+      const rawY = 86 + nextRand() * 42;
+      const posZ = nextRand() * 1200 - 340;
+      const speed = 2.2 + nextRand() * 3.4;
+      clouds.push({
+        posX,
+        posY: 84 + cloudIdx * 1.35 + (rawY - 86) * 0.02,
+        posZ,
+        speed,
+        puffs,
+      });
+    }
+  }
+
   function buildIslandMeshes() {
     seedRandom(WORLD_SEED);
     colliders.length = 0;
@@ -861,38 +909,11 @@
 
     buildPracticeTrack(decalMesh, topDecalMesh);
     buildColaShack(baseMesh);
-
-    clouds.length = 0;
-    for (let cloudIdx = 0; cloudIdx < 38; cloudIdx++) {
-      const puffs = [];
-      const puffCount = 2 + Math.floor(rand() * 3);
-      for (let puffIdx = 0; puffIdx < puffCount; puffIdx++) {
-        const dx = (puffIdx - (puffCount - 1) / 2) * (12 + rand() * 8);
-        const randDy = (rand() - 0.5) * 3.5;
-        puffs.push({
-          dx,
-          // Monotonic puff vertical step plus distinct cloud altitude bands prevent coplanar puff Z-fighting.
-          dy: randDy * 0.2 + puffIdx * 0.85,
-          dz: (rand() - 0.5) * 12,
-          width: 18 + rand() * 20,
-          height: 4.5 + rand() * 4.5,
-          depth: 14 + rand() * 16,
-        });
-      }
-      const posX = rand() * 1200 - 340;
-      const rawY = 86 + rand() * 42;
-      const posZ = rand() * 1200 - 340;
-      const speed = 2.2 + rand() * 3.4;
-      clouds.push({
-        posX,
-        posY: 84 + cloudIdx * 1.35 + (rawY - 86) * 0.02,
-        posZ,
-        speed,
-        puffs,
-      });
-    }
-
+    buildClouds(rand);
     buildColliderGrid();
+    assertStaticMeshMaterials(baseMesh, 'baseMesh');
+    assertStaticMeshMaterials(decalMesh, 'decalMesh');
+    assertStaticMeshMaterials(topDecalMesh, 'topDecalMesh');
     return { baseMesh, decalMesh, topDecalMesh };
   }
 
@@ -951,6 +972,7 @@
   const NO_RGB = [0, 0, 0];
 
   function pushTemplateVertex(floats, lx, ly, lz, color, faceShade, swing, materialId) {
+    assertMaterialId(materialId, 'pushTemplateVertex');
     const slot = Array.isArray(color) ? 0 : color;
     const rgb = slot === 0 ? color : NO_RGB;
     floats.push(lx, ly, lz, rgb[0], rgb[1], rgb[2], faceShade, slot, swing, materialId);
@@ -1310,6 +1332,9 @@
     isPlayerSolid,
     isCameraBlocked,
     createPointGrid,
+    assertMaterialId,
+    assertStaticMeshMaterials,
+    buildClouds,
     buildIslandMeshes,
     buildTemplates,
   });

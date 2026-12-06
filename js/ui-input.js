@@ -24,6 +24,12 @@
   const MIDDOT = '\u00b7';
   const HEAT_STAR = '\u2605';
   const TOUCH_STEER_KNOB_PADDING_PX = 23;
+  const STICK_LABELS = {
+    foot: { up: 'Walk', down: 'Back', left: '<', right: '>' },
+    car: { up: 'Gas', down: 'Brake', left: '<', right: '>' },
+    paramotor: { up: 'Faster', down: 'Slower', left: '<', right: '>' },
+    windsurf: { up: 'Mast Fwd', down: 'Mast Back', left: 'Sail', right: 'Sail' },
+  };
 
   const layout = {
     canvasLeft: 0, canvasTop: 0, canvasWidth: 0, canvasHeight: 0,
@@ -170,6 +176,8 @@
       touchSteer: byId('touch-steer'),
       touchStickUp: byId('touch-stick-up'),
       touchStickDown: byId('touch-stick-down'),
+      touchStickLeft: byId('touch-stick-left'),
+      touchStickRight: byId('touch-stick-right'),
       touchSteerKnob: byId('touch-steer-knob'),
       touchRight: byId('touch-right'),
       btnInteract: byId('btn-interact'),
@@ -254,21 +262,21 @@
         return `Left/Right ${MIDDOT} Move sail ${MIDDOT} Up/Down ${MIDDOT} Tilt mast ${MIDDOT} E ${MIDDOT} Dismount`;
       }
       const clearance = activeRide.posY - Math.max(WATER_Y, groundHeightAt(activeRide.posX, activeRide.posZ));
-      const exitWord = clearance <= PARAMOTOR_SAFE_EXIT_HEIGHT ? 'Exit paramotor' : 'Jump';
+      const exitWord = clearance <= PARAMOTOR_SAFE_EXIT_HEIGHT ? 'Exit powered paraglider' : 'Jump';
       return `Shift ${MIDDOT} Climb ${MIDDOT} Space ${MIDDOT} Descend ${MIDDOT} E ${MIDDOT} ${exitWord}`;
     }
     if (!available) return '';
     if (available.kind === 'cola') return `E ${MIDDOT} Buy Coca-Cola ($${COLA_PRICE})`;
     if (available.kind === 'windsurf') return `E ${MIDDOT} Ride windsurf`;
-    if (available.kind === 'paramotor') return `E ${MIDDOT} Fly paramotor`;
+    if (available.kind === 'paramotor') return `E ${MIDDOT} Fly powered paraglider`;
     if (available.kind === 'copCar') return `E ${MIDDOT} Commandeer police car`;
     return `E ${MIDDOT} Enter vehicle`;
   }
 
-  function updateJoystick() {
+  function updateJoystick(activeRide) {
     const keys = input.keys;
     const touch = input.touch;
-    const wrecked = Boolean(game.car && game.car.kind === 'wreck');
+    const wrecked = Boolean(activeRide && activeRide.rideType === 'car' && activeRide.kind === 'wreck');
     const steerHidden = game.demo || game.paused || Boolean(game.arrest) || Boolean(game.celebration) || wrecked;
     setHidden(els.touchSteer, steerHidden);
     if (steerHidden) {
@@ -276,9 +284,13 @@
       return;
     }
 
-    const inCar = Boolean(game.car);
-    setText(els.touchStickUp, inCar ? 'Gas' : 'Walk');
-    setText(els.touchStickDown, inCar ? 'Brake' : 'Back');
+    const rideKey = activeRide ? activeRide.rideType : 'foot';
+    const labels = STICK_LABELS[rideKey];
+    setText(els.touchStickUp, labels.up);
+    setText(els.touchStickDown, labels.down);
+    setText(els.touchStickLeft, labels.left);
+    setText(els.touchStickRight, labels.right);
+    setClass(els.touchSteer, 'stick-word-sides', rideKey === 'windsurf');
 
     const keyX = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
     const keyY = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
@@ -305,7 +317,7 @@
     const handbrakeHidden = !activeRide || wrecked;
     const sprintHidden = inCar || ridingWindsurf;
 
-    setText(els.btnCam, game.camSatellite ? 'Chase' : 'Satellite');
+    setText(els.btnCam, game.camSatellite ? 'Chase' : 'Aerial');
     setHidden(els.btnCam, game.demo || celebrating);
     setText(els.btnPause, game.paused ? 'Resume' : 'Pause');
     setHidden(els.btnPause, game.demo || celebrating);
@@ -428,7 +440,7 @@
     setAttr(els.btnHelp, 'aria-expanded', showHelp ? 'true' : 'false');
     setHidden(els.btnTough, !cheats.noCrash || celebrating);
 
-    updateJoystick();
+    updateJoystick(activeRide);
     if (input.touch.enabled) updateTouchHud(activeRide, available);
   }
 

@@ -13,7 +13,7 @@ Small Theft Auto is a third-person 3D driving and city sandbox game set on a coa
 
 On load, the game starts in Demo mode, playing a repeating scripted chase along the south shore road. A sports car races east while two police cruisers pursue from the southwest corner turn and a third police cruiser joins from a side street.
 
-- Camera schedule in Demo mode: chase view from ahead of the car at 0 seconds, satellite view at 5.5 seconds, and a fixed roadside camera on the seawall side at 8 seconds.
+- Camera schedule in Demo mode: chase view from ahead of the car at 0 seconds, aerial view at 5.5 seconds, and a fixed roadside camera on the seawall side at 8 seconds.
 - Looping: a demo run ends and restarts after every chasing vehicle passes the roadside camera or after 30 seconds.
 - Character appearance before moving: after clicking `Play`, the top-right bar shows `Gent` / `Dame` and `Milk` / `Chocolate` skin tone buttons while you stand at the starting sidewalk before moving or entering a vehicle, so you can preview changes directly on your character. The selection persists in `localStorage` across page reloads and restarts.
 - Starting live play: click or tap `Play`, or press any key except `M`, `N`, or `L`. Pressing `M` (or tapping `Sound` on a touch screen) activates or mutes audio, pressing `N` changes the radio song, and pressing `L` (or clicking/tapping `Night` / `Day`) toggles day and night while keeping Demo mode active.
@@ -77,12 +77,12 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 - Gaining heat: commandeering a moving traffic car or any police cruiser adds 1 heat star; colliding with a moving traffic car faster than 40 mph (18 m/s) adds 1 heat star (with a 1.7-second cooldown between reports). Heat caps at 3 stars.
 - Pursuit: up to 3 police cruisers from the city fleet activate flashing red-and-blue roof bars and pursue the player along streets using line-of-sight and road waypoints. A pursuing cruiser that gets stuck for 2.0 seconds reverses while steering to clear the obstacle.
 - Escaping: staying out of police line of sight for 10 seconds clears all heat stars and ends the pursuit.
-- WASTED (Game Over): being caught by a pursuing police cruiser (within 12 ft (3.7 m) while on foot and grounded, or while driving slower than 20 mph (8.9 m/s)), drowning, hitting a dog with a moving car, bailing out of a car above 18 mph, jumping from the paramotor above 4.5 m, or crashing at 70 mph (31 m/s) or faster triggers a 2.4-second `WASTED · Game Over` overlay, wipes cash to \$0, and restarts the run from the starting sidewalk. Non-fatal fines deduct \$25 for crash damage, \$50 for hitting a pedestrian or raceway spectator, and \$100 for totaling a car (cash can go below \$0 into debt, though buying a \$1 Coca-Cola requires at least \$1 on hand).
+- WASTED (Game Over): being caught by a pursuing police cruiser (within 12 ft (3.7 m) while on foot and grounded, or while driving slower than 20 mph (8.9 m/s)), drowning, hitting a dog with a moving car, bailing out of a car above 18 mph, jumping from the powered paraglider above 4.5 m, or crashing at 70 mph (31 m/s) or faster triggers a 2.4-second `WASTED · Game Over` overlay, wipes cash to \$0, and restarts the run from the starting sidewalk. Non-fatal fines deduct \$25 for crash damage, \$50 for hitting a pedestrian or raceway spectator, and \$100 for totaling a car (cash can go below \$0 into debt, though buying a \$1 Coca-Cola requires at least \$1 on hand).
 
 ## Cameras
 
 - Chase camera: tracks behind the actor, flips to look ahead when reversing faster than 5.0 mph (2.2 m/s), pulls inward to avoid clipping inside buildings, and stays at least 2.0 ft (0.61 m) above water level.
-- Satellite camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun, moon, and stars are hidden while clouds remain visible, and distance haze is reduced.
+- Aerial camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun, moon, and stars are hidden while clouds remain visible, and distance haze is reduced.
 - Day and night mode: on page load, the game chooses day (6:00 AM to 6:00 PM local time) or night (6:00 PM to 6:00 AM local time) from the local clock. While Test Mode is active (or during the Demo loop), press `L` or click/tap `Night` / `Day` in the top-right bar to switch between day and night. Night mode darkens the sky and ambient lighting, displays a low moon above the southeast ocean horizon with a shimmering water reflection and starfield, and highlights glowing building windows, streetlamp pools, car headlight beams, taillights, and police siren ground glow.
 - Camera orbit: dragging horizontally rotates the camera around the actor. Releasing the drag smoothly returns the camera behind the actor.
 
@@ -103,7 +103,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Sprint (on foot) | `Shift` |
 | Keyboard | Handbrake (in car) | `Space` |
 | Keyboard | Enter / exit / commandeer vehicle | `E` |
-| Keyboard | Toggle chase / satellite view | `C` |
+| Keyboard | Toggle chase / aerial view | `C` |
 | Keyboard | Toggle mute | `M` |
 | Keyboard | Toggle day / night (in Test Mode or Demo) | `L` |
 | Keyboard | Pause / resume (or release pointer lock) | `Esc` |
@@ -111,14 +111,14 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Next radio song (in working car) | `N` |
 | Mouse | Steer / turn | Move left / right from screen center (or move while captured) |
 | Mouse | Gas / brake (walk / back) | Move up / down from screen center (or move while captured) |
-| Mouse | Toggle chase / satellite view | Left click |
+| Mouse | Toggle chase / aerial view | Left click |
 | Mouse | Handbrake | Hold right button |
 | Mouse | Orbit camera | Middle-button drag (any button while paused) |
 | Mouse | Capture / lock cursor | Double-click canvas (`Esc` releases) |
 | Touch | Move / gas / brake / steer | Bottom-left 2D joystick |
 | Touch | Sprint / Handbrake | Bottom-right `Sprint` / `Handbrake` hold button |
 | Touch | Enter / exit / commandeer | Bottom-right `Enter` / `Exit` / `Commandeer` button |
-| Touch | Toggle view | Bottom-right `Satellite` / `Chase` button |
+| Touch | Toggle view | Bottom-right `Aerial` / `Chase` button |
 | Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
 | Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button |
@@ -128,5 +128,5 @@ Note on mouse steering: pressing a keyboard steering or throttle key hands that 
 ## Test Mode
 
 - Activating: type `testmode` during play, or tap the top-left mission panel 4 times within 2 seconds.
-- Effects: teleports the player into the closest non-wrecked fast (slick) car at its current position, sets cash to \$5, locks wind to 20 mph from the South, prevents the player from dying or getting `WASTED` (and prevents collisions from totaling cars), displays main-thread CPU load percentage in `#stats`, enables the `Night` / `Day` toggle button (`L` key) and `Music Lab` button, allows winning and viewing the celebration scene without triggering the 7-day lock, and disables cash persistence for the rest of that run until the player restarts with Test Mode turned off.
+- Effects: teleports the player into the closest non-wrecked fast (slick) car at its current position, sets cash to \$5, locks wind to 20 mph from the South, removes vehicle max-speed limits, prevents the player from dying or getting `WASTED` (and prevents collisions from totaling cars), displays main-thread CPU load percentage in `#stats`, enables the `Night` / `Day` toggle button (`L` key) and `Music Lab` button, allows winning and viewing the celebration scene without triggering the 7-day lock, and disables cash persistence for the rest of that run until the player restarts with Test Mode turned off.
 - Persistence and deactivating: Test Mode remains active across restarts. Type `testmode` again or click/tap the `Test Mode` button in the top-right bar to turn it off.
