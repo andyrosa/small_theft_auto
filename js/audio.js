@@ -1,0 +1,608 @@
+(function (rootScope) {
+  'use strict';
+
+  const STA = rootScope.STA;
+  const {
+    TAU, clamp, dist2D, groundHeightAt,
+    FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, WRECK_IMPACT,
+  } = STA;
+
+  const RADIO_VOLUME = 0.6;
+  const BASE_MASTER_GAIN = 0.45;
+  const VOLUME_STEP = 0.1;
+  const MIN_AUDIBLE_VOLUME = 0.1;
+  const MAX_VOLUME = 1.0;
+  const POLICE_RADIO_SONG_ID = 'kingston-crossroads';
+  const RADIO_BAG_BOUNDARY_GUARD = 3;
+  const DEMO_RADIO_SONG_ID = 'westside-808';
+  const RADIO_NOTE_SECONDS = 2.2;
+
+  const SOUND_MUTED_STORAGE_KEY = 'smallTheftAuto.muted.v1';
+  const SOUND_VOLUME_STORAGE_KEY = 'smallTheftAuto.volume.v1';
+
+  const FAMILY_GEARBOX = {
+    upshift: [0.34, 0.68],
+    downshift: [0.27, 0.58],
+    ratios: [1 / 0.34, 1 / 0.68, 1.0],
+  };
+  const SLICK_GEARBOX = {
+    upshift: [0.18, 0.34, 0.50, 0.67, 0.84],
+    downshift: [0.13, 0.28, 0.43, 0.60, 0.77],
+    ratios: [1 / 0.18, 1 / 0.34, 1 / 0.50, 1 / 0.67, 1 / 0.84, 1.0],
+  };
+
+  const ENGINE_SHIFT_DIP_SECONDS = 0.11;
+  const PARAM_RAMP_SECONDS = 0.045;
+  const ENGINE_SOURCE_HEIGHT = 1.15;
+  const ENGINE_REF_DISTANCE = Math.hypot(10.4, 4.1);
+  const ENGINE_ROLLOFF = 0.35;
+  const ENGINE_MAX_CLOSE_GAIN = 1.35;
+  const ENGINE_MIN_FILTER_SCALE = 0.35;
+  const ENGINE_MAX_FILTER_SCALE = 1.15;
+  const SPEED_OF_SOUND = 343;
+  const ENGINE_DOPPLER_MIN = 0.75;
+  const ENGINE_DOPPLER_MAX = 1.35;
+  const ENGINE_DOPPLER_MAX_DT = 0.1;
+
+  function selectEngineGear(speedShare, reversing, currentGear, gearbox) {
+    if (reversing) return 0;
+    let gear = Math.min(currentGear, gearbox.upshift.length);
+    while (gear < gearbox.upshift.length && speedShare >= gearbox.upshift[gear]) {
+      gear++;
+    }
+    while (gear > 0 && speedShare <= gearbox.downshift[gear - 1]) {
+      gear--;
+    }
+    return gear;
+  }
+
+  function engineRpmForGear(speedShare, gear, gearbox) {
+    return clamp(speedShare * gearbox.ratios[gear], 0, 1);
+  }
+
+  function engineDistanceGain(cameraDistance) {
+    const denominator = ENGINE_REF_DISTANCE + ENGINE_ROLLOFF * (cameraDistance - ENGINE_REF_DISTANCE);
+    return Math.min(ENGINE_MAX_CLOSE_GAIN, ENGINE_REF_DISTANCE / denominator);
+  }
+
+  function engineFilterScale(distanceGain) {
+    return clamp(
+      ENGINE_MIN_FILTER_SCALE + (1 - ENGINE_MIN_FILTER_SCALE) * distanceGain,
+      ENGINE_MIN_FILTER_SCALE,
+      ENGINE_MAX_FILTER_SCALE,
+    );
+  }
+
+  function engineDopplerFactor(previousDistance, cameraDistance, elapsedSeconds) {
+    if (previousDistance === null || elapsedSeconds <= 0 || elapsedSeconds > ENGINE_DOPPLER_MAX_DT) {
+      return 1;
+    }
+    const radialSpeed = (cameraDistance - previousDistance) / elapsedSeconds;
+    if (SPEED_OF_SOUND + radialSpeed <= 0) return ENGINE_DOPPLER_MAX;
+    return clamp(SPEED_OF_SOUND / (SPEED_OF_SOUND + radialSpeed), ENGINE_DOPPLER_MIN, ENGINE_DOPPLER_MAX);
+  }
+
+  const paramTargetCache = new WeakMap();
+
+  function rampIfChanged(audioParam, nextValue, currentTime, tolerance) {
+    const prevValue = paramTargetCache.get(audioParam);
+    if (prevValue !== undefined && Math.abs(prevValue - nextValue) <= tolerance) return;
+    paramTargetCache.set(audioParam, nextValue);
+    audioParam.setTargetAtTime(nextValue, currentTime, PARAM_RAMP_SECONDS);
+  }
+
+  const sound = {
+    ctx: null,
+    master: null,
+    musicBus: null,
+    noise: null,
+    engine: null,
+    siren: null,
+    muted: false,
+    volume: MAX_VOLUME,
+    nextStepAt: 0,
+    nextCrashAt: 0,
+    radio: null,
+    radioCar: null,
+    wasDemo: false,
+    musicPlayer: null,
+    lastRadioId: null,
+    radioQueue: [],
+    recentRadioIds: [],
+    gear: 0,
+    shiftDipUntil: 0,
+    lastEngineDistance: null,
+    lastEngineTime: 0,
+
+    activate() {
+      try {
+        if (!this.ctx) {
+          const AudioCtx = rootScope.AudioContext || rootScope.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          const audioCtx = new AudioCtx();
+          const master = audioCtx.createGain();
+          master.gain.value = 0;
+          master.connect(audioCtx.destination);
+
+          const makeLoop = (oscType, freqHz, cutoffHz) => {
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+            osc.type = oscType;
+            osc.frequency.value = freqHz;
+            filter.type = 'lowpass';
+            filter.frequency.value = cutoffHz;
+            gain.gain.value = 0;
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(master);
+            osc.start();
+            return { osc, filter, gain };
+          };
+
+          const noise = audioCtx.createBuffer(1, Math.round(audioCtx.sampleRate * 0.28), audioCtx.sampleRate);
+          const samples = noise.getChannelData(0);
+          for (let sampleIdx = 0; sampleIdx < samples.length; sampleIdx++) {
+            samples[sampleIdx] = Math.random() * 2 - 1;
+          }
+
+          const musicBus = audioCtx.createGain();
+          musicBus.gain.value = 0;
+          musicBus.connect(master);
+
+          const musicPlayer = rootScope.AudioEngine
+            ? rootScope.AudioEngine.createPlayer({
+                audioCtx,
+                destination: musicBus,
+                volume: 1.0,
+                onStateChange: null,
+                onError: null,
+                onSongEnd: () => { this.advanceRadioSong(); },
+              })
+            : null;
+
+          this.ctx = audioCtx;
+          this.master = master;
+          this.musicBus = musicBus;
+          this.musicPlayer = musicPlayer;
+          this.noise = noise;
+          this.engine = makeLoop('sawtooth', 48, 210);
+          this.siren = makeLoop('triangle', 700, 1900);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch {
+        // Keep the game playable if browser audio initialization is unavailable.
+      }
+    },
+
+    toggleMute() {
+      this.muted = !this.muted;
+      if (!this.muted) this.activate();
+      this.update();
+    },
+
+    recordRadioHistory(songId) {
+      this.lastRadioId = songId;
+      this.recentRadioIds = this.recentRadioIds.filter(existingId => existingId !== songId);
+      this.recentRadioIds.push(songId);
+      if (this.recentRadioIds.length > RADIO_BAG_BOUNDARY_GUARD) {
+        this.recentRadioIds.shift();
+      }
+    },
+
+    refillRadioQueue() {
+      const songs = rootScope.AudioEngine ? rootScope.AudioEngine.SONGS : [];
+      const bag = songs.slice();
+      for (let slotIdx = bag.length - 1; slotIdx > 0; slotIdx--) {
+        const swapIdx = Math.floor(Math.random() * (slotIdx + 1));
+        const heldEntry = bag[slotIdx];
+        bag[slotIdx] = bag[swapIdx];
+        bag[swapIdx] = heldEntry;
+      }
+      const guardCount = Math.min(RADIO_BAG_BOUNDARY_GUARD, Math.floor(bag.length / 2));
+      const blockedIds = new Set(this.recentRadioIds.slice(-guardCount));
+      for (let leadIdx = 0; leadIdx < guardCount; leadIdx++) {
+        if (!blockedIds.has(bag[leadIdx].id)) continue;
+        for (let tailIdx = bag.length - 1; tailIdx >= guardCount; tailIdx--) {
+          if (!blockedIds.has(bag[tailIdx].id)) {
+            const heldEntry = bag[leadIdx];
+            bag[leadIdx] = bag[tailIdx];
+            bag[tailIdx] = heldEntry;
+            break;
+          }
+        }
+      }
+      this.radioQueue = bag;
+    },
+
+    drawNextRadioSong(excludeId) {
+      if (!rootScope.AudioEngine || !rootScope.AudioEngine.SONGS.length) return null;
+      if (this.radioQueue.length === 0 || (this.radioQueue.length === 1 && this.radioQueue[0].id === excludeId)) {
+        this.refillRadioQueue();
+      }
+      const pickIdx = excludeId && this.radioQueue[0].id === excludeId && this.radioQueue.length > 1 ? 1 : 0;
+      const [nextEntry] = this.radioQueue.splice(pickIdx, 1);
+      this.recordRadioHistory(nextEntry.id);
+      return nextEntry;
+    },
+
+    nextSong() {
+      const game = STA.game;
+      const runningCar = game.car && game.car.kind !== 'wreck' ? game.car : null;
+      if (!runningCar || !rootScope.AudioEngine) return;
+      if (!this.muted) this.activate();
+      const excludeId = this.radio ? this.radio.id : this.lastRadioId;
+      const nextEntry = this.drawNextRadioSong(excludeId);
+      if (!nextEntry) return;
+      this.radioCar = runningCar;
+      this.wasDemo = game.demo;
+      this.radio = nextEntry;
+      if (this.musicPlayer && !this.muted && !game.paused && !game.arrest) {
+        this.musicPlayer.play(nextEntry.id, null);
+      }
+      if (!game.demo) {
+        STA.say('Radio: ' + nextEntry.title, RADIO_NOTE_SECONDS);
+      }
+    },
+
+    advanceRadioSong() {
+      const game = STA.game;
+      const runningCar = game.car && game.car.kind !== 'wreck' ? game.car : null;
+      if (!runningCar || !rootScope.AudioEngine || !this.musicPlayer) return;
+      const excludeId = this.radio ? this.radio.id : this.lastRadioId;
+      const nextEntry = this.drawNextRadioSong(excludeId);
+      if (!nextEntry) return;
+      this.radio = nextEntry;
+      const active = !this.muted && !game.paused && !document.hidden && document.hasFocus();
+      if (active) {
+        this.musicPlayer.play(nextEntry.id, null);
+      } else {
+        this.musicPlayer.stop();
+      }
+      if (!game.demo) {
+        STA.say('Radio: ' + nextEntry.title, RADIO_NOTE_SECONDS);
+      }
+    },
+
+    isRunning() {
+      return Boolean(this.ctx && this.ctx.state === 'running');
+    },
+
+    isReady() {
+      return !this.muted && this.isRunning();
+    },
+
+    tone(startHz, endHz, duration, volume, delaySeconds, oscType) {
+      if (!this.isReady()) return;
+      const startAt = this.ctx.currentTime + delaySeconds;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = oscType;
+      osc.frequency.setValueAtTime(startHz, startAt);
+      osc.frequency.exponentialRampToValueAtTime(endHz, startAt + duration);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.01);
+    },
+
+    noiseBurst(cutoffHz, duration, volume, delaySeconds) {
+      if (!this.isReady()) return;
+      this.filteredNoise(this.master, 'lowpass', cutoffHz, this.ctx.currentTime + delaySeconds, duration, volume);
+    },
+
+    filteredNoise(destination, filterType, cutoffHz, startAt, duration, volume) {
+      const source = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      source.buffer = this.noise;
+      filter.type = filterType;
+      filter.frequency.value = cutoffHz;
+      gain.gain.setValueAtTime(volume, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(destination);
+      source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      source.start(startAt, Math.random() * 0.035);
+      source.stop(startAt + duration);
+    },
+
+    crash(nowSeconds, speed, metallic) {
+      if (nowSeconds < this.nextCrashAt || !this.isReady()) return;
+      const hardImpact = metallic && speed >= WRECK_IMPACT;
+      this.nextCrashAt = nowSeconds + (hardImpact ? 0.55 : 0.23);
+      const strength = clamp(speed / 30, 0.18, 1);
+      if (!hardImpact) {
+        this.noiseBurst(metallic ? 1500 : 440, 0.14, 0.14 + 0.24 * strength, 0);
+        return;
+      }
+
+      const audioCtx = this.ctx;
+      const sampleRate = audioCtx.sampleRate;
+      const duration = 0.48 + 0.20 * strength;
+      const buffer = audioCtx.createBuffer(1, Math.ceil(sampleRate * duration), sampleRate);
+      const outData = buffer.getChannelData(0);
+      const bassRate = 1 - Math.exp(-TAU * 110 / sampleRate);
+      const midRate = 1 - Math.exp(-TAU * 1800 / sampleRate);
+      let bass = 0;
+      let mid = 0;
+      for (let sampleIdx = 0; sampleIdx < outData.length; sampleIdx++) {
+        const elapsed = sampleIdx / sampleRate;
+        const white = Math.random() * 2 - 1;
+        bass += (white - bass) * bassRate;
+        mid += (white - mid) * midRate;
+        const crack = (white - mid) * 0.65 * Math.exp(-elapsed * 72);
+        const crunch = bass * 2.8 * Math.exp(-elapsed * 16) + (mid - bass) * 0.85 * Math.exp(-elapsed * 11);
+        const scrape = (mid - bass) * 0.50 * Math.min(1, elapsed * 26) * Math.exp(-elapsed * 6);
+        const edge = Math.min(1, elapsed * 1600, (duration - elapsed) * 50);
+        outData[sampleIdx] = clamp((crack + crunch + scrape) * edge * (0.55 + 0.45 * strength), -1, 1);
+      }
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.master);
+      source.onended = () => source.disconnect();
+      source.start();
+    },
+
+    postHit(speed) {
+      if (!this.isReady()) return;
+      const gainScale = clamp(0.65 + speed / 35, 0.7, 1.3);
+      this.tone(420, 250, 0.18, 0.24 * gainScale, 0, 'triangle');
+      this.tone(980, 610, 0.13, 0.16 * gainScale, 0, 'square');
+      this.noiseBurst(2600, 0.11, 0.26 * gainScale, 0);
+    },
+
+    postFall() {
+      if (!this.isReady()) return;
+      this.tone(185, 92, 0.13, 0.16, 0, 'triangle');
+      this.noiseBurst(950, 0.09, 0.18, 0);
+    },
+
+    door(entering) {
+      if (entering) {
+        this.noiseBurst(560, 0.10, 0.16, 0);
+        this.tone(58, 83, 0.22, 0.14, 0.04, 'triangle');
+      } else {
+        this.noiseBurst(480, 0.09, 0.16, 0);
+      }
+    },
+
+    fireworkPop() {
+      if (!this.isReady()) return;
+      this.noiseBurst(2400 + Math.random() * 1400, 0.14, 0.22, 0);
+      this.tone(1100 + Math.random() * 500, 420, 0.18, 0.08, 0.02, 'triangle');
+    },
+
+    cue(kind) {
+      if (kind === 'checkpoint') {
+        this.tone(590, 640, 0.11, 0.15, 0, 'sine');
+        this.tone(790, 850, 0.16, 0.15, 0.10, 'sine');
+      } else if (kind === 'complete') {
+        [523, 659, 784, 1047].forEach((noteHz, noteIdx) => {
+          this.tone(noteHz, noteHz, 0.24, 0.15, noteIdx * 0.10, 'triangle');
+        });
+      } else if (kind === 'win') {
+        const fanfareNotes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51, 1567.98];
+        fanfareNotes.forEach((noteHz, noteIdx) => {
+          this.tone(noteHz, noteHz, 0.34, 0.16, noteIdx * 0.11, 'triangle');
+        });
+        const triumphChord = [523.25, 659.25, 783.99, 1046.5];
+        triumphChord.forEach(chordHz => {
+          this.tone(chordHz, chordHz, 1.1, 0.11, fanfareNotes.length * 0.11, 'triangle');
+        });
+      } else if (kind === 'start') {
+        this.tone(440, 480, 0.13, 0.16, 0, 'sine');
+        this.tone(659, 700, 0.19, 0.17, 0.12, 'sine');
+      } else if (kind === 'fail') {
+        this.tone(315, 235, 0.17, 0.18, 0, 'triangle');
+        this.tone(215, 120, 0.29, 0.17, 0.16, 'triangle');
+      } else if (kind === 'arrest') {
+        this.tone(105, 32, 0.65, 0.22, 0, 'sine');
+        this.tone(196, 82, 0.9, 0.14, 0.12, 'triangle');
+      } else if (kind === 'escaped') {
+        this.tone(650, 490, 0.18, 0.13, 0, 'sine');
+      } else {
+        throw new Error(`sound.cue: unknown cue ${kind}`);
+      }
+    },
+
+    update() {
+      if (!this.isRunning()) return;
+      const game = STA.game;
+      const input = STA.input;
+      const currentTime = this.ctx.currentTime;
+      const active = !this.muted && !game.paused && !document.hidden && document.hasFocus();
+
+      rampIfChanged(this.master.gain, active ? BASE_MASTER_GAIN * this.volume : 0, currentTime, 0.0005);
+
+      const runningCar = !game.celebration && game.car && game.car.kind !== 'wreck' ? game.car : null;
+      if (runningCar !== this.radioCar) {
+        const keepDemoRadio = game.demo && this.wasDemo && Boolean(this.radio);
+        this.radioCar = runningCar;
+        this.wasDemo = game.demo;
+        this.radio = !runningCar || !rootScope.AudioEngine ? null
+          : keepDemoRadio ? this.radio
+          : game.demo ? rootScope.AudioEngine.getSongById(DEMO_RADIO_SONG_ID)
+          : runningCar.police ? rootScope.AudioEngine.getSongById(POLICE_RADIO_SONG_ID)
+          : this.drawNextRadioSong(this.lastRadioId);
+        if (this.radio) {
+          this.recordRadioHistory(this.radio.id);
+        }
+        this.gear = 0;
+        this.shiftDipUntil = 0;
+        this.lastEngineDistance = null;
+        if (this.musicPlayer) {
+          const playerState = this.musicPlayer.getState();
+          if (active && this.radio) {
+            if (!keepDemoRadio || !playerState.playing || playerState.songId !== this.radio.id) {
+              this.musicPlayer.play(this.radio.id, null);
+            }
+          } else {
+            this.musicPlayer.stop();
+          }
+        }
+      }
+
+      rampIfChanged(this.musicBus.gain, active && this.radio ? RADIO_VOLUME : 0, currentTime, 0.0005);
+      if (this.musicPlayer) {
+        const playerState = this.musicPlayer.getState();
+        if (active && this.radio && !playerState.playing) {
+          this.musicPlayer.play(this.radio.id, null);
+        } else if ((!active || !this.radio) && playerState.playing) {
+          this.musicPlayer.stop();
+        }
+      }
+
+      const mode = runningCar ? (runningCar.driveMode || 'N') : 'N';
+      const throttle = input.keys.has('w') || input.keys.has('arrowup') || STA.mouseThrottle() > 0 || input.touch.gas;
+      const gearbox = runningCar && runningCar.slick ? SLICK_GEARBOX : FAMILY_GEARBOX;
+      const topSpeed = runningCar && runningCar.slick ? SLICK_CAR_ENGINE.topSpeed : FAMILY_CAR_ENGINE.topSpeed;
+      const drivenSpeed = !runningCar || mode === 'N' ? 0
+        : mode === 'R' ? Math.max(0, -runningCar.speed) : Math.max(0, runningCar.speed);
+      const speedShare = clamp(drivenSpeed / topSpeed, 0, 1);
+      const reversing = Boolean(runningCar && mode === 'R');
+      const nextGear = !runningCar || mode === 'N' ? 0 : selectEngineGear(speedShare, reversing, this.gear, gearbox);
+      if (mode === 'N') {
+        this.shiftDipUntil = 0;
+      } else if (nextGear > this.gear) {
+        this.shiftDipUntil = currentTime + ENGINE_SHIFT_DIP_SECONDS;
+      }
+      this.gear = nextGear;
+
+      const rpm = runningCar && mode !== 'N' ? engineRpmForGear(speedShare, this.gear, gearbox) : 0;
+      const shifting = currentTime < this.shiftDipUntil;
+      const camCut = game.camCut;
+      game.camCut = false;
+
+      let distanceGain = 1;
+      let filterScale = 1;
+      let dopplerFactor = 1;
+      if (runningCar && game.camEye) {
+        const carY = groundHeightAt(runningCar.posX, runningCar.posZ) + ENGINE_SOURCE_HEIGHT;
+        const cameraDistance = Math.hypot(
+          game.camEye[0] - runningCar.posX,
+          game.camEye[1] - carY,
+          game.camEye[2] - runningCar.posZ,
+        );
+        distanceGain = engineDistanceGain(cameraDistance);
+        filterScale = engineFilterScale(distanceGain);
+        const previousDistance = camCut ? null : this.lastEngineDistance;
+        dopplerFactor = engineDopplerFactor(previousDistance, cameraDistance, currentTime - this.lastEngineTime);
+        this.lastEngineDistance = cameraDistance;
+        this.lastEngineTime = currentTime;
+      } else {
+        this.lastEngineDistance = null;
+      }
+
+      const baseFreq = 43 + rpm * 135 + (throttle && !shifting ? 12 : 0);
+      const baseFilter = 180 + rpm * 950 + (throttle && !shifting ? 140 : 0);
+      const baseGain = active && runningCar ? (0.11 + rpm * 0.10) * (shifting ? 0.62 : 1) : 0;
+      rampIfChanged(this.engine.osc.frequency, baseFreq * dopplerFactor, currentTime, 0.05);
+      rampIfChanged(this.engine.filter.frequency, baseFilter * filterScale, currentTime, 0.5);
+      rampIfChanged(this.engine.gain.gain, baseGain * distanceGain, currentTime, 0.0005);
+
+      const actor = STA.getActor();
+      let nearestCop = !game.celebration && game.car && game.car.police ? 0 : Infinity;
+      if (!game.celebration) {
+        for (let copIdx = 0; copIdx < game.cops.length; copIdx++) {
+          nearestCop = Math.min(nearestCop, dist2D(game.cops[copIdx], actor));
+        }
+      }
+      const sirenGain = active && !game.celebration ? 0.15 * clamp(1 - nearestCop / 105, 0, 1) ** 1.5 : 0;
+      rampIfChanged(this.siren.gain.gain, sirenGain, currentTime, 0.0005);
+      if (sirenGain > 0.0005) {
+        rampIfChanged(this.siren.osc.frequency, 737 + 262 * Math.sin(currentTime * 5.5), currentTime, 0.2);
+      }
+
+      if (active && !game.celebration && !STA.getActiveRide() && game.player.moving && game.time >= this.nextStepAt) {
+        this.nextStepAt = game.time + (input.keys.has('shift') || STA.isHeld('sprint') ? 0.24 : 0.38);
+        this.noiseBurst(390 + Math.random() * 270, 0.073, 0.13, 0);
+      }
+    },
+  };
+
+  function loadMutedState() {
+    try {
+      sound.muted = rootScope.localStorage.getItem(SOUND_MUTED_STORAGE_KEY) === '1';
+      const rawVol = rootScope.localStorage.getItem(SOUND_VOLUME_STORAGE_KEY);
+      if (rawVol !== null) {
+        const parsedVol = Number(rawVol);
+        if (Number.isFinite(parsedVol) && parsedVol >= 0 && parsedVol <= MAX_VOLUME) {
+          sound.volume = Math.round(parsedVol * 10) / 10;
+        }
+      }
+    } catch {
+      // Keep default unmuted state if browser storage is unavailable.
+    }
+  }
+
+  function saveMutedState() {
+    try {
+      rootScope.localStorage.setItem(SOUND_MUTED_STORAGE_KEY, sound.muted ? '1' : '0');
+      rootScope.localStorage.setItem(SOUND_VOLUME_STORAGE_KEY, String(sound.volume));
+    } catch {
+      // Ignore storage write failures when browser storage is unavailable.
+    }
+  }
+
+  function toggleMute() {
+    if (sound.muted && sound.volume <= 0) sound.volume = MAX_VOLUME;
+    sound.toggleMute();
+    saveMutedState();
+  }
+
+  function stepDownOrRestoreVolume() {
+    const game = STA.game;
+    if (sound.muted) {
+      sound.muted = false;
+      sound.volume = MIN_AUDIBLE_VOLUME;
+      sound.activate();
+      sound.update();
+      saveMutedState();
+      if (!game.demo) STA.say(`Volume: ${Math.round(sound.volume * 100)}%`, STA.NOTE_SECONDS);
+      return;
+    }
+    const nextVolume = Math.max(0, Math.round((sound.volume - VOLUME_STEP) * 10) / 10);
+    sound.volume = nextVolume;
+    if (nextVolume <= 0) {
+      sound.muted = true;
+      sound.update();
+      saveMutedState();
+      if (!game.demo) STA.say('Muted', STA.NOTE_SECONDS);
+      return;
+    }
+    sound.activate();
+    sound.update();
+    saveMutedState();
+    if (!game.demo) STA.say(`Volume: ${Math.round(sound.volume * 100)}%`, STA.NOTE_SECONDS);
+  }
+
+  function handleSoundAction(stepDown) {
+    if (stepDown) {
+      stepDownOrRestoreVolume();
+      return;
+    }
+    if (STA.game.demo && !sound.isRunning() && !sound.muted) {
+      sound.activate();
+      sound.update();
+      return;
+    }
+    toggleMute();
+  }
+
+  Object.assign(STA, {
+    sound,
+    loadMutedState,
+    saveMutedState,
+    toggleMute,
+    handleSoundAction,
+  });
+}(window));
