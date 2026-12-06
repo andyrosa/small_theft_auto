@@ -27,7 +27,7 @@
   const STICK_LABELS = {
     foot: { up: 'Walk', down: 'Back', left: '<', right: '>' },
     car: { up: 'Gas', down: 'Brake', left: '<', right: '>' },
-    paramotor: { up: 'Faster', down: 'Slower', left: '<', right: '>' },
+    paramotor: { up: 'Climb', down: 'Descend', left: '<', right: '>' },
     windsurf: { up: 'Mast Fwd', down: 'Mast Back', left: 'Sail', right: 'Sail' },
   };
 
@@ -166,6 +166,7 @@
       help: byId('help'),
       btnTime: byId('btn-time'),
       btnMusicLab: byId('btn-music-lab'),
+      btnSailLab: byId('btn-sail-lab'),
       btnHelp: byId('btn-help'),
       btnSkip: byId('btn-skip'),
       btnTough: byId('btn-tough'),
@@ -259,11 +260,11 @@
         return Math.abs(activeRide.speed) < EXIT_MAX_SPEED ? `E ${MIDDOT} Exit vehicle` : `E ${MIDDOT} Bail out`;
       }
       if (activeRide.rideType === 'windsurf') {
-        return `Left/Right ${MIDDOT} Move sail ${MIDDOT} Up/Down ${MIDDOT} Tilt mast ${MIDDOT} E ${MIDDOT} Dismount`;
+        return `Left/Right ${MIDDOT} Move sail ${MIDDOT} Up/Down ${MIDDOT} Tilt mast ${MIDDOT} Space ${MIDDOT} Neutral sail ${MIDDOT} E ${MIDDOT} Dismount`;
       }
       const clearance = activeRide.posY - Math.max(WATER_Y, groundHeightAt(activeRide.posX, activeRide.posZ));
       const exitWord = clearance <= PARAMOTOR_SAFE_EXIT_HEIGHT ? 'Exit powered paraglider' : 'Jump';
-      return `Shift ${MIDDOT} Climb ${MIDDOT} Space ${MIDDOT} Descend ${MIDDOT} E ${MIDDOT} ${exitWord}`;
+      return `Up/Down ${MIDDOT} Climb/Descend ${MIDDOT} Shift ${MIDDOT} Faster ${MIDDOT} Space ${MIDDOT} Slower ${MIDDOT} E ${MIDDOT} ${exitWord}`;
     }
     if (!available) return '';
     if (available.kind === 'cola') return `E ${MIDDOT} Buy Coca-Cola ($${COLA_PRICE})`;
@@ -323,10 +324,10 @@
     setHidden(els.btnPause, game.demo || celebrating);
     setHidden(els.btnRestart, game.demo || celebrating);
     setHidden(els.touchRight, controlsHidden);
-    setText(els.btnHandbrake, ridingParamotor ? 'Descend' : 'Handbrake');
+    setText(els.btnHandbrake, ridingParamotor ? 'Slower' : ridingWindsurf ? 'Neutral Sail' : 'Handbrake');
     setHidden(els.btnHandbrake, handbrakeHidden);
     if (handbrakeHidden) input.touch.holds.handbrake.clear();
-    setText(els.btnSprint, ridingParamotor ? 'Climb' : 'Sprint');
+    setText(els.btnSprint, ridingParamotor ? 'Faster' : 'Sprint');
     setHidden(els.btnSprint, sprintHidden);
     if (sprintHidden) input.touch.holds.sprint.clear();
 
@@ -425,6 +426,7 @@
     setText(els.btnTime, game.night ? 'Day' : 'Night');
     setHidden(els.btnTime, (!cheats.noCrash && !game.demo) || celebrating);
     setHidden(els.btnMusicLab, !cheats.noCrash || celebrating);
+    setHidden(els.btnSailLab, !cheats.noCrash || celebrating);
     setHidden(els.timeHelp, !cheats.noCrash);
 
     const soundLabel = game.demo && !sound.isRunning() && !sound.muted ? 'Sound' : sound.muted ? 'Unmute' : 'Mute';
@@ -723,7 +725,7 @@
     const touchSteer = byId('touch-steer');
     const contextElements = [
       inputCanvasEl, byId('demo-bar'), byId('demo-look'),
-      byId('btn-time'), byId('btn-music-lab'), byId('btn-sound'),
+      byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'),
       byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
       byId('touch-bar'), touchSteer, byId('touch-right'),
     ];
@@ -789,6 +791,11 @@
       'btn-music-lab': () => {
         if (cheats.noCrash && !game.celebration) {
           rootScope.open('music-lab/index.html?catalog=../songs/catalog.js', '_blank', 'noopener');
+        }
+      },
+      'btn-sail-lab': () => {
+        if (cheats.noCrash && !game.celebration) {
+          rootScope.open('sail-lab/index.html', '_blank', 'noopener');
         }
       },
       'btn-skip': () => { if (!game.paused && !game.arrest && !game.celebration) sound.nextSong(); },

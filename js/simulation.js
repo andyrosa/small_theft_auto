@@ -112,6 +112,7 @@
   const WINDSURF_FIN_QUAD_DRAG = 2.2;
   const WINDSURF_FIN_LINEAR_DRAG = 4.5;
   const WINDSURF_SAIL_TRIM_RATE = 1.9;
+  const WINDSURF_SAIL_NEUTRAL_RATE = WINDSURF_SAIL_TRIM_RATE * 2;
   const WINDSURF_MAX_SAIL_TRIM = 1.48;
   const WINDSURF_MAST_TILT_MAX = 0.32;
   const WINDSURF_MAST_TORQUE_GAIN = 2.4;
@@ -1391,17 +1392,27 @@
     return outDist >= WATER_LINE_OUT + 1.0 && outDist <= OCEAN_WALK_LIMIT_OUT - 2 && isletHeightAt(posX, posZ) === null;
   }
 
+  function windsurfNeutralSailTrim(boardYaw, appWindX, appWindZ, appSpeed) {
+    if (appSpeed <= 1e-6) return 0;
+    const appWindBlowAngle = Math.atan2(appWindX, appWindZ);
+    const appWindFromAngle = Math.atan2(-appWindX, -appWindZ);
+    const luffTrim = clamp(angleDiff(boardYaw, appWindFromAngle), -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
+    const edgeTrim = clamp(angleDiff(boardYaw, appWindBlowAngle), -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
+    const sinLuff = Math.abs(Math.sin(appWindBlowAngle - (boardYaw + luffTrim)));
+    const sinEdge = Math.abs(Math.sin(appWindBlowAngle - (boardYaw + edgeTrim)));
+    return sinLuff <= sinEdge ? luffTrim : edgeTrim;
+  }
+
   function updateWindsurf(board, deltaSeconds, forward, manualTurn) {
     if (game.night) {
       board.riding = false;
+      board.neutralizing = false;
       board.speed = 0;
       board.leeway = 0;
       board.yawRate = 0;
       board.roll = 0;
       return;
     }
-    board.sailTrim = clamp(board.sailTrim + manualTurn * WINDSURF_SAIL_TRIM_RATE * deltaSeconds, -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
-    board.mastTilt = lerp(board.mastTilt, forward * WINDSURF_MAST_TILT_MAX, Math.min(1, deltaSeconds * 8));
 
     const windBlowAngle = game.windFromAngle + Math.PI;
     const windSpeedMps = currentWindSpeedMps();
@@ -1414,6 +1425,25 @@
     const appWindX = Math.sin(windBlowAngle) * windSpeedMps - velX;
     const appWindZ = Math.cos(windBlowAngle) * windSpeedMps - velZ;
     const appSpeed = Math.hypot(appWindX, appWindZ);
+
+    const neutralHeld = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
+    if (neutralHeld) {
+      board.neutralizing = true;
+      input.mouse.steer = 0;
+      input.mouse.steerActive = false;
+      input.mouse.throttle = 0;
+      input.mouse.throttleActive = false;
+    } else if (board.neutralizing && (manualTurn !== 0 || forward !== 0)) {
+      board.neutralizing = false;
+    }
+    if (board.neutralizing) {
+      const targetTrim = windsurfNeutralSailTrim(board.yaw, appWindX, appWindZ, appSpeed);
+      board.sailTrim = approachSpeed(board.sailTrim, targetTrim, WINDSURF_SAIL_NEUTRAL_RATE, WINDSURF_SAIL_NEUTRAL_RATE, deltaSeconds);
+      board.mastTilt = approachSpeed(board.mastTilt, 0, WINDSURF_MAST_TILT_MAX * 4, WINDSURF_MAST_TILT_MAX * 4, deltaSeconds);
+    } else {
+      board.sailTrim = clamp(board.sailTrim + manualTurn * WINDSURF_SAIL_TRIM_RATE * deltaSeconds, -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
+      board.mastTilt = lerp(board.mastTilt, forward * WINDSURF_MAST_TILT_MAX, Math.min(1, deltaSeconds * 8));
+    }
 
     let aeroX = 0;
     let aeroZ = 0;
@@ -1487,10 +1517,13 @@
     const floorY = Math.max(WATER_Y + PARAMOTOR_MIN_WATER_CLEARANCE, groundHeightAt(craft.posX, craft.posZ) + 0.15);
     const airborne = craft.posY > floorY + 0.5;
     const minSpeed = airborne ? PARAMOTOR_MIN_AIR_SPEED : 0;
-    if (forward > 0) {
+    const faster = input.keys.has('shift') || isHeld('sprint');
+    const slower = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
+    const throttle = Number(faster) - Number(slower);
+    if (throttle > 0) {
       const nextSpeed = craft.speed + PARAMOTOR_ACCEL * deltaSeconds;
       craft.speed = cheats.noCrash ? nextSpeed : Math.min(PARAMOTOR_TOP_SPEED, nextSpeed);
-    } else if (forward < 0) {
+    } else if (throttle < 0) {
       craft.speed = Math.max(minSpeed, craft.speed - PARAMOTOR_DECEL * deltaSeconds);
     } else if (!airborne) {
       craft.speed = slowBy(craft.speed, PARAMOTOR_GROUND_DRAG * deltaSeconds);
@@ -1499,9 +1532,7 @@
     } else if (!cheats.noCrash && craft.speed > PARAMOTOR_TOP_SPEED) {
       craft.speed = slowBy(craft.speed, PARAMOTOR_DECEL * deltaSeconds);
     }
-    const climbing = input.keys.has('shift') || isHeld('sprint');
-    const descending = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
-    const targetVy = (Number(climbing) - Number(descending)) * PARAMOTOR_CLIMB_SPEED;
+    const targetVy = forward * PARAMOTOR_CLIMB_SPEED;
     craft.velY = lerp(craft.velY, targetVy, Math.min(1, deltaSeconds * 6));
     craft.yaw -= manualTurn * PARAMOTOR_TURN_RATE * deltaSeconds;
     craft.roll = lerp(craft.roll, manualTurn * 0.24, Math.min(1, deltaSeconds * 6));
@@ -2528,6 +2559,7 @@
 
   function dismountWindsurf(board) {
     board.riding = false;
+    board.neutralizing = false;
     board.speed = 0;
     board.leeway = 0;
     board.yawRate = 0;
@@ -2656,6 +2688,7 @@
       roll: 0,
       sailTrim: 0.45,
       mastTilt: 0,
+      neutralizing: false,
       riding: false,
       color: PALETTE.vehicles[1],
       sailColor: PALETTE.vehicles[2],
@@ -2885,6 +2918,14 @@
 
     indexMovers();
     updatePlayer(deltaSeconds);
+    if (game.windsurf && !game.windsurf.riding) {
+      const board = game.windsurf;
+      const windBlowAngle = game.windFromAngle + Math.PI;
+      const windSpeedMps = currentWindSpeedMps();
+      const targetTrim = windsurfNeutralSailTrim(board.yaw, Math.sin(windBlowAngle) * windSpeedMps, Math.cos(windBlowAngle) * windSpeedMps, windSpeedMps);
+      board.sailTrim = approachSpeed(board.sailTrim, targetTrim, WINDSURF_SAIL_NEUTRAL_RATE, WINDSURF_SAIL_NEUTRAL_RATE, deltaSeconds);
+      board.mastTilt = lerp(board.mastTilt, 0, Math.min(1, deltaSeconds * 8));
+    }
     if (game.paramotor && !game.paramotor.riding) {
       const craft = game.paramotor;
       const floorY = Math.max(WATER_Y + PARAMOTOR_MIN_WATER_CLEARANCE, groundHeightAt(craft.posX, craft.posZ) + 0.15);
@@ -2951,6 +2992,7 @@
     exitDemo,
     returnToDemo,
     toggleVehicle,
+    updateWindsurf,
     updateSimulation,
   });
 }(window));
