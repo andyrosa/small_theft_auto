@@ -67,6 +67,66 @@
     clip-path: polygon(50% 0, 100% 45%, 65% 45%, 65% 100%, 35% 100%, 35% 45%, 0 45%);
   }
 
+  #compass-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 2px;
+  }
+  #compass {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #ffffff26;
+    background: #0d132299;
+    pointer-events: none;
+  }
+  #compass::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 2px;
+    height: 4px;
+    background: #ffffffbb;
+    transform: translateX(-50%);
+    border-radius: 1px;
+  }
+  #compass-dial {
+    position: absolute;
+    inset: 0;
+  }
+  .compass-pt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #d3d6e7;
+    transform-origin: center;
+  }
+  .compass-n { color: #ff6b6b; }
+  #compass-wind {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 14px;
+    background: #66e3ff;
+    clip-path: polygon(50% 0, 100% 45%, 66% 45%, 66% 100%, 34% 100%, 34% 45%, 0 45%);
+    transform-origin: center;
+  }
+  #compass-wind-speed {
+    font-size: 10px;
+    line-height: 1;
+    color: #66e3ff;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* The help panel stays right of the centered steering bar (half its width,
      130px, plus gaps), wrapping its lines instead of spreading under the bar. */
   #help {
@@ -101,6 +161,10 @@
     pointer-events: auto;
     color: #a0ffdf;
     text-align: center;
+  }
+  .demo-choice {
+    display: flex;
+    gap: 6px;
   }
   #btn-play {
     border-color: #72f5c699;
@@ -483,6 +547,18 @@
 
   <header id="top-hud">
     <section id="info" class="panel">
+      <div id="compass-wrap" aria-hidden="true">
+        <div id="compass">
+          <div id="compass-dial">
+            <span class="compass-pt compass-n" data-dir="n">N</span>
+            <span class="compass-pt" data-dir="e">E</span>
+            <span class="compass-pt" data-dir="s">S</span>
+            <span class="compass-pt" data-dir="w">W</span>
+            <div id="compass-wind" hidden></div>
+          </div>
+        </div>
+        <div id="compass-wind-speed" hidden>10 mph</div>
+      </div>
       <div id="arrow" aria-hidden="true"></div>
       <div id="info-text">
         <div id="job"></div>
@@ -490,11 +566,18 @@
       </div>
     </section>
     <div id="top-controls">
-      <button id="btn-sound" type="button" class="touch-btn bar-btn">Sound</button>
+      <div id="demo-look" class="demo-choice" role="group" aria-label="Character appearance" hidden>
+        <button id="btn-gent" type="button" class="touch-btn bar-btn">Gent</button>
+        <button id="btn-dame" type="button" class="touch-btn bar-btn">Dame</button>
+        <button id="btn-skin-milk" type="button" class="touch-btn bar-btn">Milk</button>
+        <button id="btn-skin-choc" type="button" class="touch-btn bar-btn">Chocolate</button>
+      </div>
       <button id="btn-skip" type="button" class="touch-btn bar-btn" hidden>Next Song</button>
+      <button id="btn-sound" type="button" class="touch-btn bar-btn">Sound</button>
       <button id="btn-help" type="button" class="touch-btn bar-btn" aria-label="Toggle controls help" hidden>?</button>
       <button id="btn-time" type="button" class="touch-btn bar-btn" hidden>Night</button>
-      <button id="btn-tough" type="button" class="touch-btn bar-btn" hidden>Cheat</button>
+      <button id="btn-music-lab" type="button" class="touch-btn bar-btn" hidden>Music Lab</button>
+      <button id="btn-tough" type="button" class="touch-btn bar-btn" hidden>Test Mode</button>
       <div id="touch-bar" class="touch-only" aria-label="Game controls">
         <button id="btn-pause" type="button" class="touch-btn bar-btn">Pause</button>
         <button id="btn-restart" type="button" class="touch-btn bar-btn">Restart</button>
@@ -551,20 +634,27 @@
   </section>
 
 <script src="music-lab/audio-engine.js"></script>
-<script src="songs/kingston-crossroads.js"></script>
-<script src="songs/velvet-groove.js"></script>
-<script src="songs/pixel-hero.js"></script>
-<script src="songs/mirrorball-pulse.js"></script>
-<script src="songs/highway-anthems.js"></script>
-<script src="songs/westside-808.js"></script>
-<script src="songs/high-voltage-riff.js"></script>
-<script src="songs/sol-de-verano.js"></script>
+<script src="songs/catalog.js"></script>
 <script src="songs/festival-drop.js"></script>
-<script src="songs/suburban-static.js"></script>
 <script src="songs/gravel-road-two-step.js"></script>
+<script src="songs/helicopter-flyby.js"></script>
+<script src="songs/high-voltage-riff.js"></script>
+<script src="songs/highway-anthems.js"></script>
+<script src="songs/kingston-crossroads.js"></script>
+<script src="songs/mirrorball-pulse.js"></script>
+<script src="songs/pixel-hero.js"></script>
+<script src="songs/red-earth-signal.js"></script>
+<script src="songs/sol-de-verano.js"></script>
 <script src="songs/southside-shuffle.js"></script>
 <script src="songs/still-cold-outside.js"></script>
-<script src="songs/red-earth-signal.js"></script>
+<script src="songs/suburban-static.js"></script>
+<script src="songs/velvet-groove.js"></script>
+<script src="songs/westside-808.js"></script>
+<script>
+  if (window.AudioEngine && typeof window.AudioEngine.applyCatalogPlayPercents === 'function') {
+    window.AudioEngine.applyCatalogPlayPercents(window.MUSIC_LAB_CATALOG);
+  }
+</script>
 <script>
 'use strict';
 
@@ -701,7 +791,8 @@ const PALETTE = {
   trunk: hexToRgb('73564e'),
   leafDark: hexToRgb('547c68'),
   leafLight: hexToRgb('658c74'),
-  skin: hexToRgb('d7a797'),
+  skinMilk: hexToRgb('f0ccb8'),
+  skinChocolate: hexToRgb('6f432c'),
   beacon: hexToRgb('ffd077'),
   sunCore: hexToRgb('fff9d6'),
   sunHalo: hexToRgb('ffd175'),
@@ -715,6 +806,7 @@ const PALETTE = {
   sirenRedOff: hexToRgb('64324f'),
   sirenBlueOn: hexToRgb('55aaff'),
   sirenBlueOff: hexToRgb('29467d'),
+  colaRed: hexToRgb('d81f2a'),
   vehicles: ['ed7187', '69dccc', 'f1ad6b', '9996d8', 'a6bad2', '79a7d1', 'e2ccd7'].map(hexToRgb),
   buildings: ['69768c', '958195', '77758d', '697f89', 'a18884', '8b8199'].map(hexToRgb),
 };
@@ -1032,8 +1124,15 @@ const game = {
   player: null,
   car: null,
   cars: [],
+  windsurf: null,
+  paramotor: null,
+  windFromAngle: 0,
+  windSpeedMph: 10,
+  windSpeedTargetMph: 10,
+  playerMoved: false,
   lamps: [],
   peds: [],
+  dogs: [],
   cops: [],
   policeFleet: [],
   mission: null,
@@ -1057,7 +1156,7 @@ const game = {
   demo: false,
   camEye: null,
   camCut: false,
-  // null, or the WASTED sequence in progress: { remaining, fine }.
+  // null, or the WASTED Game Over sequence in progress: { remaining }.
   arrest: null,
   // null, or the victory celebration sequence in progress.
   celebration: null,
@@ -1067,6 +1166,42 @@ const game = {
 
 // Cheat codes, typed as words during play. They stay on across restarts.
 const cheats = { noCrash: false };
+
+const PLAYER_LOOK_STORAGE_KEY = 'smallTheftAuto.playerLook.v1';
+
+const SKIN_COLORS = {
+  milk: PALETTE.skinMilk,
+  chocolate: PALETTE.skinChocolate,
+};
+
+const playerLook = {
+  gender: 'gent',
+  skin: 'milk',
+};
+
+function loadPlayerLook() {
+  try {
+    const raw = window.localStorage.getItem(PLAYER_LOOK_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.gender === 'gent' || parsed.gender === 'dame')) {
+      playerLook.gender = parsed.gender;
+    }
+    if (parsed && (parsed.skin === 'milk' || parsed.skin === 'chocolate')) {
+      playerLook.skin = parsed.skin;
+    }
+  } catch (_) {
+    // Keep defaults if browser storage is unavailable or holds invalid JSON.
+  }
+}
+
+function savePlayerLook() {
+  try {
+    window.localStorage.setItem(PLAYER_LOOK_STORAGE_KEY, JSON.stringify(playerLook));
+  } catch (_) {
+    // Ignore storage write failures when browser storage is unavailable.
+  }
+}
 
 const input = {
   keys: new Set(),
@@ -1087,7 +1222,10 @@ const input = {
   cameraDrag: { pointerId: null, pointerType: null, lastX: 0 },
 };
 
-const getActor = () => game.car || game.player;
+const getActor = () => game.car
+  || (game.windsurf && game.windsurf.riding ? game.windsurf : null)
+  || (game.paramotor && game.paramotor.riding ? game.paramotor : null)
+  || game.player;
 const getMissionTarget = () =>
   game.stage < 0 ? game.mission.start : game.mission.stops[game.stage];
 
@@ -1156,6 +1294,20 @@ function clearAllInput() {
 
 function enableTouchUi() {
   input.touch.enabled = true;
+}
+
+function isNearWindsurf() {
+  return Boolean(!game.night && game.windsurf && !game.windsurf.riding && dist2D(game.player, game.windsurf) < ENTER_CAR_DISTANCE);
+}
+
+function isNearColaVendor() {
+  return dist2D(game.player, COLA_VENDOR_POS) < ENTER_CAR_DISTANCE + 1.0;
+}
+
+function isNearParamotor() {
+  if (!game.paramotor || game.paramotor.riding) return false;
+  const clearance = game.paramotor.y - groundHeightAt(game.paramotor.x, game.paramotor.z);
+  return clearance < 4.5 && dist2D(game.player, game.paramotor) < 5.5;
 }
 
 function findNearbyCar() {
@@ -1733,6 +1885,7 @@ function buildIslandMesh() {
   }
 
   buildPracticeTrack(mesh);
+  buildColaShack(mesh);
 
   clouds.length = 0;
   for (let i = 0; i < 38; i++) {
@@ -1762,6 +1915,10 @@ function buildIslandMesh() {
 }
 
 const RADIO_VOLUME = 0.6;
+const BASE_MASTER_GAIN = 0.45;
+const VOLUME_STEP = 0.1;
+const MIN_AUDIBLE_VOLUME = 0.1;
+const MAX_VOLUME = 1.0;
 const POLICE_RADIO_SONG_ID = 'kingston-crossroads';
 const RADIO_BAG_BOUNDARY_GUARD = 3;
 const DEMO_RADIO_SONG_ID = 'westside-808';
@@ -1835,6 +1992,7 @@ const sound = {
   engine: null,
   siren: null,
   muted: false,
+  volume: MAX_VOLUME,
   nextStepAt: 0,
   nextCrashAt: 0,
   radio: null,
@@ -2152,7 +2310,7 @@ const sound = {
     const active = !this.muted && !game.paused && !document.hidden && document.hasFocus();
     const ramp = (param, val) => param.setTargetAtTime(val, t, PARAM_RAMP_SECONDS);
 
-    ramp(this.master.gain, active ? 0.45 : 0);
+    ramp(this.master.gain, active ? BASE_MASTER_GAIN * this.volume : 0);
 
     // Comparing cars here, instead of hooking each place that sets game.car,
     // catches every way of entering or leaving a car: exit, wreck, arrest, restart.
@@ -2258,9 +2416,12 @@ const sound = {
 
 const MAX_HEAT = 3;
 const ARREST_SECONDS = 2.4;
-const ARREST_MAX_FINE = 100;
+const HIT_PERSON_FINE = 50;
+const CRASH_FINE = 25;
+const TOTAL_CAR_FINE = 100;
+const CRASH_FINE_COOLDOWN = 1.0;
 const WRECK_COLOR_FACTOR = 0.35;
-const CHEAT_WORD = 'sta';
+const CHEAT_WORD = 'testmode';
 const CHEAT_TAP_COUNT = 4;
 const CHEAT_TAP_WINDOW_MS = 2000;
 const CHEAT_NOTE_SECONDS = 3;
@@ -2306,70 +2467,76 @@ function markWreck(car) {
   car.color = shade(car.color, WRECK_COLOR_FACTOR);
 }
 
+function deductCash(amount, reason) {
+  if (game.demo || game.arrest || game.celebration || amount <= 0) return 0;
+  game.cash -= amount;
+  if (!game.cheatUsedInRun) persistSavedCash(game.cash);
+  if (reason) say(`${reason} (-$${amount})`);
+  return amount;
+}
+
 function wreckPlayerCar(impactSpeed) {
   markWreck(game.car);
   if (impactSpeed >= WASTED_IMPACT) {
     beginArrest();
     return;
   }
+  const lost = deductCash(TOTAL_CAR_FINE, null);
+  const fineSuffix = lost > 0 ? ` (-$${lost})` : '';
   // The player stays in the wreck and gets out with E, as from any car;
   // moving the player out at once made the crash look like a jump.
-  say(input.touch.enabled ? 'Car totaled. Tap Exit to get out.' : 'Car totaled. Press E to get out.', 5);
+  say(input.touch.enabled ? `Car totaled${fineSuffix}. Tap Exit to get out.` : `Car totaled${fineSuffix}. Press E to get out.`, 5);
 }
 
 function beginArrest() {
-  if (game.arrest) return;
-  game.arrest = { remaining: ARREST_SECONDS, fine: Math.min(ARREST_MAX_FINE, game.cash) };
+  if (game.arrest || cheats.noCrash) return;
+  game.arrest = { remaining: ARREST_SECONDS };
   if (game.car) game.car.v = 0;
   clearAllInput();
   sound.cue('arrest');
 }
 
 function finishArrest() {
-  if (game.car) {
-    if (game.car.kind !== 'wreck') game.car.kind = 'parked';
-    game.car.v = 0;
-    game.car = null;
-  }
-  Object.assign(game.player, { x: PLAYER_START.x, z: PLAYER_START.z, a: PLAYER_START.a, moving: false, air: null, getUpAt: 0 });
-  game.camYaw = PLAYER_START.a;
-  game.camOrbit = 0;
-  game.camEye = null;
-  game.heat = game.copCooldown = 0;
-  game.submergedTime = 0;
-  endPursuit();
-  game.stage = -1;
-  game.cash -= game.arrest.fine;
-  if (!game.cheatUsedInRun) persistSavedCash(game.cash);
   game.arrest = null;
-  clearAllInput();
-  if (cheats.noCrash) {
-    const carType = putPlayerInFastCar();
-    say(carType === 'slick' ? 'Back on the track.' : 'No slick cars left.');
-  } else {
-    say('Wasted.');
+  if (!game.cheatUsedInRun) persistSavedCash(0);
+  resetGame();
+  game.cash = 0;
+  say('Game over.');
+}
+
+function findClosestCarForGodMode(wantSlick) {
+  let best = null;
+  let bestDist = Infinity;
+  for (let carIndex = 0; carIndex < game.cars.length; carIndex++) {
+    const candidate = game.cars[carIndex];
+    if (candidate.kind === 'wreck' || candidate.police) continue;
+    if (Boolean(candidate.slick) !== wantSlick) continue;
+    const distance = dist2D(game.player, candidate);
+    if (distance < bestDist) {
+      bestDist = distance;
+      best = candidate;
+    }
   }
+  return best;
 }
 
-function findExistingCarForCheat(wantSlick) {
-  const isCandidate = candidate =>
-    candidate.kind !== 'wreck' && !candidate.police && Boolean(candidate.slick) === wantSlick;
-  if (game.car && isCandidate(game.car)) return game.car;
-  return (
-    game.cars.find(candidate => isCandidate(candidate) && candidate.kind === 'parked') ||
-    game.cars.find(isCandidate) ||
-    null
-  );
-}
-
-function putPlayerInFastCar() {
-  if (game.demo || game.arrest) return null;
+function putPlayerInClosestFastCar() {
+  if (game.demo || game.arrest) return 'none';
   game.interactQueued = false;
+  if (game.windsurf) {
+    game.windsurf.riding = false;
+    game.windsurf.v = 0;
+  }
+  if (game.paramotor) {
+    game.paramotor.riding = false;
+    game.paramotor.v = 0;
+    game.paramotor.vy = 0;
+  }
   game.noteUntil = 0;
-  let car = findExistingCarForCheat(true);
+  let car = findClosestCarForGodMode(true);
   let carType = 'slick';
   if (!car) {
-    car = findExistingCarForCheat(false);
+    car = findClosestCarForGodMode(false);
     carType = car ? 'regular' : 'none';
   }
   if (!car) return carType;
@@ -2381,9 +2548,6 @@ function putPlayerInFastCar() {
   car.kind = 'player';
   car.coastTurn = null;
   resetNpcReverse(car);
-  car.x = TRACK_START_POS.x;
-  car.z = TRACK_START_POS.z;
-  car.a = TRACK_START_POS.a;
   car.v = 0;
   car.slip = 0;
   car.driveMode = 'N';
@@ -2404,10 +2568,10 @@ function setCheat(on) {
   if (game.celebration) return;
   cheats.noCrash = on;
   if (on && !game.demo) game.cheatUsedInRun = true;
-  const carType = on ? putPlayerInFastCar() : null;
-  const suffix = on && (carType === 'regular' || carType === 'none') ? '. No slick cars left.' : '';
-  const winNotice = on ? ' (win disabled)' : '';
-  say(`Cheat ${on ? 'on' : 'off'}${winNotice}${suffix}`, CHEAT_NOTE_SECONDS);
+  if (on) game.cash = 5;
+  const carType = on ? putPlayerInClosestFastCar() : null;
+  const suffix = on && (carType === 'regular' || carType === 'none') ? '. No fast cars left.' : '';
+  say(`Test Mode ${on ? 'on' : 'off'}${suffix}`, CHEAT_NOTE_SECONDS);
 }
 
 function turnCheatOff() {
@@ -2422,11 +2586,67 @@ function trackCheatKey(event) {
   if (cheatTyped === CHEAT_WORD) {
     cheatTyped = '';
     setCheat(!cheats.noCrash);
+    return true;
+  }
+  return false;
+}
+
+const SOUND_MUTED_STORAGE_KEY = 'smallTheftAuto.muted.v1';
+const SOUND_VOLUME_STORAGE_KEY = 'smallTheftAuto.volume.v1';
+
+function loadMutedState() {
+  try {
+    sound.muted = window.localStorage.getItem(SOUND_MUTED_STORAGE_KEY) === '1';
+    const rawVol = window.localStorage.getItem(SOUND_VOLUME_STORAGE_KEY);
+    if (rawVol !== null) {
+      const parsedVol = Number(rawVol);
+      if (Number.isFinite(parsedVol) && parsedVol >= 0 && parsedVol <= MAX_VOLUME) {
+        sound.volume = Math.round(parsedVol * 10) / 10;
+      }
+    }
+  } catch (_) {
+    // Keep default unmuted state if browser storage is unavailable.
+  }
+}
+
+function saveMutedState() {
+  try {
+    window.localStorage.setItem(SOUND_MUTED_STORAGE_KEY, sound.muted ? '1' : '0');
+    window.localStorage.setItem(SOUND_VOLUME_STORAGE_KEY, String(sound.volume));
+  } catch (_) {
+    // Ignore storage write failures when browser storage is unavailable.
   }
 }
 
 function toggleMute() {
+  if (sound.muted && sound.volume <= 0) sound.volume = MAX_VOLUME;
   sound.toggleMute();
+  saveMutedState();
+}
+
+function shiftToggleMute() {
+  if (sound.muted) {
+    sound.muted = false;
+    sound.volume = MIN_AUDIBLE_VOLUME;
+    sound.activate();
+    sound.update();
+    saveMutedState();
+    if (!game.demo) say(`Volume: ${Math.round(sound.volume * 100)}%`);
+    return;
+  }
+  const nextVolume = Math.max(0, Math.round((sound.volume - VOLUME_STEP) * 10) / 10);
+  sound.volume = nextVolume;
+  if (nextVolume <= 0) {
+    sound.muted = true;
+    sound.update();
+    saveMutedState();
+    if (!game.demo) say('Muted');
+    return;
+  }
+  sound.activate();
+  sound.update();
+  saveMutedState();
+  if (!game.demo) say(`Volume: ${Math.round(sound.volume * 100)}%`);
 }
 
 // Tapping #info CHEAT_TAP_COUNT times within CHEAT_TAP_WINDOW_MS
@@ -2736,6 +2956,7 @@ function demoDrive(car) {
 const TEMPLATE_FLOATS = 9;
 const SLOT_BODY = 1;
 const SLOT_SIREN_RED = 2;
+const SLOT_SKIN = 2;
 const SLOT_SIREN_BLUE = 3;
 
 const CAR_SHADOW = shade(PALETTE.asphalt, 0.62);
@@ -2852,20 +3073,46 @@ function wreck(floats) {
   }
 }
 
-function human(floats) {
+function humanGent(floats) {
   const part = (lx, y, lz, w, h, d, color, swing = 0) => box(floats, lx, y, lz, w, h, d, color, 0, swing);
   part(-0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, 1);
   part( 0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, -1);
   part( 0,    0.74,  0,     0.56, 0.62, 0.39, SLOT_BODY);
-  part(-0.35, 0.65,  0,     0.14, 0.56, 0.18, SLOT_BODY, -1);
-  part( 0.35, 0.65,  0,     0.14, 0.56, 0.18, SLOT_BODY, 1);
-  part( 0,    1.36,  0,     0.35, 0.34, 0.33, PALETTE.skin);
+  part(-0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, -1);
+  part( 0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, 1);
+  part(-0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, -1);
+  part( 0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, 1);
+  part( 0,    1.36,  0,     0.35, 0.34, 0.33, SLOT_SKIN);
   part( 0,    1.65, -0.025, 0.38, 0.11, 0.35, PALETTE.dark);
   // Eyes on the front of the head (+lz is the facing direction): white with a
   // dark pupil that stands slightly proud of the white so it stays visible.
   for (const lx of [-0.085, 0.085]) {
     part(lx, 1.47, 0.165, 0.10, 0.09, 0.03, PALETTE.white);
     part(lx, 1.48, 0.18, 0.05, 0.06, 0.03, PALETTE.dark);
+  }
+}
+
+function humanDame(floats) {
+  const part = (lx, y, lz, w, h, d, color, swing = 0) => box(floats, lx, y, lz, w, h, d, color, 0, swing);
+  part(-0.12, 0.08,  0.02,  0.18, 0.12, 0.24, PALETTE.dark, 1);
+  part( 0.12, 0.08,  0.02,  0.18, 0.12, 0.24, PALETTE.dark, -1);
+  part(-0.12, 0.20,  0,     0.16, 0.36, 0.18, SLOT_SKIN, 1);
+  part( 0.12, 0.20,  0,     0.16, 0.36, 0.18, SLOT_SKIN, -1);
+  part( 0,    0.46,  0,     0.56, 0.22, 0.42, SLOT_BODY);
+  part( 0,    0.68,  0,     0.48, 0.18, 0.36, SLOT_BODY);
+  part( 0,    0.86,  0,     0.48, 0.48, 0.34, SLOT_BODY);
+  part(-0.31, 0.94,  0,     0.12, 0.36, 0.16, SLOT_BODY, -1);
+  part( 0.31, 0.94,  0,     0.12, 0.36, 0.16, SLOT_BODY, 1);
+  part(-0.31, 0.64,  0,     0.11, 0.30, 0.15, SLOT_SKIN, -1);
+  part( 0.31, 0.64,  0,     0.11, 0.30, 0.15, SLOT_SKIN, 1);
+  part( 0,    1.34,  0,     0.34, 0.34, 0.32, SLOT_SKIN);
+  part( 0,    1.63, -0.02,  0.38, 0.11, 0.36, PALETTE.dark);
+  part( 0,    1.18, -0.15,  0.40, 0.48, 0.14, PALETTE.dark);
+  part(-0.175, 1.30, -0.01, 0.06, 0.36, 0.24, PALETTE.dark);
+  part( 0.175, 1.30, -0.01, 0.06, 0.36, 0.24, PALETTE.dark);
+  for (const lx of [-0.08, 0.08]) {
+    part(lx, 1.45, 0.16, 0.10, 0.09, 0.03, PALETTE.white);
+    part(lx, 1.46, 0.175, 0.05, 0.06, 0.03, PALETTE.dark);
   }
 }
 
@@ -2900,8 +3147,98 @@ function disc(floats) {
   }
 }
 
+function windsurfBoard(floats) {
+  const part = (lx, y, lz, w, h, d, color) => box(floats, lx, y, lz, w, h, d, color);
+  // Board hull, tapered nose/tail, and non-slip deck pad
+  part(0, 0.0, 0.0, 0.86, 0.14, 2.2, SLOT_BODY);
+  taperBox(floats, 0, 0.0, 1.42, 0.86, 0.24, 0.14, 0.08, 0.68, SLOT_BODY);
+  taperBox(floats, 0, 0.0, -1.32, 0.44, 0.86, 0.10, 0.14, 0.46, SLOT_BODY);
+  part(0, 0.14, -0.1, 0.62, 0.02, 1.4, PALETTE.white);
+}
+
+function windsurfSail(floats) {
+  const part = (lx, y, lz, w, h, d, color) => box(floats, lx, y, lz, w, h, d, color);
+  // Mast pivots at local (0, 0, 0); sail trails toward -z
+  part(0, 0.0, 0.0, 0.08, 3.30, 0.08, PALETTE.dark);
+  part(0.06, 1.32, -0.62, 0.16, 0.06, 1.38, PALETTE.dark);
+  // Tapered multi-panel sail
+  part(0, 0.42, -0.60, 0.05, 0.65, 1.24, SLOT_BODY);
+  part(0, 1.07, -0.52, 0.05, 0.62, 1.06, PALETTE.white);
+  part(0, 1.69, -0.42, 0.05, 0.62, 0.84, SLOT_BODY);
+  part(0, 2.31, -0.30, 0.05, 0.52, 0.58, SLOT_SKIN);
+  part(0, 2.83, -0.16, 0.05, 0.40, 0.30, SLOT_BODY);
+}
+
+function windsock(floats) {
+  // Conical red-and-white striped windsock anchored at local (0, 0, 0) trailing toward +z (downwind)
+  taperBox(floats, 0, -0.09, 0.18, 0.20, 0.16, 0.20, 0.16, 0.36, PALETTE.colaRed);
+  taperBox(floats, 0, -0.07, 0.52, 0.16, 0.12, 0.16, 0.12, 0.34, PALETTE.white);
+  taperBox(floats, 0, -0.05, 0.84, 0.12, 0.07, 0.12, 0.07, 0.32, PALETTE.colaRed);
+}
+
+function paramotor(floats) {
+  const part = (lx, y, lz, w, h, d, color) => box(floats, lx, y, lz, w, h, d, color);
+  // Harness seat and backpack motor cage behind pilot
+  part(0, 0.55, -0.05, 0.72, 0.14, 0.65, PALETTE.dark);
+  part(0, 0.75, -0.46, 0.42, 0.62, 0.30, PALETTE.seawall);
+  // Fan shroud cage frame (top, bottom, left, right bars) + prop blade
+  part(0, 1.88, -0.66, 1.38, 0.08, 0.10, PALETTE.dark);
+  part(0, 0.52, -0.66, 1.38, 0.08, 0.10, PALETTE.dark);
+  part(-0.68, 0.56, -0.66, 0.08, 1.36, 0.10, PALETTE.dark);
+  part( 0.68, 0.56, -0.66, 0.08, 1.36, 0.10, PALETTE.dark);
+  part(0, 1.15, -0.70, 1.12, 0.12, 0.05, PALETTE.yellow);
+  // Four riser lines up to the canopy
+  part(-0.55, 1.55, -0.10, 0.05, 3.25, 0.05, PALETTE.dark);
+  part( 0.55, 1.55, -0.10, 0.05, 3.25, 0.05, PALETTE.dark);
+  part(-1.85, 2.35, -0.10, 0.05, 2.35, 0.05, PALETTE.dark);
+  part( 1.85, 2.35, -0.10, 0.05, 2.35, 0.05, PALETTE.dark);
+  // Arched 3-piece paraglider canopy wing (center crown and left/right panels)
+  part(0, 4.95, 0.0, 2.8, 0.34, 2.35, SLOT_BODY);
+  part(-2.35, 4.65, -0.10, 2.1, 0.30, 2.05, SLOT_SKIN);
+  part( 2.35, 4.65, -0.10, 2.1, 0.30, 2.05, SLOT_SKIN);
+}
+
+function dog(floats) {
+  const part = (lx, y, lz, w, h, d, color, swing = 0) => box(floats, lx, y, lz, w, h, d, color, 0, swing);
+  // Four animated legs
+  part(-0.14, 0.0,  0.24, 0.11, 0.30, 0.11, SLOT_BODY, 1);
+  part( 0.14, 0.0,  0.24, 0.11, 0.30, 0.11, SLOT_BODY, -1);
+  part(-0.14, 0.0, -0.24, 0.11, 0.30, 0.11, SLOT_BODY, -1);
+  part( 0.14, 0.0, -0.24, 0.11, 0.30, 0.11, SLOT_BODY, 1);
+  // Body torso and upright wagging tail
+  part(0, 0.26,  0.0,  0.34, 0.28, 0.72, SLOT_BODY);
+  part(0, 0.44, -0.40, 0.09, 0.26, 0.09, SLOT_BODY, 1);
+  // Head, snout, floppy ears, nose, and eyes
+  part(0, 0.44,  0.36, 0.30, 0.26, 0.28, SLOT_BODY);
+  part(0, 0.44,  0.54, 0.18, 0.14, 0.16, SLOT_BODY);
+  part(0, 0.50,  0.63, 0.08, 0.06, 0.04, PALETTE.dark);
+  part(-0.17, 0.42, 0.34, 0.07, 0.20, 0.14, SLOT_SKIN);
+  part( 0.17, 0.42, 0.34, 0.07, 0.20, 0.14, SLOT_SKIN);
+  for (const lx of [-0.07, 0.07]) {
+    part(lx, 0.56, 0.50, 0.07, 0.06, 0.03, PALETTE.white);
+    part(lx, 0.57, 0.515, 0.04, 0.04, 0.03, PALETTE.dark);
+  }
+}
+
+function dolphin(floats) {
+  const part = (lx, y, lz, w, h, d, color) => box(floats, lx, y, lz, w, h, d, color);
+  // Sleek blue-grey body with pale belly, tapered snout (+z), dorsal fin, flippers, and tail flukes (-z)
+  taperBox(floats, 0, -0.05, 0.30, 0.56, 0.34, 0.50, 0.32, 0.95, SLOT_BODY);
+  taperBox(floats, 0, -0.05, -0.58, 0.24, 0.56, 0.22, 0.50, 0.88, SLOT_BODY);
+  part(0, -0.18, 0.15, 0.44, 0.18, 0.96, SLOT_SKIN);
+  // Tapered rostrum / snout
+  taperBox(floats, 0, -0.10, 0.96, 0.24, 0.10, 0.22, 0.10, 0.42, SLOT_BODY);
+  // Dorsal fin
+  taperBox(floats, 0, 0.38, -0.08, 0.10, 0.08, 0.34, 0.12, 0.36, SLOT_BODY);
+  // Pectoral flippers
+  part(-0.42, -0.12, 0.18, 0.40, 0.07, 0.26, SLOT_BODY);
+  part( 0.42, -0.12, 0.18, 0.40, 0.07, 0.26, SLOT_BODY);
+  // Horizontal tail flukes
+  taperBox(floats, 0, -0.02, -1.16, 0.78, 0.22, 0.08, 0.12, 0.36, SLOT_BODY);
+}
+
 const TEMPLATE_BUILDERS = {
-  sedan, police, slick, wreck, human, humanShadow, lampEast: lamp(1), lampWest: lamp(-1), cube, disc,
+  sedan, police, slick, wreck, humanGent, humanDame, humanShadow, lampEast: lamp(1), lampWest: lamp(-1), windsurfBoard, windsurfSail, windsock, paramotor, dog, dolphin, cube, disc,
 };
 
 function buildTemplates() {
@@ -2985,6 +3322,9 @@ function indexMovers() {
   for (const car of game.cars) carGrid.insert(car);
   pedGrid.clear();
   for (const ped of game.peds) pedGrid.insert(ped);
+  if (trackSpectators) {
+    for (const spec of trackSpectators) pedGrid.insert(spec);
+  }
 }
 
 const nearCarsAhead = [];
@@ -3046,10 +3386,18 @@ function advanceAir(person, dt) {
   }
   moveWithCollision(person, air.vx * dt, air.vz * dt, PED_RADIUS);
   person.a += air.spin * dt;
-  air.vy -= GRAVITY * dt;
+  air.vy = Math.max(-55, air.vy - GRAVITY * dt);
   air.y += air.vy * dt;
-  if (air.y > 0) return false;
+  const minAirY = Math.max(0, WATER_Y - groundHeightAt(person.x, person.z));
+  if (air.y > minAirY) return false;
   person.air = null;
+  if (person === game.player && air.fatal) {
+    sound.crash(game.time, air.impactSpeed || WASTED_IMPACT, false);
+    if (!cheats.noCrash) {
+      beginArrest();
+      return true;
+    }
+  }
   person.getUpAt = game.time + 0.55;
   return true;
 }
@@ -3116,6 +3464,82 @@ function movePerson(person, dx, dz, radius) {
   return hit;
 }
 
+const DOG_COUNT = 10;
+const DOG_COATS = [
+  { body: hexToRgb('d69d52'), ear: hexToRgb('9c6a2c') },
+  { body: hexToRgb('6b442a'), ear: hexToRgb('472a18') },
+  { body: hexToRgb('e8dcc4'), ear: hexToRgb('b89f7c') },
+  { body: hexToRgb('a85d38'), ear: hexToRgb('6e3820') },
+  { body: hexToRgb('3e424d'), ear: hexToRgb('24272e') },
+];
+
+const DOG_LEAD_OFFSET = 0.85;
+const DOG_SIDE_OFFSET = 0.62;
+
+function dogTargetForOwner(owner) {
+  const sinA = Math.sin(owner.a);
+  const cosA = Math.cos(owner.a);
+  return {
+    x: owner.x + sinA * DOG_LEAD_OFFSET + cosA * DOG_SIDE_OFFSET,
+    z: owner.z + cosA * DOG_LEAD_OFFSET - sinA * DOG_SIDE_OFFSET,
+  };
+}
+
+function buildDogs(peds) {
+  const dogs = [];
+  const count = Math.min(DOG_COUNT, peds.length);
+  for (let dogIndex = 0; dogIndex < count; dogIndex++) {
+    const owner = peds[dogIndex];
+    const target = dogTargetForOwner(owner);
+    const coat = DOG_COATS[dogIndex % DOG_COATS.length];
+    dogs.push({
+      owner,
+      x: target.x,
+      z: target.z,
+      bodyColor: coat.body,
+      earColor: coat.ear,
+      stride: dogIndex * 1.1,
+      a: owner.a,
+    });
+  }
+  return dogs;
+}
+
+function updateDogs(dt) {
+  const car = !game.demo && !game.arrest && !game.celebration && game.car && Math.abs(game.car.v) >= 2 ? game.car : null;
+  const carSin = car ? Math.sin(car.a) : 0;
+  const carCos = car ? Math.cos(car.a) : 0;
+  for (let dogIndex = 0; dogIndex < game.dogs.length; dogIndex++) {
+    const pup = game.dogs[dogIndex];
+    if (car) {
+      const dx = pup.x - car.x;
+      const dz = pup.z - car.z;
+      const forward = dx * carSin + dz * carCos;
+      const side = dx * carCos - dz * carSin;
+      if (Math.abs(forward) < 2.55 && Math.abs(side) < 1.35) {
+        beginArrest();
+        return;
+      }
+    }
+    const owner = pup.owner;
+    if (!owner) continue;
+    const target = dogTargetForOwner(owner);
+    const dx = target.x - pup.x;
+    const dz = target.z - pup.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 0.04) {
+      const maxSpeed = Math.max(Math.abs(owner.v) * 1.25, 2.8, dist * 3.2);
+      const step = Math.min(dist, maxSpeed * dt);
+      pup.x += (dx / dist) * step;
+      pup.z += (dz / dist) * step;
+      pup.a = Math.atan2(dx, dz);
+      pup.stride += step * 5.2;
+    } else {
+      pup.a = owner.a;
+    }
+  }
+}
+
 function updatePedestrian(ped, dt) {
   if (ped.air) {
     if (advanceAir(ped, dt)) {
@@ -3143,6 +3567,7 @@ function updatePedestrian(ped, dt) {
       const impact = clamp(Math.hypot(relativeX, relativeZ), 3, 45);
       launchPerson(ped, car, impact, side);
       sound.crash(game.time, impact, false);
+      deductCash(HIT_PERSON_FINE, 'Hit pedestrian');
       return;
     }
   }
@@ -3202,6 +3627,188 @@ function carObbOverlap(carA, carB) {
 
 const slowBy = (speed, amount) => Math.sign(speed) * Math.max(0, Math.abs(speed) - amount);
 
+const WIND_MIN_MPH = 5;
+const WIND_MAX_MPH = 25;
+const WIND_WALK_SIGMA_MPH = 0.75; // ~18.4 mph RMS drift over 10 minutes (600 s)
+const WIND_SMOOTH_RATE = 0.6;
+const WIND_TURN_RATE = TAU / 300;
+const TESTMODE_WIND_MPH = 20;
+const TESTMODE_WIND_FROM_SOUTH = -Math.PI / 2;
+
+function currentWindSpeedMps() {
+  return game.windSpeedMph * MPH_TO_MPS;
+}
+
+function updateWind(dt) {
+  if (cheats.noCrash) {
+    game.windFromAngle = TESTMODE_WIND_FROM_SOUTH;
+    game.windSpeedMph = TESTMODE_WIND_MPH;
+    game.windSpeedTargetMph = TESTMODE_WIND_MPH;
+    return;
+  }
+  game.windFromAngle = (game.windFromAngle + WIND_TURN_RATE * dt) % TAU;
+  const unitNoise = (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+  let target = game.windSpeedTargetMph + WIND_WALK_SIGMA_MPH * Math.sqrt(dt) * unitNoise;
+  if (target < WIND_MIN_MPH) target = WIND_MIN_MPH + (WIND_MIN_MPH - target);
+  else if (target > WIND_MAX_MPH) target = WIND_MAX_MPH - (target - WIND_MAX_MPH);
+  game.windSpeedTargetMph = clamp(target, WIND_MIN_MPH, WIND_MAX_MPH);
+  game.windSpeedMph = lerp(game.windSpeedMph, game.windSpeedTargetMph, Math.min(1, dt * WIND_SMOOTH_RATE));
+}
+const WIND_COMPASS_LABELS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+function windCompassLabel(fromAngle) {
+  const clockwiseFromNorth = (((Math.PI / 2 - fromAngle) % TAU) + TAU) % TAU;
+  const index = Math.round(clockwiseFromNorth / (TAU / 8)) % 8;
+  return WIND_COMPASS_LABELS[index];
+}
+
+const WINDSURF_TOP_SPEED = 32 * MPH_TO_MPS;
+const WINDSURF_SAIL_POWER = 6.2;
+const WINDSURF_WATER_DRAG = 0.042;
+const WINDSURF_LINEAR_DRAG = 0.32;
+const WINDSURF_BRAKE = 10.0;
+const WINDSURF_SAIL_TRIM_RATE = 1.9;
+const WINDSURF_MAX_SAIL_TRIM = 1.48;
+const WINDSURF_NO_GO_HALF_ANGLE = Math.PI / 4; // 90-degree no-go zone directly into the wind
+const WINDSURF_MAST_TILT_MAX = 0.32;
+const WINDSURF_STEER_RATE = 1.65;
+const WINDSURF_SPAWN_X = BLOCK_STEP + 9.0;
+const WINDSURF_SPAWN_Z = -WORLD_PAD - WATER_LINE_OUT - 3.0;
+
+function isNavigableWater(x, z) {
+  const out = coastDistanceOut(x, z);
+  return out >= WATER_LINE_OUT + 1.0 && out <= OCEAN_WALK_LIMIT_OUT - 2 && isletHeightAt(x, z) === null;
+}
+
+function updateWindsurf(board, dt, forward, manualTurn) {
+  if (game.night) {
+    board.riding = false;
+    board.v = 0;
+    board.roll = 0;
+    return;
+  }
+  // Left/Right arrows move the sail left or right;
+  // Up/Down arrows tilt the mast forward (bear away downwind) or back (head upwind).
+  board.sailTrim = clamp(board.sailTrim + manualTurn * WINDSURF_SAIL_TRIM_RATE * dt, -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
+  board.mastTilt = lerp(board.mastTilt, forward * WINDSURF_MAST_TILT_MAX, Math.min(1, dt * 8));
+
+  const windBlowAngle = game.windFromAngle + Math.PI;
+  const windSpeedMps = currentWindSpeedMps();
+  const boardFx = Math.sin(board.a);
+  const boardFz = Math.cos(board.a);
+  // Apparent wind = true wind minus board velocity
+  const appWindX = Math.sin(windBlowAngle) * windSpeedMps - boardFx * board.v;
+  const appWindZ = Math.cos(windBlowAngle) * windSpeedMps - boardFz * board.v;
+  const appSpeed = Math.hypot(appWindX, appWindZ);
+
+  const sailAngle = board.a + board.sailTrim;
+  const sailNx = Math.cos(sailAngle);
+  const sailNz = -Math.sin(sailAngle);
+  // Aerodynamic pressure normal to the sail projected onto the board's keel
+  const normalWind = appWindX * sailNx + appWindZ * sailNz;
+  const sailForce = normalWind * Math.min(appSpeed, 14) * 0.16 * WINDSURF_SAIL_POWER;
+  const angleOffWind = Math.abs(angleDiff(board.a, game.windFromAngle));
+  const luffFactor = clamp((angleOffWind - WINDSURF_NO_GO_HALF_ANGLE) / 0.14, 0, 1);
+  let keelDrive = sailForce * (sailNx * boardFx + sailNz * boardFz);
+  if (keelDrive > 0) keelDrive *= luffFactor;
+  const lateralForce = sailForce * (sailNx * boardFz - sailNz * boardFx);
+
+  // Mast tilt steers relative to the wind: tilting forward bears away (downwind),
+  // tilting back heads up (into the wind).
+  const windSide = Math.sign(angleDiff(board.a, windBlowAngle)) || 1;
+  const tiltTurn = (board.mastTilt / WINDSURF_MAST_TILT_MAX) * windSide * WINDSURF_STEER_RATE;
+  board.a += tiltTurn * dt;
+
+  const headwind = Math.max(0, -(appWindX * boardFx + appWindZ * boardFz));
+  const drag = WINDSURF_WATER_DRAG * board.v * Math.abs(board.v) + WINDSURF_LINEAR_DRAG * board.v + (1 - luffFactor) * headwind * 0.18;
+  board.v = clamp(board.v + (keelDrive - drag) * dt, -3.0, WINDSURF_TOP_SPEED);
+  if (input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2)) {
+    board.v = slowBy(board.v, WINDSURF_BRAKE * dt);
+  }
+  board.roll = lerp(board.roll, clamp(-lateralForce * 0.035, -0.28, 0.28), Math.min(1, dt * 6));
+
+  // Small leeway drift from the wind
+  const leewayX = Math.sin(windBlowAngle) * windSpeedMps * 0.12;
+  const leewayZ = Math.cos(windBlowAngle) * windSpeedMps * 0.12;
+  const stepX = (Math.sin(board.a) * board.v + leewayX) * dt;
+  const stepZ = (Math.cos(board.a) * board.v + leewayZ) * dt;
+  const nextX = board.x + stepX;
+  const nextZ = board.z + stepZ;
+  if (isNavigableWater(nextX, nextZ)) {
+    board.x = nextX;
+    board.z = nextZ;
+  } else if (isNavigableWater(nextX, board.z)) {
+    board.x = nextX;
+    board.v *= 0.92;
+  } else if (isNavigableWater(board.x, nextZ)) {
+    board.z = nextZ;
+    board.v *= 0.92;
+  } else {
+    board.v = 0;
+  }
+  game.player.x = board.x;
+  game.player.z = board.z;
+  game.player.a = board.a;
+  game.player.moving = false;
+}
+
+const PARAMOTOR_TOP_SPEED = 48 * MPH_TO_MPS;
+const PARAMOTOR_MIN_AIR_SPEED = 12 * MPH_TO_MPS;
+const PARAMOTOR_ACCEL = 11.0;
+const PARAMOTOR_DECEL = 11.0;
+const PARAMOTOR_GROUND_DRAG = 4.5;
+const PARAMOTOR_TURN_RATE = 1.65;
+const PARAMOTOR_CLIMB_SPEED = 10.5;
+const PARAMOTOR_MIN_WATER_CLEARANCE = 1.5;
+const PARAMOTOR_SAFE_EXIT_HEIGHT = 4.5;
+const PARAMOTOR_UNMANNED_DESCENT = 3.5;
+const PARAMOTOR_SPAWN_X = BLOCK_STEP + 9.0 + 30 * FOOT_TO_M;
+const PARAMOTOR_SPAWN_Z = -WORLD_PAD - 5.5;
+
+function updateParamotor(craft, dt, forward, manualTurn) {
+  const floorY = Math.max(WATER_Y + PARAMOTOR_MIN_WATER_CLEARANCE, groundHeightAt(craft.x, craft.z) + 0.15);
+  const airborne = craft.y > floorY + 0.5;
+  const minSpeed = airborne ? PARAMOTOR_MIN_AIR_SPEED : 0;
+  if (forward > 0) {
+    craft.v = Math.min(PARAMOTOR_TOP_SPEED, craft.v + PARAMOTOR_ACCEL * dt);
+  } else if (forward < 0) {
+    craft.v = Math.max(minSpeed, craft.v - PARAMOTOR_DECEL * dt);
+  } else if (!airborne) {
+    craft.v = slowBy(craft.v, PARAMOTOR_GROUND_DRAG * dt);
+  } else if (craft.v < PARAMOTOR_MIN_AIR_SPEED) {
+    craft.v = Math.min(PARAMOTOR_MIN_AIR_SPEED, craft.v + PARAMOTOR_ACCEL * dt);
+  }
+  const climbing = input.keys.has('shift') || isHeld('sprint');
+  const descending = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
+  const targetVy = (Number(climbing) - Number(descending)) * PARAMOTOR_CLIMB_SPEED;
+  craft.vy = lerp(craft.vy, targetVy, Math.min(1, dt * 6));
+  craft.a -= manualTurn * PARAMOTOR_TURN_RATE * dt;
+  craft.roll = lerp(craft.roll, manualTurn * 0.24, Math.min(1, dt * 6));
+  craft.pitch = lerp(craft.pitch, clamp(craft.vy / PARAMOTOR_CLIMB_SPEED, -1, 1) * 0.14, Math.min(1, dt * 6));
+
+  const windBlowAngle = game.windFromAngle + Math.PI;
+  const windSpeedMps = currentWindSpeedMps();
+  const airborneDrift = airborne ? 1 : 0;
+  const driftX = Math.sin(windBlowAngle) * windSpeedMps * airborneDrift;
+  const driftZ = Math.cos(windBlowAngle) * windSpeedMps * airborneDrift;
+  const nextX = craft.x + (Math.sin(craft.a) * craft.v + driftX) * dt;
+  const nextZ = craft.z + (Math.cos(craft.a) * craft.v + driftZ) * dt;
+  if (coastDistanceOut(nextX, nextZ) <= OCEAN_WALK_LIMIT_OUT - 10) {
+    craft.x = nextX;
+    craft.z = nextZ;
+  } else {
+    craft.v = 0;
+  }
+  const nextFloorY = Math.max(WATER_Y + PARAMOTOR_MIN_WATER_CLEARANCE, groundHeightAt(craft.x, craft.z) + 0.15);
+  craft.y = Math.max(nextFloorY, craft.y + craft.vy * dt);
+  if (craft.y <= nextFloorY + 0.01 && craft.vy < 0) craft.vy = 0;
+
+  game.player.x = craft.x;
+  game.player.z = craft.z;
+  game.player.a = craft.a;
+  game.player.moving = false;
+}
+
 function updatePlayer(dt) {
   const keys = input.keys;
   const touch = input.touch;
@@ -3209,14 +3816,24 @@ function updatePlayer(dt) {
   syncMouseActor();
   const mousePedal = mouseThrottle();
   const keyForward = Number(key('w', 'arrowup')) - Number(key('s', 'arrowdown'));
-  const touchForward = Number(touch.gas || (!game.car && isHeld('sprint'))) - Number(touch.brake);
+  const inVehicle = Boolean(game.car || (game.windsurf && game.windsurf.riding) || (game.paramotor && game.paramotor.riding));
+  const touchForward = Number(touch.gas || (!inVehicle && isHeld('sprint'))) - Number(touch.brake);
   const forward = keyForward || touchForward || (mousePedal > 0 ? 1 : mousePedal < 0 ? -1 : 0);
   const keyboardTurn = Number(key('d', 'arrowright')) - Number(key('a', 'arrowleft'));
   const manualTurn = keyboardTurn || touch.steer || mouseSteer();
+  if (!game.demo && (forward !== 0 || manualTurn !== 0 || inVehicle)) {
+    game.playerMoved = true;
+  }
 
   if (game.car) {
     game.submergedTime = 0;
     driveCar(game.car, dt, keyForward, mousePedal, forward, manualTurn);
+  } else if (game.windsurf && game.windsurf.riding) {
+    game.submergedTime = 0;
+    updateWindsurf(game.windsurf, dt, forward, manualTurn);
+  } else if (game.paramotor && game.paramotor.riding) {
+    game.submergedTime = 0;
+    updateParamotor(game.paramotor, dt, forward, manualTurn);
   } else if (game.player.air) {
     game.submergedTime = 0;
     advanceAir(game.player, dt);
@@ -3335,6 +3952,9 @@ function driveCar(car, dt, keyForward, mousePedal, forward, manualTurn) {
   if (normalSpeed > 6) sound.crash(game.time, normalSpeed);
   if (normalSpeed >= WRECK_IMPACT && !cheats.noCrash && !game.demo) {
     wreckPlayerCar(normalSpeed);
+  } else if (normalSpeed > 6 && game.time >= (game.crashFineUntil || 0)) {
+    game.crashFineUntil = game.time + CRASH_FINE_COOLDOWN;
+    deductCash(CRASH_FINE, 'Crash damage');
   }
   const kept = Math.max(0, tangentSpeed - normalSpeed * WALL_SCRAPE_FRICTION);
   if ((hitX && hitZ) || kept === 0) {
@@ -3797,6 +4417,9 @@ function collideWithPlayerCar(car) {
   if (closingSpeed >= WRECK_IMPACT) {
     markWreck(car);
     if (!cheats.noCrash && !game.demo) wreckPlayerCar(closingSpeed);
+  } else if (closingSpeed > 6 && game.time >= (game.crashFineUntil || 0)) {
+    game.crashFineUntil = game.time + CRASH_FINE_COOLDOWN;
+    deductCash(CRASH_FINE, 'Crash damage');
   }
 }
 
@@ -3962,7 +4585,8 @@ function updatePursuit(dt) {
 
 const MISSION_AREAS = ['Harbor', 'Coastline', 'Midtown', 'Pier', 'Bayview', 'Boardwalk', 'Palm', 'Cross-Island', 'Seawall', 'Lagoon'];
 const MISSION_TYPES = ['Run', 'Express', 'Relay', 'Dash', 'Drop', 'Circuit'];
-const CLOUD_WRAP = 380;
+const CLOUD_WRAP = 1100;
+const CLOUD_FADE_MARGIN = 260;
 const EXIT_MAX_SPEED = 18 * MPH_TO_MPS;
 
 function randomRoadPoint(fromPt, minDist) {
@@ -4022,10 +4646,13 @@ const MS_PER_SECOND = 1000;
 const DAILY_PLAY_LIMIT_SECONDS = DAILY_PLAY_LIMIT_MINUTES * SECONDS_PER_MINUTE;
 const DAILY_SAVE_INTERVAL_SECONDS = 5;
 const WIN_CASH_TARGET = 1000;
+const STARTING_CASH = 0;
 const WEEKLY_BLOCK_DAYS = 7;
 const WEEKLY_BLOCK_MS = WEEKLY_BLOCK_DAYS * SECONDS_PER_DAY * MS_PER_SECOND;
 const PRIVATE_QUOTA_HEAP_MULTIPLIER = 2;
 const DEFAULT_JS_HEAP_LIMIT_BYTES = 1073741824;
+const BYPASS_PLAY_LIMITS_PARAM = 'ihax';
+const BYPASS_PLAY_LIMITS = new URLSearchParams(window.location.search).has(BYPASS_PLAY_LIMITS_PARAM);
 
 const CELEBRATION_DURATION_SECONDS = 10;
 const CELEBRATION_ORBIT_SPEED = TAU / CELEBRATION_DURATION_SECONDS;
@@ -4061,7 +4688,7 @@ const playLimits = {
   dayKey: '',
   usedSeconds: 0,
   unsavedPlaySeconds: 0,
-  savedCash: 0,
+  savedCash: STARTING_CASH,
   blockedUntilMs: 0,
   maxSeenMs: 0,
   lastWinCash: 0,
@@ -4075,7 +4702,10 @@ const privateMode = {
 };
 
 function formatCash(amount) {
-  return '$' + Math.round(amount).toLocaleString('en-US');
+  const rounded = Math.round(amount);
+  return rounded < 0
+    ? `-$${Math.abs(rounded).toLocaleString('en-US')}`
+    : `$${rounded.toLocaleString('en-US')}`;
 }
 
 function localDayKey(epochMs) {
@@ -4126,7 +4756,7 @@ function emptyStoredPlayLimits(nowMs) {
   return {
     dayKey: localDayKey(nowMs),
     usedSeconds: 0,
-    savedCash: 0,
+    savedCash: STARTING_CASH,
     blockedUntilMs: 0,
     maxSeenMs: nowMs,
     lastWinCash: 0,
@@ -4160,7 +4790,9 @@ function readStoredPlayLimits(nowMs) {
       ? Math.min(DAILY_PLAY_LIMIT_SECONDS, normalizeFiniteNumber(parsed.usedSeconds, 0))
       : 0;
     const blockedUntilMs = normalizeFiniteNumber(parsed.blockedUntilMs, 0);
-    const savedCash = blockedUntilMs > maxSeenMs ? 0 : normalizeFiniteNumber(parsed.savedCash, 0);
+    const savedCash = blockedUntilMs > maxSeenMs
+      ? STARTING_CASH
+      : (typeof parsed.savedCash === 'number' && Number.isFinite(parsed.savedCash) ? Math.round(parsed.savedCash) : STARTING_CASH);
     const lastWinCash = normalizeFiniteNumber(parsed.lastWinCash, 0);
     return {
       dayKey: currentDayKey,
@@ -4244,7 +4876,7 @@ function flushPlayLimits(rawNowMs) {
 }
 
 function persistSavedCash(cashAmount) {
-  playLimits.savedCash = Math.max(0, Math.round(cashAmount));
+  playLimits.savedCash = Math.round(cashAmount);
   playLimits.cashDirty = true;
   flushPlayLimits(Date.now());
 }
@@ -4255,6 +4887,7 @@ function getRemainingDailySeconds(rawNowMs) {
 }
 
 function getPlayLockState(rawNowMs) {
+  if (BYPASS_PLAY_LIMITS) return null;
   if (privateMode.blocked) {
     return {
       kind: 'private',
@@ -4305,6 +4938,7 @@ function enforcePlayLock() {
 }
 
 function recordActivePlayTime(deltaSeconds, rawNowMs) {
+  if (BYPASS_PLAY_LIMITS) return false;
   const effectiveMs = advanceEffectiveNowMs(rawNowMs);
   playLimits.unsavedPlaySeconds += deltaSeconds;
   const remainingSeconds = DAILY_PLAY_LIMIT_SECONDS - (playLimits.usedSeconds + playLimits.unsavedPlaySeconds);
@@ -4475,10 +5109,13 @@ async function detectPrivateOrGuestMode() {
 }
 
 function initPlayLimits() {
-  if (!probeLocalStorage()) {
-    privateMode.blocked = true;
+  const storageAvailable = probeLocalStorage();
+  if (!storageAvailable) {
     privateMode.checking = false;
-    privateMode.reason = 'Browser storage is unavailable.';
+    if (!BYPASS_PLAY_LIMITS) {
+      privateMode.blocked = true;
+      privateMode.reason = 'Browser storage is unavailable.';
+    }
     return;
   }
   syncPlayLimitsFromStorage(Date.now());
@@ -4495,6 +5132,10 @@ function initPlayLimits() {
     }
   });
 
+  if (BYPASS_PLAY_LIMITS) {
+    privateMode.checking = false;
+    return;
+  }
   detectPrivateOrGuestMode();
 }
 
@@ -4582,12 +5223,14 @@ function spawnCelebrationFirework(celebration, origin) {
 }
 
 function beginCelebration(winningCash) {
-  const effectiveMs = advanceEffectiveNowMs(Date.now());
-  playLimits.blockedUntilMs = effectiveMs + WEEKLY_BLOCK_MS;
-  playLimits.savedCash = 0;
-  playLimits.lastWinCash = winningCash;
-  playLimits.cashDirty = true;
-  flushPlayLimits(effectiveMs);
+  if (!game.cheatUsedInRun) {
+    const effectiveMs = advanceEffectiveNowMs(Date.now());
+    playLimits.blockedUntilMs = effectiveMs + WEEKLY_BLOCK_MS;
+    playLimits.savedCash = 0;
+    playLimits.lastWinCash = winningCash;
+    playLimits.cashDirty = true;
+    flushPlayLimits(effectiveMs);
+  }
 
   if (document.pointerLockElement) document.exitPointerLock();
   game.heat = 0;
@@ -4720,14 +5363,13 @@ function updateMission(dt) {
       game.stage = -1;
       if (!game.cheatUsedInRun) {
         persistSavedCash(game.cash);
-        if (game.cash >= WIN_CASH_TARGET) {
-          beginCelebration(game.cash);
-          return;
-        }
+      }
+      if (game.cash >= WIN_CASH_TARGET) {
+        beginCelebration(game.cash);
+        return;
       }
       game.mission = generateMission(getActor());
-      const cheatSuffix = game.cheatUsedInRun && game.cash >= WIN_CASH_TARGET ? ' (win disabled in Cheat mode)' : '';
-      say(`Delivery complete. +$${mission.pay}${cheatSuffix}`);
+      say(`Delivery complete. +$${mission.pay}`);
       sound.cue('complete');
     } else {
       say('Checkpoint reached.');
@@ -4743,6 +5385,34 @@ function resetGame() {
   seedRandom(RESET_SEED);
   game.player = { x: PLAYER_START.x, z: PLAYER_START.z, a: PLAYER_START.a, stride: 0, moving: false };
   game.car = null;
+  game.windFromAngle = Math.random() * TAU;
+  game.windSpeedMph = WIND_MIN_MPH + Math.random() * (WIND_MAX_MPH - WIND_MIN_MPH);
+  game.windSpeedTargetMph = game.windSpeedMph;
+  game.windsurf = {
+    x: WINDSURF_SPAWN_X,
+    z: WINDSURF_SPAWN_Z,
+    a: Math.PI,
+    v: 0,
+    roll: 0,
+    sailTrim: 0.45,
+    mastTilt: 0,
+    riding: false,
+    color: PALETTE.vehicles[1],
+    sailColor: PALETTE.vehicles[2],
+  };
+  game.paramotor = {
+    x: PARAMOTOR_SPAWN_X,
+    y: groundHeightAt(PARAMOTOR_SPAWN_X, PARAMOTOR_SPAWN_Z) + 0.15,
+    z: PARAMOTOR_SPAWN_Z,
+    a: Math.PI,
+    v: 0,
+    vy: 0,
+    roll: 0,
+    pitch: 0,
+    riding: false,
+    color: PALETTE.colaRed,
+    accentColor: PALETTE.sunHalo,
+  };
   game.cars = [
     makeCar(STARTER_CAR.x, STARTER_CAR.z, STARTER_CAR.a, PALETTE.mint, 'parked'),
     makeCar(BLOCK_STEP + PARKED_CORNER_CLEARANCE, BLOCK_STEP - PARKED_CURB_OFFSET, -Math.PI / 2, PALETTE.vehicles[0], 'parked'),
@@ -4781,29 +5451,56 @@ function resetGame() {
     pool[i].slick = true;
   }
 
-  game.peds = Array.from({ length: 42 }, () => {
+  let movedFromStarterSidewalk = false;
+  game.peds = Array.from({ length: 42 }, (_, pedIndex) => {
+    if (pedIndex === 0) {
+      // Place the first dog's NPC owner on the east sidewalk beside the mint starter car.
+      return {
+        x: BLOCK_STEP + 13.7,
+        z: STARTER_CAR.z - 6.0,
+        horizontal: false,
+        lo: 16,
+        hi: BLOCK_STEP - 16,
+        v: -2.0,
+        color: pick(PALETTE.vehicles),
+        gender: rand() < 0.5 ? 'dame' : 'gent',
+        skin: rand() < 0.5 ? 'chocolate' : 'milk',
+        stride: rand() * TAU,
+        moving: true,
+        a: Math.PI,
+      };
+    }
     const horizontal = rand() < 0.5;
     const laneCount = horizontal ? GRID_ROWS : TRACK_COL_START;
     const walkCount = horizontal ? TRACK_COL_START : GRID_ROWS;
-    const lane = (1 + Math.floor(rand() * (laneCount - 1))) * BLOCK_STEP + pick([-13.7, 13.7]);
+    let lane = (1 + Math.floor(rand() * (laneCount - 1))) * BLOCK_STEP + pick([-13.7, 13.7]);
     const lo = Math.floor(rand() * walkCount) * BLOCK_STEP + 16;
     const hi = lo + BLOCK_STEP - 32;
+    if (!movedFromStarterSidewalk && !horizontal && Math.abs(lane - (BLOCK_STEP + 13.7)) < 0.1 && lo === 16) {
+      lane = BLOCK_STEP - 13.7;
+      movedFromStarterSidewalk = true;
+    }
     const pos = lerp(lo, hi, rand());
+    const v = pick([-1, 1]) * (1.8 + rand());
     return {
       x: horizontal ? pos : lane,
       z: horizontal ? lane : pos,
       horizontal,
       lo,
       hi,
-      v: pick([-1, 1]) * (1.8 + rand()),
+      v,
       color: pick(PALETTE.vehicles),
+      gender: rand() < 0.5 ? 'dame' : 'gent',
+      skin: rand() < 0.5 ? 'chocolate' : 'milk',
       stride: rand() * TAU,
       moving: true,
-      a: 0,
+      a: horizontal ? Math.sign(v) * Math.PI / 2 : (v < 0 ? Math.PI : 0),
     };
   });
 
   game.cops = [];
+  game.dogs = buildDogs(game.peds);
+  trackSpectators = null;
   game.lamps = LAMP_SPOTS.map(spot => ({
     x: spot.x,
     z: spot.z,
@@ -4831,6 +5528,7 @@ function resetGame() {
   game.crashCooldown = 0;
   game.time = 0;
   game.submergedTime = 0;
+  game.playerMoved = false;
   game.paused = false;
   game.interactQueued = false;
   game.camYaw = PLAYER_START.a;
@@ -4843,15 +5541,16 @@ function resetGame() {
   sound.nextCrashAt = 0;
   clearAllInput();
   if (!cheats.noCrash) {
-    say(input.touch.enabled ? 'Walk to the mint car and tap Enter.' : 'Walk to the mint car and press E.', 6);
+    say(input.touch.enabled ? 'Walk to the closest car and tap Enter.' : 'Walk to the closest car and press E.', 6);
   }
 }
 
 function exitDemo() {
   if (getPlayLockState(Date.now()) !== null) return;
   game.demo = false;
+  if (!cheats.noCrash) game.night = isLocalNight(new Date());
   resetGame();
-  if (cheats.noCrash) putPlayerInFastCar();
+  if (cheats.noCrash) putPlayerInClosestFastCar();
   if (!sound.muted) sound.activate();
 }
 
@@ -4865,10 +5564,10 @@ function returnToDemo() {
 
 function leaveCar() {
   const car = game.car;
-  if (Math.abs(car.v) > EXIT_MAX_SPEED) {
-    say('Slow down to exit.');
-    return;
-  }
+  const carSpeed = car.v;
+  const exitSpeed = Math.abs(carSpeed);
+  const tooFast = exitSpeed > EXIT_MAX_SPEED;
+  let chosenPos = null;
   for (const side of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
     const a = car.a + side;
     const offset = side === Math.PI ? 3.6 : 2.35;
@@ -4876,18 +5575,39 @@ function leaveCar() {
     const blocked = isSolid(exitPos.x, exitPos.z, 0.5) ||
       game.cars.some(other => other !== car && dist2D(other, exitPos) < 2);
     if (!blocked) {
-      Object.assign(game.player, exitPos, { a: car.a });
-      game.camYaw = game.player.a;
-      game.camOrbit = 0;
-      game.camEye = null;
-      if (car.kind !== 'wreck') car.kind = 'parked';
-      car.v = 0;
-      game.car = null;
-      sound.door(false);
-      return;
+      chosenPos = exitPos;
+      break;
     }
   }
-  say('No room to exit.');
+  if (!chosenPos) {
+    if (!tooFast) {
+      say('No room to exit.');
+      return;
+    }
+    chosenPos = { x: car.x + Math.cos(car.a) * 2.2, z: car.z - Math.sin(car.a) * 2.2 };
+  }
+  Object.assign(game.player, chosenPos, { a: car.a });
+  game.camYaw = game.player.a;
+  game.camOrbit = 0;
+  game.camEye = null;
+  if (car.kind !== 'wreck') car.kind = 'parked';
+  car.v = 0;
+  game.car = null;
+  sound.door(false);
+  if (tooFast) {
+    const travel = car.a + (car.slip || 0);
+    const push = Math.sign(carSpeed || 1) * Math.min(exitSpeed, 45) * 0.65;
+    game.player.air = {
+      y: 0.6,
+      vx: Math.sin(travel) * push,
+      vz: Math.cos(travel) * push,
+      vy: Math.min(7.5, exitSpeed * 0.24),
+      spin: 5.5,
+      fatal: true,
+      impactSpeed: exitSpeed,
+    };
+    game.player.moving = false;
+  }
 }
 
 function toggleVehicle() {
@@ -4895,9 +5615,72 @@ function toggleVehicle() {
     leaveCar();
     return;
   }
+  if (game.windsurf && game.windsurf.riding) {
+    const board = game.windsurf;
+    board.riding = false;
+    board.v = 0;
+    board.roll = 0;
+    game.player.x = board.x;
+    game.player.z = board.z;
+    game.player.a = board.a;
+    game.camYaw = game.player.a;
+    game.camOrbit = 0;
+    game.camEye = null;
+    return;
+  }
+  if (game.paramotor && game.paramotor.riding) {
+    const craft = game.paramotor;
+    const surfaceY = Math.max(WATER_Y, groundHeightAt(craft.x, craft.z));
+    const clearance = craft.y - surfaceY;
+    const craftSpeed = craft.v;
+    const craftVy = craft.vy;
+    craft.riding = false;
+    craft.v = 0;
+    craft.vy = 0;
+    craft.roll = 0;
+    craft.pitch = 0;
+    game.player.x = craft.x + Math.cos(craft.a) * 1.6;
+    game.player.z = craft.z - Math.sin(craft.a) * 1.6;
+    game.player.a = craft.a;
+    game.camYaw = game.player.a;
+    game.camOrbit = 0;
+    game.camEye = null;
+    if (clearance > PARAMOTOR_SAFE_EXIT_HEIGHT) {
+      const floorY = groundHeightAt(game.player.x, game.player.z);
+      const dropHeight = Math.max(0, craft.y - Math.max(WATER_Y, floorY));
+      game.player.air = {
+        y: Math.max(0, craft.y - floorY),
+        vx: Math.sin(craft.a) * craftSpeed * 0.6,
+        vz: Math.cos(craft.a) * craftSpeed * 0.6,
+        vy: Math.min(0, craftVy),
+        spin: 4.5,
+        fatal: true,
+        impactSpeed: Math.max(WASTED_IMPACT, Math.sqrt(2 * GRAVITY * dropHeight)),
+      };
+      game.player.moving = false;
+    }
+    return;
+  }
   if (game.player.air || game.time < (game.player.getUpAt || 0)) return;
   const nearby = findNearbyCar();
-  if (!nearby) return;
+  if (!nearby) {
+    if (isNearColaVendor()) {
+      buyCola();
+    } else if (isNearWindsurf()) {
+      game.windsurf.riding = true;
+      game.submergedTime = 0;
+      game.camYaw = game.windsurf.a;
+      game.camOrbit = 0;
+      game.camEye = null;
+    } else if (isNearParamotor()) {
+      game.paramotor.riding = true;
+      game.submergedTime = 0;
+      game.camYaw = game.paramotor.a;
+      game.camOrbit = 0;
+      game.camEye = null;
+    }
+    return;
+  }
   if (nearby.kind === 'traffic' || nearby.kind === 'cop') {
     addHeat();
     say('Patrol alerted. Stay out of sight.');
@@ -4912,10 +5695,19 @@ function toggleVehicle() {
 
 function update(dt) {
   game.time += dt;
+  updateWind(dt);
+  const windBlowAngle = game.windFromAngle + Math.PI;
+  const cloudWindScale = game.windSpeedMph / 10;
+  const windSin = Math.sin(windBlowAngle) * cloudWindScale;
+  const windCos = Math.cos(windBlowAngle) * cloudWindScale;
   if (game.celebration) {
     for (const cloud of clouds) {
-      cloud.x += cloud.speed * dt;
+      cloud.x += windSin * cloud.speed * dt;
+      cloud.z += windCos * cloud.speed * dt;
       if (cloud.x > WORLD_END_X + CLOUD_WRAP) cloud.x = -CLOUD_WRAP;
+      else if (cloud.x < -CLOUD_WRAP) cloud.x = WORLD_END_X + CLOUD_WRAP;
+      if (cloud.z > WORLD_END_Z + CLOUD_WRAP) cloud.z = -CLOUD_WRAP;
+      else if (cloud.z < -CLOUD_WRAP) cloud.z = WORLD_END_Z + CLOUD_WRAP;
     }
     updateCelebration(dt);
     return;
@@ -4935,8 +5727,12 @@ function update(dt) {
   game.crashCooldown = Math.max(0, game.crashCooldown - dt);
 
   for (const cloud of clouds) {
-    cloud.x += cloud.speed * dt;
+    cloud.x += windSin * cloud.speed * dt;
+    cloud.z += windCos * cloud.speed * dt;
     if (cloud.x > WORLD_END_X + CLOUD_WRAP) cloud.x = -CLOUD_WRAP;
+    else if (cloud.x < -CLOUD_WRAP) cloud.x = WORLD_END_X + CLOUD_WRAP;
+    if (cloud.z > WORLD_END_Z + CLOUD_WRAP) cloud.z = -CLOUD_WRAP;
+    else if (cloud.z < -CLOUD_WRAP) cloud.z = WORLD_END_Z + CLOUD_WRAP;
   }
 
   if (game.interactQueued) {
@@ -4946,8 +5742,17 @@ function update(dt) {
 
   indexMovers();
   updatePlayer(dt);
+  if (game.paramotor && !game.paramotor.riding) {
+    const craft = game.paramotor;
+    const floorY = Math.max(WATER_Y + PARAMOTOR_MIN_WATER_CLEARANCE, groundHeightAt(craft.x, craft.z) + 0.15);
+    if (craft.y > floorY) {
+      craft.y = Math.max(floorY, craft.y - PARAMOTOR_UNMANNED_DESCENT * dt);
+    }
+  }
   updateLamps(dt);
   for (const ped of game.peds) updatePedestrian(ped, dt);
+  updateDogs(dt);
+  updateTrackSpectators(dt);
   if (game.demo) {
     updateDemoPolice(dt);
   } else {
@@ -4963,28 +5768,35 @@ const CLOUD_FALLBACK_DIST = 760;
 const perf = {
   fps: 60,
   displayFps: 60,
+  load: 0,
+  displayLoad: 0,
   frames: 0,
   sampleTime: 0,
+  sampleWork: 0,
   cullDist: Infinity,
   cloudDist: Infinity,
   dprCap: 1.5,
 
-  tick(rawDt) {
+  tick(rawDt, workSeconds) {
     if (rawDt <= 0 || rawDt > 1) return;
     this.frames++;
     this.sampleTime += rawDt;
+    this.sampleWork += Math.max(0, workSeconds);
     if (this.sampleTime < 0.4) return;
 
     const measured = this.frames / this.sampleTime;
+    const measuredLoad = (this.sampleWork / this.sampleTime) * 100;
     this.fps = lerp(this.fps, measured, 0.5);
     this.displayFps = Math.round(this.fps);
+    this.load = lerp(this.load, measuredLoad, 0.5);
+    this.displayLoad = clamp(Math.round(this.load), 0, 100);
     this.frames = 0;
     this.sampleTime = 0;
+    this.sampleWork = 0;
 
     if (game.paused || document.hidden) return;
     if (this.fps < 30) {
       this.cullDist = Number.isFinite(this.cullDist) ? Math.max(70, this.cullDist - 22) : CULL_FALLBACK_DIST;
-      this.cloudDist = Number.isFinite(this.cloudDist) ? Math.max(240, this.cloudDist - 65) : CLOUD_FALLBACK_DIST;
       if (this.cullDist <= 115) {
         this.dprCap = Math.max(0.75, +(this.dprCap - 0.15).toFixed(2));
       }
@@ -4992,10 +5804,6 @@ const perf = {
       if (Number.isFinite(this.cullDist)) {
         this.cullDist += 16;
         if (this.cullDist >= CULL_FALLBACK_DIST) this.cullDist = Infinity;
-      }
-      if (Number.isFinite(this.cloudDist)) {
-        this.cloudDist += 45;
-        if (this.cloudDist >= CLOUD_FALLBACK_DIST) this.cloudDist = Infinity;
       }
       if (this.cullDist >= 220) {
         this.dprCap = Math.min(1.75, +(this.dprCap + 0.1).toFixed(2));
@@ -5028,7 +5836,7 @@ in float vLightsOff;
 out vec4 outColor;
 void main() {
   float dist = length(vRel);
-  float fog = smoothstep(105.0, 460.0, dist) * uFogScale;
+  float fog = smoothstep(240.0, 1050.0, dist) * uFogScale * 0.75;
   if (uPass > 2.5) {
     outColor = vec4(vColor * (1.0 - fog), 1.0);
     return;
@@ -5088,6 +5896,14 @@ void main() {
       color = min(color * 1.15, vec3(1.0));
     } else {
       color = color * vec3(0.24, 0.30, 0.44);
+    }
+  } else if (uPass < 0.5) {
+    bool isDayLitWindow = vWorldPos.y > 1.2 && vWorldPos.z > 0.0 && color.r > 0.55 && color.g > 0.40 && (color.r - color.b) > 0.18;
+    bool isDayDarkWindow = vWorldPos.y > 1.2 && vWorldPos.z > 0.0 && color.r < 0.28 && color.b > color.g && (color.b - color.r) > 0.07;
+    if (isDayLitWindow) {
+      color = vec3(0.812, 0.831, 0.863) * (0.80 + 0.22 * color.r);
+    } else if (isDayDarkWindow) {
+      color = vec3(0.333, 0.384, 0.471) * (0.76 + 0.70 * color.b);
     }
   }
 
@@ -5300,10 +6116,17 @@ function initRenderer(canvas, islandMesh) {
     police: createInstanceList(r.police),
     slick: createInstanceList(r.slick),
     wreck: createInstanceList(r.wreck),
-    human: createInstanceList(r.human),
+    humanGent: createInstanceList(r.humanGent),
+    humanDame: createInstanceList(r.humanDame),
     humanShadow: createInstanceList(r.humanShadow),
     lampEast: createInstanceList(r.lampEast),
     lampWest: createInstanceList(r.lampWest),
+    windsurfBoard: createInstanceList(r.windsurfBoard),
+    windsurfSail: createInstanceList(r.windsurfSail),
+    windsock: createInstanceList(r.windsock),
+    paramotor: createInstanceList(r.paramotor),
+    dog: createInstanceList(r.dog),
+    dolphin: createInstanceList(r.dolphin),
   };
   skyList = createInstanceList(r.cube);
   moonList = createInstanceList(r.disc);
@@ -5351,14 +6174,202 @@ function pushCar(car) {
   pushInstance(list, car.x, groundY, car.z, car.a, pitch, roll, 0, 1, 1, 1, car.color, red, blue, lightsOffFlag);
 }
 
-function pushHuman(person, shirtColor) {
+const SPECTATOR_COUNT = 100;
+const SPECTATOR_INFIELD_RADIUS = TRACK_INNER_HALF_X - 2.8;
+const SPECTATOR_MIN_SPACING = 1.8;
+const SPECTATOR_TRACK_AREA_MARGIN = 20;
+
+let trackSpectators = null;
+
+const COLA_SHACK_X = BLOCK_STEP;
+const COLA_SHACK_Z = -WORLD_PAD - 5.2;
+const COLA_PRICE = 1;
+const COLA_VENDOR_POS = {
+  x: COLA_SHACK_X,
+  y: sandHeightAt(5.2) + 0.10,
+  z: COLA_SHACK_Z - 1.25,
+  a: Math.PI,
+};
+
+function buyCola() {
+  if (game.cash < COLA_PRICE) {
+    say(`Not enough cash for a Coca-Cola ($${COLA_PRICE}).`);
+    return;
+  }
+  game.cash -= COLA_PRICE;
+  if (!game.cheatUsedInRun) persistSavedCash(game.cash);
+  sound.cue('checkpoint');
+  say(`Bought an ice-cold Coca-Cola! (-$${COLA_PRICE})`);
+}
+
+function pushColaVendor() {
+  pushInstance(sceneLists.humanShadow, COLA_VENDOR_POS.x, COLA_VENDOR_POS.y + 0.04, COLA_VENDOR_POS.z, COLA_VENDOR_POS.a, 0, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0);
+  pushInstance(sceneLists.humanDame, COLA_VENDOR_POS.x, COLA_VENDOR_POS.y, COLA_VENDOR_POS.z, COLA_VENDOR_POS.a, 0, 0, 0, 1, 1, 1, PALETTE.colaRed, PALETTE.skinMilk, NO_COLOR, 0);
+}
+
+function buildColaShack(mesh) {
+  const x = COLA_SHACK_X;
+  const z = COLA_SHACK_Z;
+  const floorY = sandHeightAt(5.2) - 0.45;
+  const deckTopY = floorY + 0.55;
+  const shackW = 7.4;
+  const shackD = 4.6;
+  const wallH = 3.2;
+  const woodColor = shade(PALETTE.trunk, 1.18);
+  const darkWood = shade(PALETTE.trunk, 0.85);
+
+  // Wooden deck foundation
+  addBox(mesh, x, floorY, z, shackW + 1.4, 0.55, shackD + 1.8, darkWood);
+  // Solid back section (+z, facing city) and warm lit booth interior back wall
+  addBox(mesh, x, deckTopY, z + 1.0, shackW, wallH, 2.6, woodColor);
+  addBox(mesh, x, deckTopY + 0.1, z - 0.34, 4.4, wallH - 0.2, 0.08, PALETTE.lit);
+  // Left and right front corner pillars framing the open serving booth
+  addBox(mesh, x - 2.95, deckTopY, z - 1.3, 1.5, wallH, 2.0, woodColor);
+  addBox(mesh, x + 2.95, deckTopY, z - 1.3, 1.5, wallH, 2.0, woodColor);
+  // Lower front counter wall and white countertop (vendor stands cleanly behind it)
+  addBox(mesh, x, deckTopY, z - 2.02, 4.4, 0.96, 0.55, woodColor);
+  addBox(mesh, x, deckTopY + 0.96, z - 2.10, 4.8, 0.16, 0.72, PALETTE.white);
+  // Top header beam above the open serving window
+  addBox(mesh, x, deckTopY + 2.65, z - 2.02, 4.4, 0.55, 0.55, woodColor);
+
+  // Coca-Cola red awning roof and signboard with white ribbon stripe
+  addBox(mesh, x, deckTopY + wallH, z, shackW + 1.8, 0.34, shackD + 2.2, PALETTE.colaRed);
+  addBox(mesh, x, deckTopY + wallH + 0.34, z, shackW + 0.4, 1.15, 0.45, PALETTE.colaRed);
+  // Stylized white wave ribbon across both faces of the red Coca-Cola sign
+  addBox(mesh, x - 1.6, deckTopY + wallH + 0.80, z, 2.2, 0.20, 0.54, PALETTE.white);
+  addBox(mesh, x + 0.2, deckTopY + wallH + 0.93, z, 2.0, 0.20, 0.54, PALETTE.white);
+  addBox(mesh, x + 1.8, deckTopY + wallH + 0.80, z, 2.0, 0.20, 0.54, PALETTE.white);
+
+  // Red-and-white Coca-Cola vending cooler beside the shack
+  const coolerX = x - shackW / 2 - 1.05;
+  addBox(mesh, coolerX, floorY + 0.45, z, 1.1, 1.85, 0.9, PALETTE.colaRed);
+  addBox(mesh, coolerX, floorY + 1.25, z, 1.16, 0.28, 0.96, PALETTE.white);
+  addBox(mesh, coolerX, floorY + 1.68, z, 0.85, 0.42, 0.94, PALETTE.lit);
+
+  // Beach umbrella on the east side of the deck
+  const umbX = x + shackW / 2 + 1.6;
+  const umbZ = z - 0.8;
+  addBox(mesh, umbX, floorY + 0.35, umbZ, 0.14, 2.7, 0.14, PALETTE.white);
+  addBox(mesh, umbX, floorY + 2.95, umbZ, 2.8, 0.22, 2.8, PALETTE.colaRed);
+  addBox(mesh, umbX, floorY + 3.17, umbZ, 1.5, 0.16, 1.5, PALETTE.white);
+
+  colliders.push({
+    x: x - shackW / 2 - 1.6,
+    z: z - shackD / 2 - 0.4,
+    w: shackW + 2.2,
+    d: shackD + 0.8,
+    h: wallH + 2.2,
+    blocksCamera: true,
+  });
+}
+
+function isInTrackArea(actor) {
+  return actor.x >= TRACK_START_X - SPECTATOR_TRACK_AREA_MARGIN
+    && actor.x <= WORLD_END_X + WORLD_PAD
+    && actor.z >= -WORLD_PAD
+    && actor.z <= WORLD_END_Z + WORLD_PAD;
+}
+
+function buildTrackSpectators() {
+  const crowd = [];
+  let state = 424242;
+  const nextRand = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const zSpan = TRACK_STRAIGHT_HALF_Z + SPECTATOR_INFIELD_RADIUS;
+  let attempts = 0;
+  while (crowd.length < SPECTATOR_COUNT && attempts < SPECTATOR_COUNT * 30) {
+    attempts++;
+    const x = TRACK_CENTER_X + (nextRand() * 2 - 1) * SPECTATOR_INFIELD_RADIUS;
+    const z = TRACK_CENTER_Z + (nextRand() * 2 - 1) * zSpan;
+    const clampedZ = clamp(z, TRACK_CENTER_Z - TRACK_STRAIGHT_HALF_Z, TRACK_CENTER_Z + TRACK_STRAIGHT_HALF_Z);
+    const dx = x - TRACK_CENTER_X;
+    const dz = z - clampedZ;
+    if (Math.hypot(dx, dz) > SPECTATOR_INFIELD_RADIUS) continue;
+    let tooClose = false;
+    for (let existingIndex = 0; existingIndex < crowd.length; existingIndex++) {
+      const other = crowd[existingIndex];
+      if (Math.hypot(x - other.x, z - other.z) < SPECTATOR_MIN_SPACING) {
+        tooClose = true;
+        break;
+      }
+    }
+    if (tooClose) continue;
+    const restYaw = Math.atan2(dx, dz) + (nextRand() - 0.5) * 0.65;
+    crowd.push({
+      color: PALETTE.vehicles[Math.floor(nextRand() * PALETTE.vehicles.length)],
+      gender: nextRand() < 0.5 ? 'dame' : 'gent',
+      skin: nextRand() < 0.5 ? 'chocolate' : 'milk',
+      air: null,
+      getUpAt: 0,
+      x,
+      y: groundHeightAt(x, z),
+      z,
+      a: restYaw,
+      restYaw,
+    });
+  }
+  return crowd;
+}
+
+function updateTrackSpectators(dt) {
+  if (!trackSpectators) trackSpectators = buildTrackSpectators();
+  const actor = getActor();
+  const watchActor = isInTrackArea(actor);
+  const car = game.car;
+  const carMoving = Boolean(car && Math.abs(car.v) >= 3);
+  const carSin = carMoving ? Math.sin(car.a) : 0;
+  const carCos = carMoving ? Math.cos(car.a) : 0;
+
+  for (let specIndex = 0; specIndex < trackSpectators.length; specIndex++) {
+    const spec = trackSpectators[specIndex];
+    if (spec.air) {
+      if (advanceAir(spec, dt)) {
+        spec.y = groundHeightAt(spec.x, spec.z);
+      }
+      continue;
+    }
+    if (game.time < (spec.getUpAt || 0)) continue;
+
+    if (carMoving) {
+      const dx = spec.x - car.x;
+      const dz = spec.z - car.z;
+      const forward = dx * carSin + dz * carCos;
+      const side = dx * carCos - dz * carSin;
+      if (Math.abs(forward) < 2.65 && Math.abs(side) < 1.5) {
+        const impact = clamp(Math.abs(car.v), 3, 45);
+        launchPerson(spec, car, impact, side);
+        sound.crash(game.time, impact, false);
+        deductCash(HIT_PERSON_FINE, 'Hit spectator');
+        continue;
+      }
+    }
+
+    spec.a = watchActor ? Math.atan2(actor.x - spec.x, actor.z - spec.z) : spec.restYaw;
+  }
+}
+
+function pushSpectator(spec) {
+  const humanList = spec.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
+  const skinColor = SKIN_COLORS[spec.skin];
+  const shadowY = spec.y === 0 ? 0.245 : spec.y + 0.05;
+  const lift = spec.air ? Math.max(0, spec.air.y) : 0;
+  const swing = spec.air ? 0.26 : 0;
+  pushInstance(sceneLists.humanShadow, spec.x, shadowY, spec.z, spec.a, 0, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0);
+  pushInstance(humanList, spec.x, spec.y + lift, spec.z, spec.a, 0, 0, 0, 1, 1, 1, spec.color, skinColor, NO_COLOR, swing);
+}
+
+function pushHuman(person, shirtColor, gender, skin) {
   const a = person.a || 0;
   const groundY = person === game.player ? groundHeightAt(person.x, person.z) : 0;
   const lift = person.air ? Math.max(0, person.air.y) : 0;
   const swing = person.air ? 0.26 : person.moving ? Math.sin(person.stride) * 0.22 : 0;
   const shadowY = groundY === 0 ? 0.245 : groundY + 0.05;
+  const humanList = gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
+  const skinColor = SKIN_COLORS[skin];
   pushInstance(sceneLists.humanShadow, person.x, shadowY, person.z, a, 0, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0);
-  pushInstance(sceneLists.human, person.x, groundY + lift, person.z, a, 0, 0, 0, 1, 1, 1, shirtColor, NO_COLOR, NO_COLOR, swing);
+  pushInstance(humanList, person.x, groundY + lift, person.z, a, 0, 0, 0, 1, 1, 1, shirtColor, skinColor, NO_COLOR, swing);
 }
 
 // A knocked lamp tips over around its foot toward fallAngle: preYaw turns
@@ -5409,19 +6420,80 @@ function appendBeaconMesh(mesh, target) {
   }
 }
 
-function appendShoreFoam(mesh) {
-  const halfX = WORLD_END_X / 2;
-  const halfZ = WORLD_END_Z / 2;
-  const swell = Math.sin(game.time * 1.8) * 1.6;
-  const spanX = WORLD_END_X + 2 * WORLD_PAD + 2 * WATER_LINE_OUT + swell;
-  const spanZ = WORLD_END_Z + 2 * WORLD_PAD + 2 * WATER_LINE_OUT + swell;
-  const thick = 2.6;
-  const y = WATER_Y + 0.1;
+const SHORE_FOAM_SEGMENTS = 28;
+const SHORE_CORNER_SEGMENTS = 8;
 
-  addPlane(mesh, halfX, halfZ - spanZ / 2, spanX + thick, thick, PALETTE.foam, y);
-  addPlane(mesh, halfX, halfZ + spanZ / 2, spanX + thick, thick, PALETTE.foam, y);
-  addPlane(mesh, halfX - spanX / 2, halfZ, thick, spanZ + thick, PALETTE.foam, y);
-  addPlane(mesh, halfX + spanX / 2, halfZ, thick, spanZ + thick, PALETTE.foam, y);
+function shoreWaveSample(along, time) {
+  const waveA = Math.sin(along * 0.045 + time * 1.45);
+  const waveB = Math.sin(along * 0.11 - time * 2.15 + 1.1);
+  const waveC = Math.sin(along * 0.23 + time * 0.85 - 0.7);
+  // Seaward edge always stays at least 0.35 m into the water so sand never shows between foam and water.
+  const seaOut = 0.35 + Math.max(0, waveA * 0.6 + waveB * 0.3) * 1.1;
+  const landIn = Math.max(0.35, 1.9 + waveA * 1.15 + waveB * 0.55 + waveC * 0.30);
+  return { seaOut, landIn };
+}
+
+function appendShoreFoam(mesh) {
+  const x0 = -WORLD_PAD;
+  const x1 = WORLD_END_X + WORLD_PAD;
+  const z0 = -WORLD_PAD;
+  const z1 = WORLD_END_Z + WORLD_PAD;
+  const rBase = WATER_LINE_OUT;
+  const ySea = WATER_Y + 0.08;
+  const foam = PALETTE.foam;
+  const time = game.time;
+
+  // Closed rounded-rectangle perimeter matching coastDistanceOut(x, z)
+  const pts = [];
+  let along = 0;
+  const addPoint = (bx, bz, nx, nz, stepLen) => {
+    along += stepLen;
+    const wave = shoreWaveSample(along, time);
+    const seaR = rBase + wave.seaOut;
+    const landR = Math.max(0, rBase - wave.landIn);
+    const seaX = bx + nx * seaR;
+    const seaZ = bz + nz * seaR;
+    const landX = bx + nx * landR;
+    const landZ = bz + nz * landR;
+    const yLand = Math.max(ySea, groundHeightAt(landX, landZ) + 0.06);
+    pts.push({ seaX, seaZ, landX, landZ, yLand });
+  };
+  const addStraight = (ax, az, bx, bz, nx, nz) => {
+    const segLen = Math.hypot(bx - ax, bz - az) / SHORE_FOAM_SEGMENTS;
+    for (let segIndex = 0; segIndex < SHORE_FOAM_SEGMENTS; segIndex++) {
+      const frac = segIndex / SHORE_FOAM_SEGMENTS;
+      addPoint(lerp(ax, bx, frac), lerp(az, bz, frac), nx, nz, segIndex === 0 ? 0 : segLen);
+    }
+  };
+  const addCorner = (cx, cz, startAngle, endAngle) => {
+    const arcStep = ((endAngle - startAngle) * rBase) / SHORE_CORNER_SEGMENTS;
+    for (let segIndex = 0; segIndex < SHORE_CORNER_SEGMENTS; segIndex++) {
+      const ang = lerp(startAngle, endAngle, segIndex / SHORE_CORNER_SEGMENTS);
+      addPoint(cx, cz, Math.cos(ang), Math.sin(ang), arcStep);
+    }
+  };
+
+  addStraight(x0, z0, x1, z0, 0, -1);
+  addCorner(x1, z0, -Math.PI / 2, 0);
+  addStraight(x1, z0, x1, z1, 1, 0);
+  addCorner(x1, z1, 0, Math.PI / 2);
+  addStraight(x1, z1, x0, z1, 0, 1);
+  addCorner(x0, z1, Math.PI / 2, Math.PI);
+  addStraight(x0, z1, x0, z0, -1, 0);
+  addCorner(x0, z0, Math.PI, 1.5 * Math.PI);
+
+  for (let pointIndex = 0; pointIndex < pts.length; pointIndex++) {
+    const pA = pts[pointIndex];
+    const pB = pts[(pointIndex + 1) % pts.length];
+    pushQuad(
+      mesh,
+      pA.seaX, ySea, pA.seaZ,
+      pA.landX, pA.yLand, pA.landZ,
+      pB.landX, pB.yLand, pB.landZ,
+      pB.seaX, ySea, pB.seaZ,
+      foam[0], foam[1], foam[2],
+    );
+  }
 }
 
 const SUN_DISTANCE = 620;
@@ -5660,6 +6732,224 @@ function appendNightGlow(mesh, eye, inView) {
   }
 }
 
+const DOLPHIN_BODY_COLOR = hexToRgb('648099');
+const DOLPHIN_BELLY_COLOR = hexToRgb('c8dce8');
+const DOLPHIN_POD_SIZES = [3, 2, 3, 2, 3, 2]; // 6 pods, fixed population of 15 dolphins
+const DOLPHIN_PERIMETER = 2 * (WORLD_END_X + WORLD_END_Z); // 2,280 m -> 380 m pod spacing (> 360 m cullDist)
+const DOLPHIN_POD_SPACING = DOLPHIN_PERIMETER / DOLPHIN_POD_SIZES.length;
+const DOLPHIN_CRUISE_SPEED = 3.5;
+const DOLPHIN_POD_PERIOD = 60;
+const DOLPHIN_JUMP_DURATION = 1.35;
+const DOLPHIN_JUMP_GAP = 0.45;
+const DOLPHIN_OFFSHORE = 28;
+const DOLPHIN_MEMBER_OFFSETS = [
+  { along: 0.0, side: 0.0, delay: 0.0 },
+  { along: -2.2, side: 2.0, delay: 0.32 },
+  { along: -4.2, side: -1.9, delay: 0.64 },
+];
+
+function dolphinPerimeterPose(distAlong, sideOffset) {
+  const s = ((distAlong % DOLPHIN_PERIMETER) + DOLPHIN_PERIMETER) % DOLPHIN_PERIMETER;
+  const off = WORLD_PAD + WATER_LINE_OUT + DOLPHIN_OFFSHORE + sideOffset;
+  if (s < WORLD_END_X) {
+    return { x: s, z: -off, yaw: Math.PI / 2 };
+  }
+  if (s < WORLD_END_X + WORLD_END_Z) {
+    return { x: WORLD_END_X + off, z: s - WORLD_END_X, yaw: 0 };
+  }
+  if (s < 2 * WORLD_END_X + WORLD_END_Z) {
+    return { x: WORLD_END_X - (s - WORLD_END_X - WORLD_END_Z), z: WORLD_END_Z + off, yaw: -Math.PI / 2 };
+  }
+  return { x: -off, z: WORLD_END_Z - (s - 2 * WORLD_END_X - WORLD_END_Z), yaw: Math.PI };
+}
+
+function pushDolphins(inView) {
+  if (game.night) return;
+  const time = game.time;
+  for (let podIndex = 0; podIndex < DOLPHIN_POD_SIZES.length; podIndex++) {
+    const podCount = DOLPHIN_POD_SIZES[podIndex];
+    const phaseOffset = hashShootingStar(podIndex * 137 + 29) * DOLPHIN_POD_PERIOD;
+    const shifted = time + phaseOffset;
+    const cycle = Math.floor(shifted / DOLPHIN_POD_PERIOD);
+    const localTime = shifted - cycle * DOLPHIN_POD_PERIOD;
+    const jumpCount = hashShootingStar(cycle * 89 + podIndex * 433 + 11) < 0.5 ? 1 : 2;
+    const stride = DOLPHIN_JUMP_DURATION + DOLPHIN_JUMP_GAP;
+    const maxBoutTime = jumpCount * stride + DOLPHIN_MEMBER_OFFSETS[podCount - 1].delay;
+    if (localTime > maxBoutTime) continue;
+
+    const podAlong = podIndex * DOLPHIN_POD_SPACING + time * DOLPHIN_CRUISE_SPEED;
+    const centerPose = dolphinPerimeterPose(podAlong, 0);
+    if (!inView(centerPose, perf.cullDist, 8)) continue;
+
+    for (let memberIndex = 0; memberIndex < podCount; memberIndex++) {
+      const member = DOLPHIN_MEMBER_OFFSETS[memberIndex];
+      const memberTime = localTime - member.delay;
+      if (memberTime < 0) continue;
+      const jumpIndex = Math.floor(memberTime / stride);
+      if (jumpIndex >= jumpCount) continue;
+      const jumpTime = memberTime - jumpIndex * stride;
+      if (jumpTime > DOLPHIN_JUMP_DURATION) continue;
+      const prog = jumpTime / DOLPHIN_JUMP_DURATION;
+      const pose = dolphinPerimeterPose(podAlong + member.along, member.side);
+      const y = WATER_Y - 0.45 + Math.sin(prog * Math.PI) * 2.25;
+      const vy = (Math.PI / DOLPHIN_JUMP_DURATION) * Math.cos(prog * Math.PI) * 2.25;
+      const pitch = clamp(Math.atan2(vy, DOLPHIN_CRUISE_SPEED * 1.6), -0.85, 0.85);
+      pushInstance(sceneLists.dolphin, pose.x, y, pose.z, pose.yaw, pitch, 0, 0, 1, 1, 1, DOLPHIN_BODY_COLOR, DOLPHIN_BELLY_COLOR, NO_COLOR, 0);
+    }
+  }
+}
+
+function pushDog(pup) {
+  const swing = Math.sin(pup.stride) * 0.14;
+  pushInstance(sceneLists.humanShadow, pup.x, 0.245, pup.z, pup.a, 0, 0, 0, 0.75, 1, 1.15, NO_COLOR, NO_COLOR, NO_COLOR, 0);
+  pushInstance(sceneLists.dog, pup.x, 0.18, pup.z, pup.a, 0, 0, 0, 1, 1, 1, pup.bodyColor, pup.earColor, NO_COLOR, swing);
+}
+
+function pushParamotor(craft) {
+  const hover = craft.riding ? Math.sin(game.time * 2.2) * 0.08 : 0;
+  const craftY = craft.y + hover;
+  pushInstance(sceneLists.paramotor, craft.x, craftY, craft.z, craft.a, craft.pitch, craft.roll, 0, 1, 1, 1, craft.color, craft.accentColor, NO_COLOR, 0);
+  if (craft.riding) {
+    const humanList = playerLook.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
+    const skinColor = SKIN_COLORS[playerLook.skin];
+    pushInstance(humanList, craft.x, craftY + 0.10, craft.z, craft.a, craft.pitch * 0.5, craft.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0);
+  }
+}
+
+function pushWindsurf(board) {
+  const bob = Math.sin(game.time * 2.6) * 0.05;
+  const speedRatio = clamp(board.v / WINDSURF_TOP_SPEED, -0.25, 1);
+  const pitch = -speedRatio * 0.08;
+  const boardY = WATER_Y + 0.04 + bob;
+  const sinYaw = Math.sin(board.a);
+  const cosYaw = Math.cos(board.a);
+  pushInstance(sceneLists.windsurfBoard, board.x, boardY, board.z, board.a, pitch, board.roll, 0, 1, 1, 1, board.color, NO_COLOR, NO_COLOR, 0);
+
+  const mastX = board.x + sinYaw * 0.28;
+  const mastZ = board.z + cosYaw * 0.28;
+  const mastBaseY = boardY + 0.14;
+  const sailYaw = board.a + board.sailTrim;
+  const mastPitch = -board.mastTilt;
+  pushInstance(sceneLists.windsurfSail, mastX, mastBaseY, mastZ, sailYaw, mastPitch, board.roll, 0, 1, 1, 1, board.sailColor, PALETTE.sunHalo, NO_COLOR, 0);
+
+  // Windsock locked to the exact transformed masthead (0, 3.30, 0) in vertex-shader order (roll, pitch, yaw)
+  const mastLen = 3.30;
+  const rolledX = -mastLen * Math.sin(board.roll);
+  const rolledY = mastLen * Math.cos(board.roll);
+  const pitchedY = rolledY * Math.cos(mastPitch);
+  const pitchedZ = -rolledY * Math.sin(mastPitch);
+  const sinSail = Math.sin(sailYaw);
+  const cosSail = Math.cos(sailYaw);
+  const tipX = mastX + rolledX * cosSail + pitchedZ * sinSail;
+  const tipY = mastBaseY + pitchedY;
+  const tipZ = mastZ - rolledX * sinSail + pitchedZ * cosSail;
+  const windBlowAngle = game.windFromAngle + Math.PI + Math.sin(game.time * 7.5) * 0.08;
+  pushInstance(sceneLists.windsock, tipX, tipY, tipZ, windBlowAngle, Math.sin(game.time * 9.0) * 0.06, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0);
+
+  if (board.riding) {
+    const riderX = board.x + cosYaw * 0.24 - sinYaw * 0.35;
+    const riderZ = board.z - sinYaw * 0.24 - cosYaw * 0.35;
+    const humanList = playerLook.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
+    const skinColor = SKIN_COLORS[playerLook.skin];
+    pushInstance(humanList, riderX, boardY + 0.14, riderZ, board.a, 0, board.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0);
+  }
+}
+
+function appendWindsurfWake(mesh, board) {
+  const speed = Math.abs(board.v);
+  if (speed < 0.2) return;
+  const dir = board.v >= 0 ? 1 : -1;
+  const sinYaw = Math.sin(board.a);
+  const cosYaw = Math.cos(board.a);
+  const rightX = cosYaw;
+  const rightZ = -sinYaw;
+  const trailX = -sinYaw * dir;
+  const trailZ = -cosYaw * dir;
+  const wakeLen = Math.min(speed * 1.1, 14);
+  const startDist = dir > 0 ? 1.45 : 1.65;
+  const startX = board.x + trailX * startDist;
+  const startZ = board.z + trailZ * startDist;
+  const endX = startX + trailX * wakeLen;
+  const endZ = startZ + trailZ * wakeLen;
+  const widthScale = clamp(speed / 6, 0.25, 1);
+  const wakeY = WATER_Y + 0.07;
+  const foam = PALETTE.foam;
+  for (const side of [-1, 1]) {
+    const inner0 = side * 0.18 * widthScale;
+    const outer0 = side * 0.52 * widthScale;
+    const inner1 = side * (0.35 * widthScale + wakeLen * 0.15);
+    const outer1 = side * (0.78 * widthScale + wakeLen * 0.23);
+    const x0 = startX + rightX * inner0, z0 = startZ + rightZ * inner0;
+    const x1 = startX + rightX * outer0, z1 = startZ + rightZ * outer0;
+    const x2 = endX + rightX * outer1, z2 = endZ + rightZ * outer1;
+    const x3 = endX + rightX * inner1, z3 = endZ + rightZ * inner1;
+    if (side * dir > 0) {
+      pushQuad(mesh, x0, wakeY, z0, x1, wakeY, z1, x2, wakeY, z2, x3, wakeY, z3, foam[0], foam[1], foam[2]);
+    } else {
+      pushQuad(mesh, x1, wakeY, z1, x0, wakeY, z0, x3, wakeY, z3, x2, wakeY, z2, foam[0], foam[1], foam[2]);
+    }
+  }
+}
+
+const SHOOTING_STAR_SLOTS = [
+  { period: 6.2, offset: 0.8, duration: 0.95 },
+  { period: 7.7, offset: 3.1, duration: 0.85 },
+  { period: 9.1, offset: 5.4, duration: 1.05 },
+];
+const SHOOTING_STAR_TRAIL_STEPS = 6;
+
+function hashShootingStar(seed) {
+  let hash = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  hash ^= hash >>> 15;
+  hash = Math.imul(hash, 2246822519) >>> 0;
+  return (hash >>> 0) / 4294967296;
+}
+
+function pushShootingStars(eye) {
+  const time = game.time;
+  for (let slotIndex = 0; slotIndex < SHOOTING_STAR_SLOTS.length; slotIndex++) {
+    const slot = SHOOTING_STAR_SLOTS[slotIndex];
+    const shifted = time + slot.offset;
+    const cycle = Math.floor(shifted / slot.period);
+    const localTime = shifted - cycle * slot.period;
+    if (localTime > slot.duration) continue;
+    const prog = localTime / slot.duration;
+    const env = Math.sin(prog * Math.PI);
+    const baseSeed = cycle * 31 + slotIndex * 997 + 17;
+    const az0 = hashShootingStar(baseSeed) * TAU;
+    const el0 = 0.20 + hashShootingStar(baseSeed + 1) * 0.30;
+    const sweepSign = hashShootingStar(baseSeed + 2) < 0.5 ? -1 : 1;
+    const dAz = sweepSign * (0.34 + hashShootingStar(baseSeed + 3) * 0.24);
+    const dEl = -(0.14 + hashShootingStar(baseSeed + 4) * 0.14);
+    for (let step = 0; step < SHOOTING_STAR_TRAIL_STEPS; step++) {
+      const trailFrac = step / SHOOTING_STAR_TRAIL_STEPS;
+      const sampleProg = prog - trailFrac * 0.16;
+      if (sampleProg < 0) continue;
+      const az = az0 + dAz * sampleProg;
+      const el = el0 + dEl * sampleProg;
+      const cosEl = Math.cos(el);
+      const dirX = Math.sin(az) * cosEl;
+      const dirY = Math.sin(el);
+      const dirZ = Math.cos(az) * cosEl;
+      const fade = (1 - trailFrac * 0.82) * env;
+      const size = (1.1 + 1.5 * (1 - trailFrac)) * (0.45 + 0.55 * env);
+      const col = [
+        clamp(0.70 + 0.30 * fade, 0, 1),
+        clamp(0.84 + 0.16 * fade, 0, 1),
+        1.0,
+      ];
+      pushInstance(
+        skyList,
+        eye[0] + dirX * STAR_DISTANCE,
+        eye[1] + dirY * STAR_DISTANCE,
+        eye[2] + dirZ * STAR_DISTANCE,
+        0, 0, 0, 0, size, size, size,
+        col, NO_COLOR, NO_COLOR, 0,
+      );
+    }
+  }
+}
+
 function pushSky(eye, inView) {
   if (!game.camSatellite) {
     if (game.night) {
@@ -5696,6 +6986,7 @@ function pushSky(eye, inView) {
           star.color, NO_COLOR, NO_COLOR, 0,
         );
       }
+      pushShootingStars(eye);
     } else {
       const sx = eye[0] + SUN_DIR[0] * SUN_DISTANCE;
       const sy = eye[1] + SUN_DIR[1] * SUN_DISTANCE;
@@ -5705,15 +6996,31 @@ function pushSky(eye, inView) {
     }
   }
 
-  const cloudColor = game.night ? PALETTE.nightCloud : PALETTE.cloud;
-  for (let i = 0; i < clouds.length; i++) {
-    const cloud = clouds[i];
-    if (!inView(cloud, perf.cloudDist, 55)) continue;
-    const puffs = cloud.puffs;
-    for (let j = 0; j < puffs.length; j++) {
-      const puff = puffs[j];
-      pushInstance(skyList, cloud.x + puff.dx, cloud.y + puff.dy, cloud.z + puff.dz, 0, 0, 0, 0,
-        puff.w, puff.h, puff.d, cloudColor, NO_COLOR, NO_COLOR, 0);
+  if (!game.night) {
+    for (let i = 0; i < clouds.length; i++) {
+      const cloud = clouds[i];
+      if (!inView(cloud, perf.cloudDist, 55)) continue;
+      const edgeDist = Math.min(
+        cloud.x + CLOUD_WRAP,
+        WORLD_END_X + CLOUD_WRAP - cloud.x,
+        cloud.z + CLOUD_WRAP,
+        WORLD_END_Z + CLOUD_WRAP - cloud.z,
+      );
+      const fade = smooth01(edgeDist / CLOUD_FADE_MARGIN);
+      if (fade <= 0.01) continue;
+      const cloudColor = fade >= 0.99
+        ? PALETTE.cloud
+        : [
+            lerp(SKY_COLOR[0], PALETTE.cloud[0], fade),
+            lerp(SKY_COLOR[1], PALETTE.cloud[1], fade),
+            lerp(SKY_COLOR[2], PALETTE.cloud[2], fade),
+          ];
+      const puffs = cloud.puffs;
+      for (let j = 0; j < puffs.length; j++) {
+        const puff = puffs[j];
+        pushInstance(skyList, cloud.x + puff.dx, cloud.y + puff.dy, cloud.z + puff.dz, 0, 0, 0, 0,
+          puff.w, puff.h, puff.d, cloudColor, NO_COLOR, NO_COLOR, 0);
+      }
     }
   }
 }
@@ -5818,9 +7125,15 @@ function renderFrame(dt) {
   const actor = getActor();
   const target = getMissionTarget();
 
+  const ridingWindsurf = Boolean(game.windsurf && game.windsurf.riding);
+  const ridingParamotor = Boolean(game.paramotor && game.paramotor.riding);
   if (game.car) {
     game.camYaw += angleDiff(game.camYaw, game.car.a) * Math.min(1, dt * 5);
-  } else {
+  } else if (ridingWindsurf) {
+    game.camYaw += angleDiff(game.camYaw, game.windsurf.a) * Math.min(1, dt * 5);
+  } else if (ridingParamotor) {
+    game.camYaw += angleDiff(game.camYaw, game.paramotor.a) * Math.min(1, dt * 5);
+  } else if (!(game.player.air && !game.player.air.jump)) {
     game.camYaw = game.player.a;
   }
   if (game.demo) {
@@ -5839,8 +7152,9 @@ function renderFrame(dt) {
   // exactly on that point, so culling and the look-at work unchanged.
   const roadside = demoRoadsideEye();
   const celebrating = Boolean(game.celebration);
-  const groundY = groundHeightAt(actor.x, actor.z);
-  const focusY = groundY + (game.car ? 1.15 : 1.38);
+  const playerAirY = (!game.car && !ridingWindsurf && !ridingParamotor && game.player.air) ? Math.max(0, game.player.air.y) : 0;
+  const groundY = ridingWindsurf ? WATER_Y : ridingParamotor ? game.paramotor.y : groundHeightAt(actor.x, actor.z) + playerAirY;
+  const focusY = groundY + (game.car ? 1.15 : ridingWindsurf ? 1.55 : ridingParamotor ? 2.6 : 1.38);
   const camAngle = celebrating
     ? game.celebration.baseYaw + game.celebration.elapsed * CELEBRATION_ORBIT_SPEED
     : roadside ? Math.atan2(actor.x - roadside.x, actor.z - roadside.z) : game.camYaw + game.camOrbit;
@@ -5850,9 +7164,9 @@ function renderFrame(dt) {
   const satelliteHeight = Math.max(SATELLITE_MIN_HEIGHT, game.car ? Math.abs(game.car.v) * SATELLITE_HEIGHT_PER_SPEED : 0);
   const camDist = celebrating ? CELEBRATION_CAMERA_DISTANCE
     : roadside ? Math.hypot(actor.x - roadside.x, actor.z - roadside.z)
-    : game.camSatellite ? satelliteHeight : game.car ? 10.4 : 5.7;
+    : game.camSatellite ? satelliteHeight : game.car ? 10.4 : ridingWindsurf ? 9.0 : ridingParamotor ? 13.5 : 5.7;
   const camLift = celebrating ? CELEBRATION_CAMERA_LIFT
-    : roadside ? roadside.y - focusY : game.camSatellite ? satelliteHeight : game.car ? 4.1 : 2.85;
+    : roadside ? roadside.y - focusY : game.camSatellite ? satelliteHeight : game.car ? 4.1 : ridingWindsurf ? 3.5 : ridingParamotor ? 4.8 : 2.85;
   const sin = Math.sin(camAngle);
   const cos = Math.cos(camAngle);
 
@@ -5889,7 +7203,9 @@ function renderFrame(dt) {
   // cut the sea off in a straight line below the sky at high speed.
   const farDistance = game.camSatellite
     ? Math.max(CHASE_FAR_DISTANCE, game.camEye[1] / Math.sin(Math.PI / 4 - halfFovY) * 1.1)
-    : CHASE_FAR_DISTANCE;
+    : ridingParamotor
+      ? Math.max(CHASE_FAR_DISTANCE, game.camEye[1] * 4)
+      : CHASE_FAR_DISTANCE;
   const vp = updateViewProjMatrix(game.camEye, actor.x + sin * lookAhead, focusY + 0.24, actor.z + cos * lookAhead, aspect, farDistance, halfFovY, false);
 
   const rearviewActive = isRearviewActive() && layout.pipWidth > 0 && layout.pipHeight > 0;
@@ -5949,12 +7265,23 @@ function renderFrame(dt) {
   fxMesh.reset();
   glowMesh.reset();
   appendShoreFoam(fxMesh);
+  if (!game.night && game.windsurf) appendWindsurfWake(fxMesh, game.windsurf);
   if (!celebrating) appendBeaconMesh(fxMesh, target);
   if (game.night) appendNightGlow(glowMesh, eye, inView);
   for (const list of lists) list.count = 0;
   for (let i = 0; i < game.peds.length; i++) {
     const ped = game.peds[i];
-    if (inView(ped, perf.cullDist, 10)) pushHuman(ped, ped.color);
+    if (inView(ped, perf.cullDist, 10)) pushHuman(ped, ped.color, ped.gender, ped.skin);
+  }
+  for (let dogIndex = 0; dogIndex < game.dogs.length; dogIndex++) {
+    const pup = game.dogs[dogIndex];
+    if (inView(pup, perf.cullDist, 6)) pushDog(pup);
+  }
+  pushDolphins(inView);
+  if (!trackSpectators) trackSpectators = buildTrackSpectators();
+  for (let specIndex = 0; specIndex < trackSpectators.length; specIndex++) {
+    const spec = trackSpectators[specIndex];
+    if (inView(spec, perf.cullDist, 6)) pushSpectator(spec);
   }
   for (let i = 0; i < game.cars.length; i++) {
     const car = game.cars[i];
@@ -5965,7 +7292,14 @@ function renderFrame(dt) {
     const lamp = game.lamps[i];
     if (inView(lamp, perf.cullDist, 6)) pushLamp(lamp);
   }
-  if (!game.car) pushHuman(game.player, PALETTE.mint);
+  if (inView(COLA_VENDOR_POS, perf.cullDist, 6)) pushColaVendor();
+  if (!game.night && game.windsurf && (game.windsurf.riding || inView(game.windsurf, perf.cullDist, 8))) {
+    pushWindsurf(game.windsurf);
+  }
+  if (game.paramotor && (game.paramotor.riding || inView(game.paramotor, perf.cullDist + 100, 12))) {
+    pushParamotor(game.paramotor);
+  }
+  if (!game.car && !ridingWindsurf && !ridingParamotor) pushHuman(game.player, PALETTE.mint, playerLook.gender, playerLook.skin);
   pushSky(eye, inView);
   if (celebrating) pushCelebrationParticles();
 
@@ -6055,6 +7389,7 @@ function renderFrame(dt) {
 
       setUniforms(instancedDraw, rearVp, 1.0, PASS_INSTANCED);
       gl.bindVertexArray(instancedDraw.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, instancedDraw.instanceBuffer);
       for (const list of sceneListArray) drawList(list, list.first);
       gl.uniform1f(instancedDraw.uPass, PASS_SKY);
       gl.uniform1f(instancedDraw.uFogScale, game.night ? NIGHT_SKY_FOG_SCALE : SKY_FOG_SCALE);
@@ -6125,6 +7460,10 @@ function initHud() {
     canvas: $('view'),
     rearviewPip: $('rearview-pip'),
     arrow: $('arrow'),
+    compassDial: $('compass-dial'),
+    compassWind: $('compass-wind'),
+    compassWindSpeed: $('compass-wind-speed'),
+    compassPts: Array.from(document.querySelectorAll('#compass-dial .compass-pt')),
     job: $('job'),
     stats: $('stats'),
     msg: $('msg'),
@@ -6132,8 +7471,14 @@ function initHud() {
     timeState: $('time-state'),
     soundState: $('sound-state'),
     demoBar: $('demo-bar'),
+    demoLook: $('demo-look'),
+    btnGent: $('btn-gent'),
+    btnDame: $('btn-dame'),
+    btnSkinMilk: $('btn-skin-milk'),
+    btnSkinChoc: $('btn-skin-choc'),
     help: $('help'),
     btnTime: $('btn-time'),
+    btnMusicLab: $('btn-music-lab'),
     btnHelp: $('btn-help'),
     btnSkip: $('btn-skip'),
     btnTough: $('btn-tough'),
@@ -6193,7 +7538,7 @@ function updatePageState(lockState) {
   setClass(els.body, 'celebrating', celebrating);
   setClass(els.body, 'locked', locked);
   setClass(els.rearviewPip, 'pip-hidden', !isRearviewActive());
-  if (arrested) setText(els.arrestDetail, game.arrest.fine ? `\u2212$${game.arrest.fine}` : '');
+  if (arrested) setText(els.arrestDetail, 'Game Over');
   setClass(els.arrest, 'wasted', arrested);
   setHidden(els.arrest, !arrested);
   if (celebrating) {
@@ -6217,8 +7562,18 @@ function messageText(nearbyCar) {
   if (game.demo) return '';
   if (game.time < game.noteUntil) return game.note;
   if (input.touch.enabled) return '';
-  if (game.car) return Math.abs(game.car.v) < EXIT_MAX_SPEED ? 'E · Exit vehicle' : '';
-  if (!nearbyCar) return '';
+  if (game.car) return Math.abs(game.car.v) < EXIT_MAX_SPEED ? 'E · Exit vehicle' : 'E · Bail out';
+  if (game.windsurf && game.windsurf.riding) return 'Left/Right · Move sail · Up/Down · Tilt mast · E · Dismount';
+  if (game.paramotor && game.paramotor.riding) {
+    const clearance = game.paramotor.y - Math.max(WATER_Y, groundHeightAt(game.paramotor.x, game.paramotor.z));
+    return clearance <= PARAMOTOR_SAFE_EXIT_HEIGHT ? 'Shift · Climb · Space · Descend · E · Exit paramotor' : 'Shift · Climb · Space · Descend · E · Jump';
+  }
+  if (!nearbyCar) {
+    if (isNearColaVendor()) return `E · Buy Coca-Cola ($${COLA_PRICE})`;
+    if (isNearWindsurf()) return 'E · Ride windsurf';
+    if (isNearParamotor()) return 'E · Fly paramotor';
+    return '';
+  }
   return nearbyCar.police ? 'E · Commandeer police car' : 'E · Enter vehicle';
 }
 
@@ -6252,11 +7607,16 @@ function updateJoystick() {
 function updateTouchHud(nearbyCar) {
   const celebrating = Boolean(game.celebration);
   const controlsHidden = game.demo || game.paused || Boolean(game.arrest) || celebrating;
+  const ridingWindsurf = Boolean(game.windsurf && game.windsurf.riding);
+  const ridingParamotor = Boolean(game.paramotor && game.paramotor.riding);
   const inCar = Boolean(game.car);
   const wrecked = Boolean(game.car && game.car.kind === 'wreck');
-  const handbrakeHidden = !inCar || wrecked;
-  const sprintHidden = inCar;
-  const canExit = inCar && (Math.abs(game.car.v) < EXIT_MAX_SPEED || wrecked);
+  const handbrakeHidden = (!inCar && !ridingWindsurf && !ridingParamotor) || wrecked;
+  const sprintHidden = inCar || ridingWindsurf;
+  const canExit = inCar || ridingWindsurf || ridingParamotor;
+  const nearCola = !inCar && !ridingWindsurf && !ridingParamotor && !nearbyCar && isNearColaVendor();
+  const nearBoard = !inCar && !ridingWindsurf && !ridingParamotor && !nearbyCar && !nearCola && isNearWindsurf();
+  const nearParamotor = !inCar && !ridingWindsurf && !ridingParamotor && !nearbyCar && !nearCola && !nearBoard && isNearParamotor();
 
   setText(els.btnCam, game.camSatellite ? 'Chase' : 'Satellite');
   setHidden(els.btnCam, game.demo || celebrating);
@@ -6264,12 +7624,14 @@ function updateTouchHud(nearbyCar) {
   setHidden(els.btnPause, game.demo || celebrating);
   setHidden(els.btnRestart, game.demo || celebrating);
   setHidden(els.touchRight, controlsHidden);
+  setText(els.btnHandbrake, ridingParamotor ? 'Descend' : 'Handbrake');
   setHidden(els.btnHandbrake, handbrakeHidden);
   if (handbrakeHidden) input.touch.holds.handbrake.clear();
+  setText(els.btnSprint, ridingParamotor ? 'Climb' : 'Sprint');
   setHidden(els.btnSprint, sprintHidden);
   if (sprintHidden) input.touch.holds.sprint.clear();
-  setText(els.btnInteract, canExit ? 'Exit Car' : nearbyCar && nearbyCar.police ? 'Commandeer' : 'Enter');
-  setHidden(els.btnInteract, !(canExit || Boolean(nearbyCar)));
+  setText(els.btnInteract, ridingParamotor ? 'Exit' : ridingWindsurf ? 'Dismount' : canExit ? 'Exit Car' : nearCola ? `Buy Coke $${COLA_PRICE}` : nearBoard ? 'Ride' : nearParamotor ? 'Fly' : nearbyCar && nearbyCar.police ? 'Commandeer' : 'Enter');
+  setHidden(els.btnInteract, !(canExit || Boolean(nearbyCar) || nearCola || nearBoard || nearParamotor));
 }
 
 function updateHud() {
@@ -6281,6 +7643,23 @@ function updateHud() {
 
   const bearing = -angleDiff(view.camAngle, Math.atan2(target.x - actor.x, target.z - actor.z));
   setTransform(els.arrow, `rotate(${bearing.toFixed(3)}rad)`);
+  const compassRadius = 15;
+  // World cardinal angles: +x = North (pi/2), +z = East (0), -x = South (-pi/2), -z = West (pi).
+  const compassWorldAngles = [Math.PI / 2, 0, -Math.PI / 2, Math.PI];
+  for (let pointIndex = 0; pointIndex < els.compassPts.length; pointIndex++) {
+    const screenAngle = -angleDiff(view.camAngle, compassWorldAngles[pointIndex]);
+    const px = Math.sin(screenAngle) * compassRadius;
+    const py = -Math.cos(screenAngle) * compassRadius;
+    setTransform(els.compassPts[pointIndex], `translate(-50%, -50%) translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`);
+  }
+  const ridingWindsurf = Boolean(game.windsurf && game.windsurf.riding);
+  setHidden(els.compassWind, !ridingWindsurf);
+  setHidden(els.compassWindSpeed, !ridingWindsurf);
+  if (ridingWindsurf) {
+    const windScreenAngle = -angleDiff(view.camAngle, game.windFromAngle + Math.PI);
+    setTransform(els.compassWind, `translate(-50%, -50%) rotate(${windScreenAngle.toFixed(3)}rad)`);
+    setText(els.compassWindSpeed, `${Math.round(game.windSpeedMph)} mph`);
+  }
 
   const mission = game.mission;
   setText(els.job, `${mission.name} · ` + (
@@ -6291,12 +7670,20 @@ function updateHud() {
 
   const cashText = `${formatCash(game.cash)} / ${formatCash(WIN_CASH_TARGET)}`;
   const timeText = formatDailyCountdown(getRemainingDailySeconds(nowMs));
-  const speedText = game.car ? `${Math.round(Math.abs(game.car.v) * MPH_PER_MPS)} mph` : 'On foot';
-  const airText = !game.car && game.submergedTime > 0
+  const ridingParamotor = Boolean(game.paramotor && game.paramotor.riding);
+  const speedText = game.car
+    ? `${Math.round(Math.abs(game.car.v) * MPH_PER_MPS)} mph`
+    : (game.windsurf && game.windsurf.riding)
+      ? `${Math.round(Math.abs(game.windsurf.v) * MPH_PER_MPS)} mph`
+      : ridingParamotor
+        ? `${Math.round(Math.abs(game.paramotor.v) * MPH_PER_MPS)} mph  /  Alt ${Math.round(Math.max(0, game.paramotor.y))} m`
+        : 'On foot';
+  const airText = !game.car && !(game.windsurf && game.windsurf.riding) && !ridingParamotor && game.submergedTime > 0
     ? `  /  Air ${Math.ceil(Math.max(0, UNDERWATER_AIR_SECONDS - game.submergedTime))}s`
     : '';
   const stars = game.heat ? `  /  ${'★'.repeat(game.heat)}` : '';
-  setText(els.stats, `${cashText}  /  ${timeText}  /  ${speedText}  /  ${Math.round(dist2D(actor, target))} m  /  ${perf.displayFps} fps${airText}${stars}`);
+  const loadText = cheats.noCrash ? `  /  ${perf.displayLoad}%` : '';
+  setText(els.stats, `${cashText}  /  ${timeText}  /  ${speedText}  /  ${Math.round(dist2D(actor, target))} m  /  ${perf.displayFps} fps${loadText}${airText}${stars}`);
 
   const nearbyCar = game.car ? null : findNearbyCar();
   const prompt = messageText(nearbyCar);
@@ -6304,9 +7691,23 @@ function updateHud() {
   setText(els.msg, prompt);
 
   const celebrating = Boolean(game.celebration);
-  setHidden(els.demoBar, !game.demo || game.paused || celebrating || lockState !== null);
+  const showDemoControls = game.demo && !game.paused && !celebrating && lockState === null;
+  const showLookControls = !game.demo && !game.paused && !celebrating && lockState === null && !game.playerMoved && !game.car && !ridingWindsurf && !ridingParamotor;
+  setHidden(els.demoBar, !showDemoControls);
+  setHidden(els.demoLook, !showLookControls);
+  const isGent = playerLook.gender === 'gent';
+  const isMilk = playerLook.skin === 'milk';
+  setClass(els.btnGent, 'active', isGent);
+  setClass(els.btnDame, 'active', !isGent);
+  setClass(els.btnSkinMilk, 'active', isMilk);
+  setClass(els.btnSkinChoc, 'active', !isMilk);
+  els.btnGent.setAttribute('aria-pressed', String(isGent));
+  els.btnDame.setAttribute('aria-pressed', String(!isGent));
+  els.btnSkinMilk.setAttribute('aria-pressed', String(isMilk));
+  els.btnSkinChoc.setAttribute('aria-pressed', String(!isMilk));
   setText(els.btnTime, game.night ? 'Day' : 'Night');
-  setHidden(els.btnTime, !cheats.noCrash || celebrating);
+  setHidden(els.btnTime, (!cheats.noCrash && !game.demo) || celebrating);
+  setHidden(els.btnMusicLab, !cheats.noCrash || celebrating);
   setHidden(els.timeHelp, !cheats.noCrash);
   const soundLabel = game.demo && !sound.isRunning() && !sound.muted ? 'Sound' : sound.muted ? 'Unmute' : 'Mute';
   setText(els.btnSound, soundLabel);
@@ -6368,7 +7769,7 @@ function toggleDayNight() {
 function onDemoKey(e) {
   e.preventDefault();
   const key = e.key.toLowerCase();
-  if (key !== 'm' && key !== 'n' && !(key === 'l' && cheats.noCrash)) {
+  if (key !== 'm' && key !== 'n' && key !== 'l') {
     exitDemo();
     return;
   }
@@ -6378,10 +7779,15 @@ function onDemoKey(e) {
   } else if (key === 'n') {
     sound.nextSong();
   } else if (sound.isRunning() || sound.muted) {
-    toggleMute();
+    if (e.shiftKey) shiftToggleMute();
+    else toggleMute();
   } else {
-    sound.activate();
-    sound.update();
+    if (e.shiftKey) {
+      shiftToggleMute();
+    } else {
+      sound.activate();
+      sound.update();
+    }
   }
 }
 
@@ -6392,7 +7798,10 @@ function onGameKey(e) {
 
   if (!e.repeat && !sound.muted && k !== 'm') sound.activate();
   if (game.celebration) {
-    if (k === 'm' && !e.repeat) toggleMute();
+    if (k === 'm' && !e.repeat) {
+      if (e.shiftKey) shiftToggleMute();
+      else toggleMute();
+    }
     if (k === 'l' && !e.repeat && cheats.noCrash) toggleDayNight();
     return;
   }
@@ -6400,7 +7809,8 @@ function onGameKey(e) {
     if (!game.paused && helpOpen) helpOpen = false;
     else togglePause();
   } else if (k === 'm' && !e.repeat) {
-    toggleMute();
+    if (e.shiftKey) shiftToggleMute();
+    else toggleMute();
   } else if (k === 'l' && !e.repeat && cheats.noCrash) {
     toggleDayNight();
   } else if (k === 'h' && !e.repeat) {
@@ -6415,14 +7825,15 @@ function onGameKey(e) {
 
   if (!game.paused) {
     input.keys.add(k);
-    if (STEER_KEYS.has(k)) Object.assign(input.mouse, { steer: 0, steerActive: false });
-    if (THROTTLE_KEYS.has(k)) Object.assign(input.mouse, { throttle: 0, throttleActive: false });
+    if (STEER_KEYS.has(k) || THROTTLE_KEYS.has(k)) {
+      Object.assign(input.mouse, { steer: 0, steerActive: false, throttle: 0, throttleActive: false });
+    }
     if (k === 'e' && !e.repeat) game.interactQueued = true;
   }
 }
 
 function onKeyDown(e) {
-  trackCheatKey(e);
+  if (trackCheatKey(e)) return;
   if (game.demo) onDemoKey(e);
   else onGameKey(e);
 }
@@ -6606,7 +8017,7 @@ function installInput(canvasEl) {
   window.addEventListener('pointercancel', event => releasePointer(event.pointerId));
 
   const touchSteer = $('touch-steer');
-  for (const el of [inputCanvasEl, $('demo-bar'), $('btn-time'), $('btn-sound'), $('btn-skip'), $('btn-help'), $('btn-tough'), $('touch-bar'), touchSteer, $('touch-right')]) {
+  for (const el of [inputCanvasEl, $('demo-bar'), $('demo-look'), $('btn-time'), $('btn-music-lab'), $('btn-sound'), $('btn-skip'), $('btn-help'), $('btn-tough'), $('touch-bar'), touchSteer, $('touch-right')]) {
     el.addEventListener('contextmenu', event => event.preventDefault());
   }
   inputCanvasEl.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
@@ -6650,15 +8061,25 @@ function installInput(canvasEl) {
   });
 
   const tapButtons = {
-    'btn-time': () => { if (cheats.noCrash && !game.celebration) toggleDayNight(); },
+    'btn-gent': () => { playerLook.gender = 'gent'; savePlayerLook(); },
+    'btn-dame': () => { playerLook.gender = 'dame'; savePlayerLook(); },
+    'btn-skin-milk': () => { playerLook.skin = 'milk'; savePlayerLook(); },
+    'btn-skin-choc': () => { playerLook.skin = 'chocolate'; savePlayerLook(); },
+    'btn-time': () => { if ((cheats.noCrash || game.demo) && !game.celebration) toggleDayNight(); },
+    'btn-music-lab': () => { if (cheats.noCrash && !game.celebration) window.open('music-lab/index.html?catalog=../songs/catalog.js', '_blank', 'noopener'); },
     'btn-skip': () => { if (!game.paused && !game.arrest && !game.celebration) sound.nextSong(); },
     'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
     'btn-tough': () => turnCheatOff(),
     'btn-interact': () => { if (!game.paused && !game.demo && !game.celebration) game.interactQueued = true; },
     'btn-cam': () => { if (!game.demo && !game.celebration) toggleSatellite(); },
-    'btn-sound': () => {
-      if (game.demo && !sound.isRunning() && !sound.muted) sound.activate();
-      else toggleMute();
+    'btn-sound': event => {
+      if (event.shiftKey) {
+        shiftToggleMute();
+      } else if (game.demo && !sound.isRunning() && !sound.muted) {
+        sound.activate();
+      } else {
+        toggleMute();
+      }
     },
     'btn-pause': () => { if (!game.demo && !game.celebration) togglePause(); },
     'btn-restart': () => { if (!game.demo && !game.celebration) returnToDemo(); },
@@ -6689,10 +8110,10 @@ function showError(text) {
 
 let lastTime = 0;
 function frame(now) {
+  const workStartMs = performance.now();
   const rawDt = (now - lastTime) / 1000;
   const dt = clamp(rawDt, 0, MAX_FRAME_SECONDS);
   lastTime = now;
-  perf.tick(rawDt);
   if (!game.paused) {
     const steps = Math.max(1, Math.ceil(dt * PHYSICS_STEPS_PER_SECOND));
     for (let i = 0; i < steps; i++) update(dt / steps);
@@ -6700,6 +8121,7 @@ function frame(now) {
   renderFrame(dt);
   updateHud();
   sound.update();
+  perf.tick(rawDt, (performance.now() - workStartMs) / 1000);
   requestAnimationFrame(frame);
 }
 
@@ -6714,6 +8136,8 @@ try {
   initRenderer(canvas, buildIslandMesh());
   initHud();
   installInput(canvas);
+  loadPlayerLook();
+  loadMutedState();
   initPlayLimits();
   resetGame();
   startDemo();

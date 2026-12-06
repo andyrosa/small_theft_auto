@@ -2,20 +2,20 @@
   'use strict';
 
   rootScope.MUSIC_LAB_CATALOG = [
-    'helicopter-flyby.js',
+    { file: 'festival-drop.js', playPercent: 25 },
+    { file: 'gravel-road-two-step.js', playPercent: 25 },
+    { file: 'helicopter-flyby.js', playPercent: 100 },
+    { file: 'high-voltage-riff.js', playPercent: 25 },
+    { file: 'highway-anthems.js', playPercent: 25 },
     'kingston-crossroads.js',
-    'velvet-groove.js',
-    'pixel-hero.js',
-    'mirrorball-pulse.js',
-    'highway-anthems.js',
-    'westside-808.js',
-    'high-voltage-riff.js',
-    'sol-de-verano.js',
-    'festival-drop.js',
-    'suburban-static.js',
-    'gravel-road-two-step.js',
-    'southside-shuffle.js',
-    'still-cold-outside.js',
+    { file: 'mirrorball-pulse.js', playPercent: 25 },
+    { file: 'pixel-hero.js', playPercent: 25 },
     'red-earth-signal.js',
+    'sol-de-verano.js',
+    { file: 'southside-shuffle.js', playPercent: 25 },
+    'still-cold-outside.js',
+    { file: 'suburban-static.js', playPercent: 25 },
+    'velvet-groove.js',
+    { file: 'westside-808.js', playPercent: 25 },
   ];
 }(typeof window !== 'undefined' ? window : globalThis));
