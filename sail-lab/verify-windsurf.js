@@ -194,16 +194,19 @@ function main() {
   const sta = loadSimulationContext();
   const sailPositions = [
     { label: '0', rad: 0, mirrorLabel: '0' },
+    { label: '+15', rad: 15 * DEG_TO_RAD, mirrorLabel: '-15' },
+    { label: '-15', rad: -15 * DEG_TO_RAD, mirrorLabel: '+15' },
     { label: '+45', rad: 45 * DEG_TO_RAD, mirrorLabel: '-45' },
     { label: '-45', rad: -45 * DEG_TO_RAD, mirrorLabel: '+45' },
     { label: '+perp', rad: sta.WINDSURF_MAX_SAIL_TRIM, mirrorLabel: '-perp' },
     { label: '-perp', rad: -sta.WINDSURF_MAX_SAIL_TRIM, mirrorLabel: '+perp' },
   ];
 
-  const headings = [];
+  const headingSet = new Set([45, 135, 225, 315]);
   for (let angleDeg = 0; angleDeg < FULL_CIRCLE_DEG; angleDeg += HEADING_STEP_DEG) {
-    headings.push(angleDeg);
+    headingSet.add(angleDeg);
   }
+  const headings = Array.from(headingSet).sort((left, right) => left - right);
 
   const resultsByKey = new Map();
   const allResults = [];
@@ -229,6 +232,7 @@ function main() {
     'headToWindBraking',
     'downwindForwardDrive',
     'broadReachZeroSailForward',
+    'closeHauledUpwindDrive',
     'reachLeewardDrive',
     'startSpeedApparentShift',
     'mirrorSymmetry',
@@ -367,6 +371,24 @@ function main() {
           'broadReachZeroSailForward',
           rec.keelDrive > EPSILON,
           `hdg=${headingDeg} spd=${startSpeedMph} mast=${mastState.label} sail=0 keelDrive=${rec.keelDrive.toFixed(5)}`
+        );
+      }
+    }
+  }
+
+  // Close-hauled upwind (45 deg with -15 deg sail, 315 deg with +15 deg sail): positive forward drive.
+  const closeHauledPairs = [
+    { headingDeg: 45, sailLabel: '-15' },
+    { headingDeg: 315, sailLabel: '+15' },
+  ];
+  for (const pair of closeHauledPairs) {
+    for (const startSpeedMph of START_SPEEDS_MPH) {
+      for (const mastState of MAST_STATES) {
+        const rec = resultsByKey.get(buildScenarioKey(pair.headingDeg, startSpeedMph, mastState.label, pair.sailLabel));
+        record(
+          'closeHauledUpwindDrive',
+          rec.keelDrive > EPSILON,
+          `hdg=${pair.headingDeg} spd=${startSpeedMph} mast=${mastState.label} sail=${pair.sailLabel} keelDrive=${rec.keelDrive.toFixed(5)}`
         );
       }
     }

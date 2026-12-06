@@ -76,6 +76,12 @@
       letter-spacing: 0.05em;
     }
 
+    .test-name {
+      color: #f0f5fc;
+      font-weight: 600;
+      user-select: text;
+    }
+
     .sep {
       width: 1px;
       height: 20px;
@@ -203,8 +209,10 @@
       <label for="sel-mode">Mode
         <select id="sel-mode">
           <option value="all">All</option>
-          <option value="active">Active</option>
+          <option value="steady">Steady sailing</option>
+          <option value="steer">Steering</option>
           <option value="neutral">Neutral</option>
+          <option value="peak">Peak performance</option>
         </select>
       </label>
       <label for="sel-heading">Heading
@@ -215,6 +223,7 @@
       <label for="sel-mast">Mast
         <select id="sel-mast">
           <option value="all">All</option>
+          <option value="up">Upright (0 deg)</option>
           <option value="fw">Tilted forward (+18 deg)</option>
           <option value="bk">Tilted back (-18 deg)</option>
           <option value="neutral">Neutral (returns upright)</option>
@@ -223,10 +232,6 @@
       <label for="sel-sail">Sail
         <select id="sel-sail">
           <option value="all">All</option>
-          <option value="0">Centered along board (0 deg)</option>
-          <option value="-45">Angled 45 deg leeward</option>
-          <option value="-perp">Angled 85 deg across board</option>
-          <option value="neutral">Neutral (feathers to wind)</option>
         </select>
       </label>
     </div>
@@ -234,9 +239,12 @@
       <button type="button" id="btn-prev">Prev</button>
       <button type="button" id="btn-next">Next</button>
       <label for="num-index">Test
-        <input type="number" id="num-index" min="1" max="35" value="1">
-        <span id="lbl-total">/ 35</span>
+        <input type="number" id="num-index" min="1" max="18" value="1">
+        <span id="lbl-total">/ 18</span>
       </label>
+      <button type="button" id="btn-replay">Replay</button>
+      <span class="sep"></span>
+      <span class="test-name" id="val-test-name"></span>
     </div>
   </div>
 
@@ -257,7 +265,7 @@
       <h2 class="section-title">Results</h2>
       <table class="data-table">
         <tbody>
-          <tr><th>Time to steady state</th><td id="val-time"></td></tr>
+          <tr><th>Elapsed / Steady time</th><td id="val-time"></td></tr>
           <tr><th>Speed (steady / peak)</th><td id="val-speed"></td></tr>
           <tr><th>Leeway (steady / peak)</th><td id="val-leeway"></td></tr>
           <tr><th>Peak yaw rate / Turn</th><td id="val-yaw"></td></tr>
@@ -270,7 +278,7 @@
       </table>
 
       <div class="summary-box" id="val-summary"></div>
-      <div class="hint">Keys: Left / Right arrow for Prev / Next test.</div>
+      <div class="hint">Keys: Left / Right arrow for Prev / Next test, R to replay.</div>
     </div>
 
     <div class="panel canvas-wrap">
@@ -335,6 +343,7 @@
       const SIM_DT = 1 / 60;
       const MAX_SIM_SECONDS = 60;
       const MAX_SCALE_PX_PER_M = 14;
+      const GRID_STEP_M = 10;
       const STEADY_ACCEL_THRESHOLD = 0.05;
       const STEADY_YAW_RATE_THRESHOLD = 0.02;
       const STEADY_HOLD_SECONDS = 0.5;
@@ -342,6 +351,7 @@
       const els = {
         btnPrev: document.getElementById('btn-prev'),
         btnNext: document.getElementById('btn-next'),
+        btnReplay: document.getElementById('btn-replay'),
         numIndex: document.getElementById('num-index'),
         lblTotal: document.getElementById('lbl-total'),
         selMode: document.getElementById('sel-mode'),
@@ -349,6 +359,7 @@
         selMast: document.getElementById('sel-mast'),
         selSail: document.getElementById('sel-sail'),
         canvas: document.getElementById('view'),
+        valTestName: document.getElementById('val-test-name'),
         valHeading: document.getElementById('val-heading'),
         valStartSpeed: document.getElementById('val-start-speed'),
         valCtrlMast: document.getElementById('val-ctrl-mast'),
@@ -372,46 +383,44 @@
         if (el.textContent !== nextText) el.textContent = nextText;
       }
 
-      const headings = [0, 45, 90, 135, 180];
-      for (const angleDeg of headings) {
-        const opt = document.createElement('option');
-        opt.value = String(angleDeg);
-        opt.textContent = angleDeg + ' deg (' + headingName(angleDeg) + ')';
-        els.selHeading.appendChild(opt);
+      const mastByLabel = {
+        up: { label: 'up', forwardInput: 0, text: 'Released: mast upright (0 deg)' },
+        fw: { label: 'fw', forwardInput: 1, text: 'Up held: mast tilted forward toward nose (+18 deg)' },
+        bk: { label: 'bk', forwardInput: -1, text: 'Down held: mast tilted back toward tail (-18 deg)' },
+      };
+      const sailByLabel = {
+        '0': { label: '0', rad: 0, text: 'Centered along board bow-to-stern (0 deg)' },
+        '-5': { label: '-5', rad: -5 * DEG_TO_RAD, text: 'Sheeted in 5 deg leeward (-5 deg)' },
+        '-6': { label: '-6', rad: -6 * DEG_TO_RAD, text: 'Sheeted in 6 deg leeward (-6 deg)' },
+        '-8': { label: '-8', rad: -8 * DEG_TO_RAD, text: 'Sheeted in 8 deg leeward (-8 deg)' },
+        '-15': { label: '-15', rad: -15 * DEG_TO_RAD, text: 'Sheeted in 15 deg leeward (-15 deg)' },
+        '-16': { label: '-16', rad: -16 * DEG_TO_RAD, text: 'Sheeted in 16 deg leeward (-16 deg)' },
+        '-45': { label: '-45', rad: -45 * DEG_TO_RAD, text: 'Angled 45 deg leeward (-45 deg)' },
+        '-perp': { label: '-perp', rad: -WINDSURF_MAX_SAIL_TRIM, text: 'Angled 85 deg across board (-85 deg)' },
+      };
+
+      function makeActiveScenario(mode, name, headingDeg, mastKey, sailKey) {
+        const mastState = mastByLabel[mastKey];
+        const sailPos = sailByLabel[sailKey];
+        return {
+          mode,
+          name,
+          headingDeg,
+          startSpeedMph: 0,
+          mastLabel: mastState.label,
+          forwardInput: mastState.forwardInput,
+          mastText: mastState.text,
+          sailLabel: sailPos.label,
+          sailRad: sailPos.rad,
+          sailText: sailPos.text,
+          spaceText: 'Off',
+        };
       }
 
-      const mastStates = [
-        { label: 'fw', forwardInput: 1, text: 'Up held: mast tilted forward toward nose (+18 deg)' },
-        { label: 'bk', forwardInput: -1, text: 'Down held: mast tilted back toward tail (-18 deg)' },
-      ];
-      const sailPositions = [
-        { label: '0', rad: 0, text: 'Centered along board bow-to-stern (0 deg)' },
-        { label: '-45', rad: -45 * DEG_TO_RAD, text: 'Angled 45 deg leeward (-45 deg)' },
-        { label: '-perp', rad: -WINDSURF_MAX_SAIL_TRIM, text: 'Angled 85 deg across board (-85 deg)' },
-      ];
-
-      const allScenarios = [];
-      for (const headingDeg of headings) {
-        for (const mastState of mastStates) {
-          for (const sailPos of sailPositions) {
-            allScenarios.push({
-              mode: 'active',
-              headingDeg,
-              startSpeedMph: 0,
-              mastLabel: mastState.label,
-              forwardInput: mastState.forwardInput,
-              mastText: mastState.text,
-              sailLabel: sailPos.label,
-              sailRad: sailPos.rad,
-              sailText: sailPos.text,
-              spaceText: 'Off',
-            });
-          }
-        }
-      }
-      for (const headingDeg of headings) {
-        allScenarios.push({
+      function makeNeutralScenario(name, headingDeg) {
+        return {
           mode: 'neutral',
+          name,
           headingDeg,
           startSpeedMph: 5,
           mastLabel: 'neutral',
@@ -421,12 +430,54 @@
           sailRad: 0.8,
           sailText: 'Starts angled (+46 deg), neutral feathers sail edge-on to wind',
           spaceText: 'Space tapped once (continuous neutral mode)',
-        });
+        };
+      }
+
+      const allScenarios = [
+        // Steady sailing (mast upright)
+        makeActiveScenario('steady', 'Head-to-wind (in irons)', 0, 'up', '0'),
+        makeActiveScenario('steady', 'Close-hauled upwind (Southeast)', 45, 'up', '-15'),
+        makeActiveScenario('steady', 'Beam reach (East)', 90, 'up', '-45'),
+        makeActiveScenario('steady', 'Broad reach (Northeast)', 135, 'up', '-45'),
+        makeActiveScenario('steady', 'Running dead downwind (North)', 180, 'up', '-perp'),
+        // Mast-tilt steering
+        makeActiveScenario('steer', 'Escape head-to-wind', 0, 'fw', '-45'),
+        makeActiveScenario('steer', 'Bear away from close-hauled', 45, 'fw', '-15'),
+        makeActiveScenario('steer', 'Head up from beam reach', 90, 'bk', '-45'),
+        makeActiveScenario('steer', 'Bear away from beam reach', 90, 'fw', '-45'),
+        makeActiveScenario('steer', 'Steer dead downwind', 180, 'fw', '-45'),
+        // Neutral mode
+        makeNeutralScenario('Neutral from close-hauled', 45),
+        makeNeutralScenario('Neutral from beam reach', 90),
+        makeNeutralScenario('Neutral from broad reach', 135),
+        // Peak performance presets (20 mph South wind)
+        makeActiveScenario('peak', 'Peak speed vs water', 105, 'up', '-5'),
+        makeActiveScenario('peak', 'Peak apparent wind speed', 75, 'up', '-6'),
+        makeActiveScenario('peak', 'Peak upwind VMG (South)', 50, 'up', '-8'),
+        makeActiveScenario('peak', 'Peak crosswind VMG (East)', 93, 'up', '-5'),
+        makeActiveScenario('peak', 'Peak downwind VMG (North)', 135, 'up', '-16'),
+      ];
+
+      const uniqueHeadings = Array.from(new Set(allScenarios.map(item => item.headingDeg))).sort((a, b) => a - b);
+      for (const angleDeg of uniqueHeadings) {
+        const opt = document.createElement('option');
+        opt.value = String(angleDeg);
+        opt.textContent = angleDeg + ' deg (' + headingName(angleDeg) + ')';
+        els.selHeading.appendChild(opt);
+      }
+
+      const sailOrder = ['0', '-5', '-6', '-8', '-15', '-16', '-45', '-perp', 'neutral'];
+      for (const sailKey of sailOrder) {
+        const opt = document.createElement('option');
+        opt.value = sailKey;
+        opt.textContent = sailKey === 'neutral' ? 'Neutral (feathers to wind)' : sailByLabel[sailKey].text;
+        els.selSail.appendChild(opt);
       }
 
       let filteredScenarios = allScenarios.slice();
       let currentIndex = 0;
       let elapsedSec = 0;
+      let accumSec = 0;
       let initialYaw = 0;
       let trackX = OPEN_WATER_X;
       let trackZ = OPEN_WATER_Z;
@@ -534,11 +585,12 @@
         board.neutralizing = false;
 
         elapsedSec = 0;
+        accumSec = 0;
         trackX = OPEN_WATER_X;
         trackZ = OPEN_WATER_Z;
         steadyTimer = 0;
         steadyState = false;
-        trailPoints = [{ x: trackX, z: trackZ }];
+        trailPoints = [{ x: trackX, z: trackZ, yaw: board.yaw }];
         const initTel = computeTelemetry(board);
         peaks = {
           speed: board.speed,
@@ -553,11 +605,6 @@
           input.keys.add(' ');
           advanceOneStep(0);
           input.keys.delete(' ');
-        }
-
-        const maxSteps = Math.round(MAX_SIM_SECONDS / SIM_DT);
-        for (let stepIdx = 0; stepIdx < maxSteps && !steadyState; stepIdx++) {
-          advanceOneStep(scenario.forwardInput);
         }
 
         els.numIndex.value = String(currentIndex + 1);
@@ -598,7 +645,7 @@
         peaks.keelDrive = maxAbs(peaks.keelDrive, stepTel.keelDrive);
         peaks.lateralForce = maxAbs(peaks.lateralForce, stepTel.lateralForce);
 
-        trailPoints.push({ x: trackX, z: trackZ });
+        trailPoints.push({ x: trackX, z: trackZ, yaw: board.yaw });
       }
 
       function updateReadout() {
@@ -609,6 +656,7 @@
         const deltaYawDeg = Math.atan2(Math.sin(board.yaw - initialYaw), Math.cos(board.yaw - initialYaw)) * RAD_TO_DEG;
         const speedMph = board.speed / MPH_TO_MPS;
 
+        setText(els.valTestName, scenario.name);
         setText(els.valHeading, scenario.headingDeg + ' deg (' + headingName(scenario.headingDeg) + ')');
         setText(els.valStartSpeed, scenario.startSpeedMph + ' mph');
         setText(els.valCtrlMast, scenario.mastText);
@@ -616,8 +664,10 @@
         setText(els.valCtrlSpace, scenario.spaceText);
 
         const timeText = steadyState
-          ? Math.max(0, elapsedSec - STEADY_HOLD_SECONDS).toFixed(2) + ' s'
-          : elapsedSec.toFixed(2) + ' s (did not settle)';
+          ? Math.max(0, elapsedSec - STEADY_HOLD_SECONDS).toFixed(2) + ' s (steady state)'
+          : elapsedSec >= MAX_SIM_SECONDS
+            ? elapsedSec.toFixed(2) + ' s (did not settle)'
+            : elapsedSec.toFixed(2) + ' s';
         setText(els.valTime, timeText);
         const peakSpeedMph = peaks.speed / MPH_TO_MPS;
         const leewayMph = board.leeway / MPH_TO_MPS;
@@ -688,16 +738,6 @@
         ctx.restore();
       }
 
-      function pickGridStep(scale) {
-        const targetPx = 65;
-        const rawM = targetPx / Math.max(scale, 0.01);
-        const niceSteps = [2, 5, 10, 20, 50, 100, 200, 500];
-        for (const step of niceSteps) {
-          if (step >= rawM) return step;
-        }
-        return 1000;
-      }
-
       function drawScene() {
         const width = els.canvas.width;
         const height = els.canvas.height;
@@ -714,14 +754,15 @@
           if (extent > maxExtentM) maxExtentM = extent;
         }
         const scale = Math.min(MAX_SCALE_PX_PER_M, (Math.min(width, height) * 0.42) / maxExtentM);
+        const boatScale = Math.max(0.35, scale / MAX_SCALE_PX_PER_M);
 
         ctx.clearRect(0, 0, width, height);
 
-        // World-aligned water grid rotated into heading-up view
+        // World-aligned water grid with fixed spacing so zoom changes stay visible
         ctx.save();
         ctx.strokeStyle = '#143550';
         ctx.lineWidth = 1;
-        const gridStepM = pickGridStep(scale);
+        const gridStepM = GRID_STEP_M;
         const spanM = Math.ceil(Math.hypot(width, height) / (2 * scale)) + gridStepM;
         const startX = Math.floor((trackX - spanM) / gridStepM) * gridStepM;
         const endX = trackX + spanM;
@@ -756,23 +797,62 @@
           }
         }
 
-        // Rotating North compass indicator (top-left)
+        // Rotating 4-point compass rose (top-left, distinct from blue wind arrows)
+        const compassX = 52;
+        const compassY = 52;
+        const compassR = 30;
         const northVec = worldVecToScreen(1, 0, tel);
-        const compassX = 44;
-        const compassY = 44;
+        const eastVec = worldVecToScreen(0, 1, tel);
         ctx.save();
-        ctx.strokeStyle = '#38516e';
+        ctx.fillStyle = 'rgba(11, 24, 38, 0.85)';
+        ctx.strokeStyle = '#4b6484';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(compassX, compassY, 24, 0, Math.PI * 2);
+        ctx.arc(compassX, compassY, compassR, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        drawArrow(compassX, compassY, northVec.dx * 18, northVec.dy * 18, '#93c5fd', 2);
-        ctx.fillStyle = '#c9def5';
-        ctx.font = '11px system-ui, sans-serif';
-        ctx.fillText('N', compassX + northVec.dx * 27 - 4, compassY + northVec.dy * 27 + 4);
+
+        // Red North half and silver South half of compass needle
+        const needleLen = 14;
+        const needleHalfW = 4;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(compassX + northVec.dx * needleLen, compassY + northVec.dy * needleLen);
+        ctx.lineTo(compassX + eastVec.dx * needleHalfW, compassY + eastVec.dy * needleHalfW);
+        ctx.lineTo(compassX - eastVec.dx * needleHalfW, compassY - eastVec.dy * needleHalfW);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(compassX - northVec.dx * needleLen, compassY - northVec.dy * needleLen);
+        ctx.lineTo(compassX + eastVec.dx * needleHalfW, compassY + eastVec.dy * needleHalfW);
+        ctx.lineTo(compassX - eastVec.dx * needleHalfW, compassY - eastVec.dy * needleHalfW);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(compassX, compassY, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cardinal labels N, E, S, W around the compass rim
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const cardinals = [
+          { label: 'N', dx: northVec.dx, dy: northVec.dy, color: '#f87171' },
+          { label: 'E', dx: eastVec.dx, dy: eastVec.dy, color: '#cbd5e1' },
+          { label: 'S', dx: -northVec.dx, dy: -northVec.dy, color: '#cbd5e1' },
+          { label: 'W', dx: -eastVec.dx, dy: -eastVec.dy, color: '#cbd5e1' },
+        ];
+        for (const card of cardinals) {
+          ctx.fillStyle = card.color;
+          ctx.fillText(card.label, compassX + card.dx * (compassR - 8), compassY + card.dy * (compassR - 8));
+        }
         ctx.restore();
 
-        // Trajectory trail in heading-up frame with Start marker
+        // Trajectory trail in heading-up frame with Start marker and heading arrows
         if (trailPoints.length > 1) {
           ctx.save();
           ctx.strokeStyle = '#94a3b8';
@@ -784,6 +864,22 @@
             else ctx.lineTo(pt.x, pt.y);
           }
           ctx.stroke();
+
+          // Tiny heading arrows spaced along the path showing board nose direction at each point
+          let lastArrowX = null;
+          let lastArrowY = null;
+          const arrowClearRadius = 42 * boatScale;
+          for (let idx = 0; idx < trailPoints.length; idx++) {
+            const pt = worldPosToScreen(trailPoints[idx].x, trailPoints[idx].z, trackX, trackZ, tel, cx, cy, scale);
+            if (Math.hypot(pt.x - cx, pt.y - cy) < arrowClearRadius) continue;
+            if (lastArrowX !== null && Math.hypot(pt.x - lastArrowX, pt.y - lastArrowY) < 36) continue;
+            const ptYaw = trailPoints[idx].yaw;
+            const hdgScr = worldVecToScreen(Math.sin(ptYaw), Math.cos(ptYaw), tel);
+            drawArrow(pt.x - hdgScr.dx * 6, pt.y - hdgScr.dy * 6, hdgScr.dx * 14, hdgScr.dy * 14, '#cbd5e1', 1.5);
+            lastArrowX = pt.x;
+            lastArrowY = pt.y;
+          }
+
           const startPt = worldPosToScreen(trailPoints[0].x, trailPoints[0].z, trackX, trackZ, tel, cx, cy, scale);
           ctx.fillStyle = '#4ade80';
           ctx.beginPath();
@@ -795,12 +891,13 @@
           ctx.restore();
         }
 
-        // Board hull always pointing straight up (-Y)
+        // Board hull always pointing straight up (-Y), scaled with zoom
         ctx.save();
         ctx.translate(cx, cy);
+        ctx.scale(boatScale, boatScale);
         ctx.fillStyle = '#e2e8f0';
         ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 / boatScale;
         ctx.beginPath();
         ctx.moveTo(0, -34);
         ctx.quadraticCurveTo(12, -22, 10, 26);
@@ -814,7 +911,7 @@
         // Mast tilt indicator along board centerline (up = Mast Fwd, down = Mast Back)
         const tiltPx = (board.mastTilt / WINDSURF_MAST_TILT_MAX) * 20;
         ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3 / boatScale;
         ctx.beginPath();
         ctx.moveTo(0, -4);
         ctx.lineTo(0, -4 - tiltPx);
@@ -831,27 +928,27 @@
           ctx.strokeStyle = '#e879f9';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(cx, cy, 44, startAng, endAng, board.yawRate > 0);
+          ctx.arc(cx, cy, 44 * boatScale, startAng, endAng, board.yawRate > 0);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Sail chord from mast in heading-up frame
+        // Sail chord from mast in heading-up frame, scaled with zoom
         const sailAngle = board.yaw + board.sailTrim;
         const chordX = -Math.sin(sailAngle);
         const chordZ = -Math.cos(sailAngle);
         const sailScr = worldVecToScreen(chordX, chordZ, tel);
         ctx.save();
         ctx.strokeStyle = board.neutralizing ? '#38bdf8' : '#f97316';
-        ctx.lineWidth = 5;
+        ctx.lineWidth = Math.max(2.5, 5 * boatScale);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + sailScr.dx * 42, cy + sailScr.dy * 42);
+        ctx.lineTo(cx + sailScr.dx * 42 * boatScale, cy + sailScr.dy * 42 * boatScale);
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, Math.max(2.5, 4.5 * boatScale), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -900,6 +997,7 @@
 
       els.btnPrev.addEventListener('click', function () { goDelta(-1); });
       els.btnNext.addEventListener('click', function () { goDelta(1); });
+      els.btnReplay.addEventListener('click', function () { applyScenario(); });
       els.numIndex.addEventListener('change', function () {
         const parsed = parseInt(els.numIndex.value, 10);
         if (!Number.isNaN(parsed)) {
@@ -920,11 +1018,36 @@
         } else if (event.key === 'ArrowRight') {
           event.preventDefault();
           goDelta(1);
+        } else if (event.key === 'r' || event.key === 'R') {
+          event.preventDefault();
+          applyScenario();
         }
       });
 
       resetGame();
       applyScenario();
+
+      let lastFrameMs = performance.now();
+      function frameLoop(nowMs) {
+        const dtSec = Math.min(0.05, Math.max(0, (nowMs - lastFrameMs) / 1000));
+        lastFrameMs = nowMs;
+        const scenario = filteredScenarios[currentIndex];
+        if (scenario && !steadyState && elapsedSec < MAX_SIM_SECONDS) {
+          accumSec += dtSec;
+          let stepped = false;
+          while (accumSec >= SIM_DT && !steadyState && elapsedSec < MAX_SIM_SECONDS) {
+            advanceOneStep(scenario.forwardInput);
+            accumSec -= SIM_DT;
+            stepped = true;
+          }
+          if (stepped) {
+            updateReadout();
+            drawScene();
+          }
+        }
+        requestAnimationFrame(frameLoop);
+      }
+      requestAnimationFrame(frameLoop);
     }());
   </script>
 </body>
