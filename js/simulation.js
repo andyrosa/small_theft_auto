@@ -52,6 +52,7 @@
 
   const WALK_TURN_RATE = 2.45;
   const MIN_FLIGHT_DIRECTION_SPEED = 1e-5;
+  const CAR_BAILOUT_LAUNCH_Y = 0.6;
   const PLAYER_RADIUS = 0.48;
   const PED_RADIUS = 0.4;
   const COP_COLLISION_RADIUS = 1.15;
@@ -424,13 +425,13 @@
   const HIT_X = 1;
   const HIT_Z = 2;
 
-  function moveWithCollisionAxes(entity, deltaX, deltaZ, radius) {
+  function moveWithSolidAxes(entity, deltaX, deltaZ, radius, solidFn) {
     const moveDist = Math.hypot(deltaX, deltaZ);
     if (moveDist <= radius) {
       let hits = 0;
-      if (!isSolid(entity.posX + deltaX, entity.posZ, radius)) entity.posX += deltaX;
+      if (!solidFn(entity.posX + deltaX, entity.posZ, radius)) entity.posX += deltaX;
       else hits |= HIT_X;
-      if (!isSolid(entity.posX, entity.posZ + deltaZ, radius)) entity.posZ += deltaZ;
+      if (!solidFn(entity.posX, entity.posZ + deltaZ, radius)) entity.posZ += deltaZ;
       else hits |= HIT_Z;
       return hits;
     }
@@ -440,11 +441,11 @@
     let hits = 0;
     for (let stepIdx = 0; stepIdx < stepCount; stepIdx++) {
       if ((hits & HIT_X) === 0) {
-        if (!isSolid(entity.posX + stepX, entity.posZ, radius)) entity.posX += stepX;
+        if (!solidFn(entity.posX + stepX, entity.posZ, radius)) entity.posX += stepX;
         else hits |= HIT_X;
       }
       if ((hits & HIT_Z) === 0) {
-        if (!isSolid(entity.posX, entity.posZ + stepZ, radius)) entity.posZ += stepZ;
+        if (!solidFn(entity.posX, entity.posZ + stepZ, radius)) entity.posZ += stepZ;
         else hits |= HIT_Z;
       }
       if (hits === (HIT_X | HIT_Z)) break;
@@ -452,8 +453,12 @@
     return hits;
   }
 
+  function moveWithCollisionAxes(entity, deltaX, deltaZ, radius) {
+    return moveWithSolidAxes(entity, deltaX, deltaZ, radius, isSolid);
+  }
+
   function moveWithCollision(entity, deltaX, deltaZ, radius) {
-    return moveWithCollisionAxes(entity, deltaX, deltaZ, radius) !== 0;
+    return moveWithSolidAxes(entity, deltaX, deltaZ, radius, isSolid) !== 0;
   }
 
   function hasLineOfSightCoords(fromX, fromZ, toX, toZ, radius) {
@@ -1059,7 +1064,7 @@
     person.air = {
       jump: false,
       relY: 0,
-      worldY: 0,
+      worldY: groundHeightAt(person.posX, person.posZ),
       velX: Math.sin(travel) * push,
       velZ: Math.cos(travel) * push,
       velY: strength * 0.24,
@@ -1112,12 +1117,16 @@
       }
       return false;
     }
-    moveWithCollision(person, air.velX * deltaSeconds, air.velZ * deltaSeconds, PED_RADIUS);
+    const solidFn = person === game.player ? isPlayerSolid : isSolid;
+    const airRadius = person === game.player ? PLAYER_RADIUS : PED_RADIUS;
+    moveWithSolidAxes(person, air.velX * deltaSeconds, air.velZ * deltaSeconds, airRadius, solidFn);
     person.yaw += air.spin * deltaSeconds;
     air.velY = Math.max(-55, air.velY - GRAVITY * deltaSeconds);
-    air.relY += air.velY * deltaSeconds;
-    const minAirY = Math.max(0, WATER_Y - groundHeightAt(person.posX, person.posZ));
-    if (air.relY > minAirY) return false;
+    air.worldY += air.velY * deltaSeconds;
+    const floorY = groundHeightAt(person.posX, person.posZ);
+    const landingY = Math.max(floorY, WATER_Y);
+    air.relY = Math.max(0, air.worldY - floorY);
+    if (air.velY > 0 || air.worldY > landingY) return false;
     person.air = null;
     if (person === game.player) {
       person.yaw = game.camYaw + game.camOrbit;
@@ -2551,7 +2560,7 @@
         posX: car.posX + Math.sin(worldAngle) * offset,
         posZ: car.posZ + Math.cos(worldAngle) * offset,
       };
-      const blocked = isSolid(exitPos.posX, exitPos.posZ, 0.5) ||
+      const blocked = isPlayerSolid(exitPos.posX, exitPos.posZ, 0.5) ||
         game.cars.some(otherCar => otherCar !== car && dist2D(otherCar, exitPos) < 2);
       if (!blocked) {
         chosenPos = exitPos;
@@ -2583,10 +2592,11 @@
       const push = Math.sign(carSpeed || 1) * Math.min(exitSpeed, 45) * 0.65;
       const velX = Math.sin(travel) * push;
       const velZ = Math.cos(travel) * push;
+      const floorY = groundHeightAt(game.player.posX, game.player.posZ);
       game.player.air = {
         jump: false,
-        relY: 0.6,
-        worldY: 0,
+        relY: CAR_BAILOUT_LAUNCH_Y,
+        worldY: floorY + CAR_BAILOUT_LAUNCH_Y,
         velX,
         velZ,
         velY: Math.min(7.5, exitSpeed * 0.24),
@@ -2663,10 +2673,11 @@
       const dropHeight = Math.max(0, craft.posY - Math.max(WATER_Y, floorY));
       const velX = Math.sin(craft.yaw) * craftSpeed * 0.6;
       const velZ = Math.cos(craft.yaw) * craftSpeed * 0.6;
+      const startWorldY = Math.max(floorY, craft.posY);
       game.player.air = {
         jump: false,
-        relY: Math.max(0, craft.posY - floorY),
-        worldY: 0,
+        relY: startWorldY - floorY,
+        worldY: startWorldY,
         velX,
         velZ,
         velY: Math.min(0, craftVy),
