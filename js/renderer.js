@@ -680,7 +680,7 @@ void main() {
     const trailX = -sinYaw * dir;
     const trailZ = -cosYaw * dir;
     const wakeLen = Math.min(speed * 1.1, 14);
-    const startDist = dir > 0 ? 1.45 : 1.65;
+    const startDist = dir > 0 ? 1.40 : 2.35;
     const startX = board.posX + trailX * startDist;
     const startZ = board.posZ + trailZ * startDist;
     const endX = startX + trailX * wakeLen;
@@ -1176,9 +1176,9 @@ void main() {
     const cosYaw = Math.cos(board.yaw);
     pushInstance(sceneLists.windsurfBoard, board.posX, boardY, board.posZ, board.yaw, pitch, board.roll, 0, 1, 1, 1, board.color, NO_COLOR, NO_COLOR, 0, 0);
 
-    const mastX = board.posX + sinYaw * 0.28;
-    const mastZ = board.posZ + cosYaw * 0.28;
-    const mastBaseY = boardY + 0.14;
+    const mastX = board.posX + sinYaw * 0.45;
+    const mastZ = board.posZ + cosYaw * 0.45;
+    const mastBaseY = boardY + 0.16;
     const sailYaw = board.yaw + board.sailTrim;
     const mastPitch = -board.mastTilt;
     pushInstance(sceneLists.windsurfSail, mastX, mastBaseY, mastZ, sailYaw, mastPitch, board.roll, 0, 1, 1, 1, board.sailColor, PALETTE.sunHalo, NO_COLOR, 0, 0);
@@ -1197,11 +1197,11 @@ void main() {
     pushInstance(sceneLists.windsock, tipX, tipY, tipZ, windBlowAngle, Math.sin(game.time * 9.0) * 0.06, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0, 0);
 
     if (board.riding) {
-      const riderX = board.posX + cosYaw * 0.24 - sinYaw * 0.35;
-      const riderZ = board.posZ - sinYaw * 0.24 - cosYaw * 0.35;
+      const riderX = board.posX - sinYaw * 0.55;
+      const riderZ = board.posZ - cosYaw * 0.55;
       const humanList = playerLook.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
       const skinColor = SKIN_COLORS[playerLook.skin];
-      pushInstance(humanList, riderX, boardY + 0.14, riderZ, board.yaw, 0, board.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0, 0);
+      pushInstance(humanList, riderX, boardY + 0.175, riderZ, board.yaw, 0, board.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0, 0);
     }
   }
 

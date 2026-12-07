@@ -104,17 +104,21 @@
   const TESTMODE_WIND_FROM_SOUTH = -Math.PI / 2;
 
   const WINDSURF_TOP_SPEED = 32 * MPH_TO_MPS;
-  const WINDSURF_SAIL_AERO = 0.14;
+  const WINDSURF_SAIL_AERO = 0.16;
   const WINDSURF_SAIL_LIFT_MAX = 1.55;
-  const WINDSURF_SAIL_DRAG_BASE = 0.13;
+  const WINDSURF_SAIL_DRAG_BASE = 0.008;
   const WINDSURF_SAIL_DRAG_INDUCED = 1.15;
   const WINDSURF_WATER_DRAG = 0.025;
-  const WINDSURF_LINEAR_DRAG = 0.12;
+  const WINDSURF_LINEAR_DRAG = 0.45;
   const WINDSURF_FIN_QUAD_DRAG = 2.2;
   const WINDSURF_FIN_LINEAR_DRAG = 4.5;
   const WINDSURF_SAIL_TRIM_RATE = 1.9;
   const WINDSURF_SAIL_NEUTRAL_RATE = WINDSURF_SAIL_TRIM_RATE * 2;
+  const WINDSURF_SAIL_FLIP_RATE = 7.5;
   const WINDSURF_MAX_SAIL_TRIM = 1.48;
+  const WINDSURF_PLAYER_CLEAR_TRIM = Math.PI / 6;
+  const WINDSURF_MAX_BOW_OFFSET = Math.PI - WINDSURF_PLAYER_CLEAR_TRIM;
+  const WINDSURF_INITIAL_SAIL_TRIM = 0.60;
   const WINDSURF_MAST_TILT_MAX = 0.32;
   const WINDSURF_MAST_TORQUE_GAIN = 2.4;
   const WINDSURF_YAW_QUAD_DRAG = 2.2;
@@ -1416,13 +1420,19 @@
 
   function windsurfNeutralSailTrim(boardYaw, appWindX, appWindZ, appSpeed) {
     if (appSpeed <= 1e-6) return 0;
-    const appWindBlowAngle = Math.atan2(appWindX, appWindZ);
     const appWindFromAngle = Math.atan2(-appWindX, -appWindZ);
-    const luffTrim = clamp(angleDiff(boardYaw, appWindFromAngle), -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
-    const edgeTrim = clamp(angleDiff(boardYaw, appWindBlowAngle), -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
-    const sinLuff = Math.abs(Math.sin(appWindBlowAngle - (boardYaw + luffTrim)));
-    const sinEdge = Math.abs(Math.sin(appWindBlowAngle - (boardYaw + edgeTrim)));
-    return sinLuff <= sinEdge ? luffTrim : edgeTrim;
+    return angleDiff(boardYaw, appWindFromAngle);
+  }
+
+  function stepWindsurfManualTrim(board, deltaSeconds, manualTurn) {
+    if (manualTurn === 0) return;
+    const currentBowOffset = angleDiff(Math.PI, board.sailTrim);
+    const nextBowOffset = clamp(
+      currentBowOffset - manualTurn * WINDSURF_SAIL_TRIM_RATE * deltaSeconds,
+      -WINDSURF_MAX_BOW_OFFSET,
+      WINDSURF_MAX_BOW_OFFSET,
+    );
+    board.sailTrim = angleDiff(0, Math.PI + nextBowOffset);
   }
 
   function updateWindsurf(board, deltaSeconds, forward, manualTurn) {
@@ -1449,11 +1459,28 @@
       board.neutralizing = false;
     }
     if (board.neutralizing) {
-      const targetTrim = windsurfNeutralSailTrim(board.yaw, appWindX, appWindZ, appSpeed);
-      board.sailTrim = approachSpeed(board.sailTrim, targetTrim, WINDSURF_SAIL_NEUTRAL_RATE, WINDSURF_SAIL_NEUTRAL_RATE, deltaSeconds);
+      let targetTrim = windsurfNeutralSailTrim(board.yaw, appWindX, appWindZ, appSpeed);
+      if (board.riding && Math.abs(targetTrim) < WINDSURF_PLAYER_CLEAR_TRIM) {
+        targetTrim = angleDiff(0, targetTrim + Math.PI);
+      }
+      const routeAroundBow = Boolean(board.riding) && (
+        (board.sailTrim < 0 && targetTrim > 0) ||
+        (board.sailTrim > 0 && targetTrim < 0) ||
+        Math.abs(board.sailTrim) > WINDSURF_MAX_SAIL_TRIM ||
+        Math.abs(targetTrim) > WINDSURF_MAX_SAIL_TRIM
+      );
+      if (routeAroundBow) {
+        const currentBowOffset = angleDiff(Math.PI, board.sailTrim);
+        const targetBowOffset = angleDiff(Math.PI, targetTrim);
+        const nextBowOffset = approachSpeed(currentBowOffset, targetBowOffset, WINDSURF_SAIL_FLIP_RATE, WINDSURF_SAIL_FLIP_RATE, deltaSeconds);
+        board.sailTrim = angleDiff(0, Math.PI + nextBowOffset);
+      } else {
+        const trimStep = WINDSURF_SAIL_NEUTRAL_RATE * deltaSeconds;
+        board.sailTrim = angleDiff(0, board.sailTrim + clamp(angleDiff(board.sailTrim, targetTrim), -trimStep, trimStep));
+      }
       board.mastTilt = approachSpeed(board.mastTilt, 0, WINDSURF_MAST_TILT_MAX * 4, WINDSURF_MAST_TILT_MAX * 4, deltaSeconds);
     } else {
-      board.sailTrim = clamp(board.sailTrim + manualTurn * WINDSURF_SAIL_TRIM_RATE * deltaSeconds, -WINDSURF_MAX_SAIL_TRIM, WINDSURF_MAX_SAIL_TRIM);
+      stepWindsurfManualTrim(board, deltaSeconds, manualTurn);
       board.mastTilt = lerp(board.mastTilt, forward * WINDSURF_MAST_TILT_MAX, Math.min(1, deltaSeconds * 8));
     }
 
@@ -2582,7 +2609,7 @@
       leeway: 0,
       yawRate: 0,
       roll: 0,
-      sailTrim: 0.45,
+      sailTrim: WINDSURF_INITIAL_SAIL_TRIM,
       mastTilt: 0,
       neutralizing: false,
       riding: false,
@@ -2671,6 +2698,9 @@
     }
     if (available.kind === 'windsurf') {
       game.windsurf.riding = true;
+      if (Math.abs(game.windsurf.sailTrim) < WINDSURF_PLAYER_CLEAR_TRIM) {
+        game.windsurf.sailTrim = (game.windsurf.sailTrim < 0 ? -1 : 1) * WINDSURF_PLAYER_CLEAR_TRIM;
+      }
       game.submergedTime = 0;
       game.camYaw = game.windsurf.yaw;
       game.camOrbit = 0;
@@ -2955,7 +2985,8 @@
       const windBlowAngle = game.windFromAngle + Math.PI;
       const windSpeedMps = currentWindSpeedMps();
       const targetTrim = windsurfNeutralSailTrim(board.yaw, Math.sin(windBlowAngle) * windSpeedMps, Math.cos(windBlowAngle) * windSpeedMps, windSpeedMps);
-      board.sailTrim = approachSpeed(board.sailTrim, targetTrim, WINDSURF_SAIL_NEUTRAL_RATE, WINDSURF_SAIL_NEUTRAL_RATE, deltaSeconds);
+      const trimStep = WINDSURF_SAIL_NEUTRAL_RATE * deltaSeconds;
+      board.sailTrim = angleDiff(0, board.sailTrim + clamp(angleDiff(board.sailTrim, targetTrim), -trimStep, trimStep));
       board.mastTilt = lerp(board.mastTilt, 0, Math.min(1, deltaSeconds * 8));
     }
     if (game.paramotor && !game.paramotor.riding) {

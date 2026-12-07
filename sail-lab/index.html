@@ -332,9 +332,9 @@
       const RAD_TO_DEG = 180 / Math.PI;
       const WINDSURF_MAX_SAIL_TRIM = 1.48;
       const WINDSURF_MAST_TILT_MAX = 0.32;
-      const WINDSURF_SAIL_AERO = 0.14;
+      const WINDSURF_SAIL_AERO = 0.16;
       const WINDSURF_SAIL_LIFT_MAX = 1.55;
-      const WINDSURF_SAIL_DRAG_BASE = 0.13;
+      const WINDSURF_SAIL_DRAG_BASE = 0.008;
       const WINDSURF_SAIL_DRAG_INDUCED = 1.15;
       const TESTMODE_WIND_MPH = 20;
       const TESTMODE_WIND_FROM_SOUTH = -Math.PI / 2;
@@ -891,7 +891,7 @@
           ctx.restore();
         }
 
-        // Board hull always pointing straight up (-Y), scaled with zoom
+        // Board hull always pointing straight up (-Y), with long pointed bow and wide squared-off stern
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(boatScale, boatScale);
@@ -899,22 +899,39 @@
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 2 / boatScale;
         ctx.beginPath();
-        ctx.moveTo(0, -34);
-        ctx.quadraticCurveTo(12, -22, 10, 26);
-        ctx.lineTo(0, 30);
-        ctx.lineTo(-10, 26);
-        ctx.quadraticCurveTo(-12, -22, 0, -34);
+        ctx.moveTo(0, -45);
+        ctx.quadraticCurveTo(5, -32, 11, -6);
+        ctx.quadraticCurveTo(13, 10, 11, 27);
+        ctx.lineTo(-11, 27);
+        ctx.quadraticCurveTo(-13, 10, -11, -6);
+        ctx.quadraticCurveTo(-5, -32, 0, -45);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+
+        // Red pointed nose cap at the bow
+        ctx.fillStyle = '#d81f2a';
+        ctx.beginPath();
+        ctx.moveTo(0, -45);
+        ctx.quadraticCurveTo(2.6, -39, 4.4, -33);
+        ctx.lineTo(-4.4, -33);
+        ctx.quadraticCurveTo(-2.6, -39, 0, -45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Aft traction deck pad and dark stern bumper on the rear half
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(-8, 4, 16, 19);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-10, 25, 20, 2.5);
 
         // Mast tilt indicator along board centerline (up = Mast Fwd, down = Mast Back)
         const tiltPx = (board.mastTilt / WINDSURF_MAST_TILT_MAX) * 20;
         ctx.strokeStyle = '#f43f5e';
         ctx.lineWidth = 3 / boatScale;
         ctx.beginPath();
-        ctx.moveTo(0, -4);
-        ctx.lineTo(0, -4 - tiltPx);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -tiltPx);
         ctx.stroke();
         ctx.restore();
 

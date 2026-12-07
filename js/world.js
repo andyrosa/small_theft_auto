@@ -1196,19 +1196,25 @@
   }
 
   function buildWindsurfBoard(floats) {
-    const part = (lx, ly, lz, width, height, depth, color) =>
-      tplBox(floats, lx, ly, lz, width, height, depth, color, 0, 0, MAT_SURFACE);
-    part(0, 0.0, 0.0, 0.86, 0.14, 2.2, SLOT_BODY);
-    tplTaperBox(floats, 0, 0.0, 1.44, 0.86, 0.24, 0.14, 0.08, 0.68, SLOT_BODY, 0, 0, MAT_SURFACE);
-    tplTaperBox(floats, 0, 0.0, -1.33, 0.44, 0.86, 0.10, 0.14, 0.46, SLOT_BODY, 0, 0, MAT_SURFACE);
-    part(0, 0.14, -0.1, 0.62, 0.025, 1.4, PALETTE.white);
+    const part = (localX, localY, localZ, width, height, depth, color) =>
+      tplBox(floats, localX, localY, localZ, width, height, depth, color, 0, 0, MAT_SURFACE);
+    part(0, 0.02, -1.37, 0.84, 0.11, 0.04, PALETTE.dark);
+    tplTaperBox(floats, 0, 0.0, -0.85, 0.88, 0.96, 0.14, 0.15, 1.00, SLOT_BODY, 0, 0, MAT_SURFACE);
+    tplTaperBox(floats, 0, 0.0, 0.20, 0.96, 0.68, 0.15, 0.13, 1.10, SLOT_BODY, 0, 0, MAT_SURFACE);
+    tplTaperBox(floats, 0, 0.0, 1.30, 0.68, 0.22, 0.13, 0.09, 1.10, SLOT_BODY, 0, 0, MAT_SURFACE);
+    tplTaperBox(floats, 0, 0.02, 2.10, 0.22, 0.05, 0.07, 0.05, 0.50, PALETTE.colaRed, 0, 0, MAT_SURFACE);
+    part(0, 0.15, -0.68, 0.74, 0.025, 1.20, PALETTE.white);
+    part(-0.22, 0.175, -0.45, 0.18, 0.035, 0.10, PALETTE.dark);
+    part(0.22, 0.175, -0.45, 0.18, 0.035, 0.10, PALETTE.dark);
+    part(0, 0.175, -1.05, 0.24, 0.035, 0.10, PALETTE.dark);
+    part(0, 0.145, 0.45, 0.10, 0.02, 0.60, PALETTE.dark);
   }
 
   function buildWindsurfSail(floats) {
-    const part = (lx, ly, lz, width, height, depth, color) =>
-      tplBox(floats, lx, ly, lz, width, height, depth, color, 0, 0, MAT_SURFACE);
+    const part = (localX, localY, localZ, width, height, depth, color) =>
+      tplBox(floats, localX, localY, localZ, width, height, depth, color, 0, 0, MAT_SURFACE);
     part(0, 0.0, 0.0, 0.08, 3.30, 0.08, PALETTE.dark);
-    part(0.07, 1.32, -0.62, 0.16, 0.06, 1.38, PALETTE.dark);
+    part(0, 1.32, -0.62, 0.18, 0.06, 1.38, PALETTE.dark);
     part(0, 0.42, -0.60, 0.05, 0.65, 1.24, SLOT_BODY);
     part(0, 1.07, -0.52, 0.05, 0.62, 1.06, PALETTE.white);
     part(0, 1.69, -0.42, 0.05, 0.62, 0.84, SLOT_BODY);

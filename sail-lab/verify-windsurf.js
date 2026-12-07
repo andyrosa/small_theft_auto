@@ -82,6 +82,7 @@ function loadSimulationContext() {
     '    TESTMODE_WIND_MPH,',
     '    TESTMODE_WIND_FROM_SOUTH,',
     '    WINDSURF_MAX_SAIL_TRIM,',
+    '    WINDSURF_PLAYER_CLEAR_TRIM,',
     '    WINDSURF_MAST_TILT_MAX,',
     '    WINDSURF_WATER_DRAG,',
     '    WINDSURF_LINEAR_DRAG,',
@@ -240,6 +241,9 @@ function main() {
     'neutralMinimalForce',
     'neutralTracksWindShift',
     'neutralExitsOnInput',
+    'bowSideSailFlip',
+    'neutralDownwindBowFeather',
+    'neutralCoastingDrift',
   ];
   const checkCounts = {};
   for (const name of checkNames) {
@@ -518,8 +522,201 @@ function main() {
     }
   }
 
+  function trimToClockHour(sailTrimRad) {
+    const rightComp = Math.sin(sailTrimRad);
+    const fwdComp = -Math.cos(sailTrimRad);
+    let clockAngleDeg = Math.atan2(rightComp, fwdComp) * (180 / Math.PI);
+    if (clockAngleDeg < 0) clockAngleDeg += FULL_CIRCLE_DEG;
+    const rawHour = Math.round(clockAngleDeg / 30) % 12;
+    return rawHour === 0 ? 12 : rawHour;
+  }
+
+  function dedupeConsecutive(items) {
+    const deduped = [];
+    for (let itemIdx = 0; itemIdx < items.length; itemIdx++) {
+      if (deduped.length === 0 || deduped[deduped.length - 1] !== items[itemIdx]) {
+        deduped.push(items[itemIdx]);
+      }
+    }
+    return deduped;
+  }
+
+  function makeInteractiveBoard(yawRad, startSpeedMph, startTrimRad) {
+    return {
+      rideType: 'windsurf',
+      posX: OPEN_WATER_X,
+      posZ: OPEN_WATER_Z,
+      yaw: yawRad,
+      speed: startSpeedMph * sta.MPH_TO_MPS,
+      leeway: 0,
+      yawRate: 0,
+      roll: 0,
+      sailTrim: startTrimRad,
+      mastTilt: 0,
+      neutralizing: false,
+      riding: true,
+    };
+  }
+
+  const FLIP_STEP_SECONDS = 1 / 120;
+  const COAST_STEP_SECONDS = 1 / 60;
+  const COAST_START_MPH = 20;
+  const COAST_5S_MAX_MPH = 2.0;
+  const COAST_STEADY_MAX_MPH = 0.50;
+  const playerClearTrim = sta.WINDSURF_PLAYER_CLEAR_TRIM;
+  let extraScenarioCount = 0;
+
+  // Direct CW/CCW manual sail rotation checks across 12 o'clock (stops at 5 and 7 o'clock, holds noon).
+  const flipCases = [
+    {
+      label: 'cw_right_7_to_5_and_stop',
+      startTrim: -playerClearTrim,
+      initialTurn: 1,
+      stepCount: 400,
+      reverseAtHour: null,
+      stopAtHour: null,
+      expectedSeq: '7,8,9,10,11,12,1,2,3,4,5',
+      expectedFinalTrim: playerClearTrim,
+    },
+    {
+      label: 'ccw_left_5_to_7_and_stop',
+      startTrim: playerClearTrim,
+      initialTurn: -1,
+      stepCount: 400,
+      reverseAtHour: null,
+      stopAtHour: null,
+      expectedSeq: '5,4,3,2,1,12,11,10,9,8,7',
+      expectedFinalTrim: -playerClearTrim,
+    },
+    {
+      label: 'manual_stop_at_12_and_reverse_ccw',
+      startTrim: -playerClearTrim,
+      initialTurn: 1,
+      stepCount: 400,
+      reverseAtHour: 12,
+      stopAtHour: 10,
+      expectedSeq: '7,8,9,10,11,12,11,10',
+      expectedFinalTrim: null,
+    },
+  ];
+
+  for (const flipCase of flipCases) {
+    extraScenarioCount += 1;
+    const game = sta.game;
+    game.night = false;
+    game.player = { posX: OPEN_WATER_X, posZ: OPEN_WATER_Z, yaw: 0, moving: false };
+    game.windFromAngle = sta.TESTMODE_WIND_FROM_SOUTH;
+    game.windSpeedMph = sta.TESTMODE_WIND_MPH;
+    game.windSpeedTargetMph = sta.TESTMODE_WIND_MPH;
+    sta.input.keys.clear();
+    sta.input.mouse.buttons = 0;
+    sta.input.touch.holds.handbrake.clear();
+
+    const board = makeInteractiveBoard(0, 0, flipCase.startTrim);
+    const visitedHours = [trimToClockHour(board.sailTrim)];
+    let clearOfPlayer = true;
+    let reversed = false;
+    let stopped = false;
+    for (let stepIdx = 0; stepIdx < flipCase.stepCount; stepIdx++) {
+      board.posX = OPEN_WATER_X;
+      board.posZ = OPEN_WATER_Z;
+      const curHour = trimToClockHour(board.sailTrim);
+      if (flipCase.reverseAtHour !== null && !reversed && curHour === flipCase.reverseAtHour) {
+        reversed = true;
+      } else if (reversed && flipCase.stopAtHour !== null && curHour === flipCase.stopAtHour) {
+        stopped = true;
+      }
+      const turnInput = stopped ? 0 : (reversed ? -flipCase.initialTurn : flipCase.initialTurn);
+      sta.updateWindsurf(board, FLIP_STEP_SECONDS, 0, turnInput);
+      if (Math.abs(board.sailTrim) < playerClearTrim - EPSILON) clearOfPlayer = false;
+      visitedHours.push(trimToClockHour(board.sailTrim));
+    }
+    const seqStr = dedupeConsecutive(visitedHours).join(',');
+    const landedOk = flipCase.expectedFinalTrim === null
+      ? stopped && trimToClockHour(board.sailTrim) === flipCase.stopAtHour
+      : Math.abs(board.sailTrim - flipCase.expectedFinalTrim) < EPSILON;
+    record(
+      'bowSideSailFlip',
+      clearOfPlayer && seqStr === flipCase.expectedSeq && landedOk,
+      `${flipCase.label} clear=${clearOfPlayer} seq=${seqStr} finalTrimDeg=${(board.sailTrim * 180 / Math.PI).toFixed(1)}`
+    );
+  }
+
+  // Neutral downwind (aimed North, wind from South) feathers forward to 12 o'clock from left or right.
+  const downwindCases = [
+    { label: 'left_8_to_12', startTrim: -60 * DEG_TO_RAD, expectedSeq: '8,9,10,11,12' },
+    { label: 'right_4_to_12', startTrim: 60 * DEG_TO_RAD, expectedSeq: '4,3,2,1,12' },
+  ];
+  for (const downCase of downwindCases) {
+    extraScenarioCount += 1;
+    const game = sta.game;
+    game.night = false;
+    game.player = { posX: OPEN_WATER_X, posZ: OPEN_WATER_Z, yaw: 0, moving: false };
+    game.windFromAngle = sta.TESTMODE_WIND_FROM_SOUTH;
+    game.windSpeedMph = sta.TESTMODE_WIND_MPH;
+    game.windSpeedTargetMph = sta.TESTMODE_WIND_MPH;
+    sta.input.keys.clear();
+    sta.input.mouse.buttons = 0;
+    sta.input.touch.holds.handbrake.clear();
+
+    const board = makeInteractiveBoard(sta.TESTMODE_WIND_FROM_SOUTH + Math.PI, 11, downCase.startTrim);
+    const visitedHours = [trimToClockHour(board.sailTrim)];
+    let clearOfPlayer = true;
+    sta.input.keys.add(' ');
+    sta.updateWindsurf(board, COAST_STEP_SECONDS, 0, 0);
+    sta.input.keys.delete(' ');
+    visitedHours.push(trimToClockHour(board.sailTrim));
+    for (let stepIdx = 0; stepIdx < 60 * 15; stepIdx++) {
+      board.posX = OPEN_WATER_X;
+      board.posZ = OPEN_WATER_Z;
+      sta.updateWindsurf(board, COAST_STEP_SECONDS, 0, 0);
+      if (Math.abs(board.sailTrim) < playerClearTrim - EPSILON) clearOfPlayer = false;
+      visitedHours.push(trimToClockHour(board.sailTrim));
+    }
+    const seqStr = dedupeConsecutive(visitedHours).join(',');
+    const atBow = Math.abs(Math.abs(board.sailTrim) - Math.PI) < 1e-4;
+    record(
+      'neutralDownwindBowFeather',
+      clearOfPlayer && seqStr === downCase.expectedSeq && atBow,
+      `${downCase.label} clear=${clearOfPlayer} seq=${seqStr} finalTrimDeg=${(board.sailTrim * 180 / Math.PI).toFixed(2)}`
+    );
+  }
+
+  // Neutral coasting from 20 mph across all 16 headings slows below 2.0 mph in 5 s and below 0.50 mph steady.
+  for (const headingDeg of headings) {
+    extraScenarioCount += 1;
+    const game = sta.game;
+    game.night = false;
+    game.player = { posX: OPEN_WATER_X, posZ: OPEN_WATER_Z, yaw: 0, moving: false };
+    game.windFromAngle = sta.TESTMODE_WIND_FROM_SOUTH;
+    game.windSpeedMph = sta.TESTMODE_WIND_MPH;
+    game.windSpeedTargetMph = sta.TESTMODE_WIND_MPH;
+    sta.input.keys.clear();
+    sta.input.mouse.buttons = 0;
+    sta.input.touch.holds.handbrake.clear();
+
+    const startTrimRad = (headingDeg <= 180 ? -45 : 45) * DEG_TO_RAD;
+    const board = makeInteractiveBoard(game.windFromAngle + headingDeg * DEG_TO_RAD, COAST_START_MPH, startTrimRad);
+    sta.input.keys.add(' ');
+    sta.updateWindsurf(board, COAST_STEP_SECONDS, 0, 0);
+    sta.input.keys.delete(' ');
+    let speedAt5sMph = 0;
+    for (let stepIdx = 1; stepIdx <= 60 * 25; stepIdx++) {
+      board.posX = OPEN_WATER_X;
+      board.posZ = OPEN_WATER_Z;
+      sta.updateWindsurf(board, COAST_STEP_SECONDS, 0, 0);
+      if (stepIdx === 60 * 5) speedAt5sMph = Math.abs(board.speed / sta.MPH_TO_MPS);
+    }
+    const steadySpeedMph = Math.abs(board.speed / sta.MPH_TO_MPS);
+    record(
+      'neutralCoastingDrift',
+      speedAt5sMph < COAST_5S_MAX_MPH && steadySpeedMph < COAST_STEADY_MAX_MPH,
+      `hdg=${headingDeg} speed5s=${speedAt5sMph.toFixed(2)} mph steady=${steadySpeedMph.toFixed(2)} mph`
+    );
+  }
+
   console.log(`REPO_ROOT=${REPO_ROOT}`);
-  console.log(`TOTAL_SCENARIOS=${allResults.length + neutralScenarioCount} (active=${allResults.length}, neutral=${neutralScenarioCount})`);
+  console.log(`TOTAL_SCENARIOS=${allResults.length + neutralScenarioCount + extraScenarioCount} (active=${allResults.length}, neutral=${neutralScenarioCount}, extra=${extraScenarioCount})`);
   for (const name of checkNames) {
     const counts = checkCounts[name];
     console.log(`CHECK ${name}: pass=${counts.pass} fail=${counts.fail}`);
