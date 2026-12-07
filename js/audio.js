@@ -16,6 +16,9 @@
   const RADIO_BAG_BOUNDARY_GUARD = 3;
   const DEMO_RADIO_SONG_ID = 'westside-808';
   const RADIO_NOTE_SECONDS = 2.2;
+  const RADIO_STEPS_PER_BAR = 16;
+  const FULL_PLAY_PERCENT = 100;
+  const LONG_RADIO_SONG_MIN_SECONDS = 30;
 
   const SOUND_MUTED_STORAGE_KEY = 'smallTheftAuto.muted.v1';
   const SOUND_VOLUME_STORAGE_KEY = 'smallTheftAuto.volume.v1';
@@ -93,6 +96,51 @@
     audioParam.setTargetAtTime(nextValue, currentTime, PARAM_RAMP_SECONDS);
   }
 
+  function radioSongPlaySeconds(songDescriptor) {
+    const playPercent = typeof songDescriptor.playPercent === 'number'
+      && songDescriptor.playPercent > 0
+      && songDescriptor.playPercent < FULL_PLAY_PERCENT
+      ? songDescriptor.playPercent
+      : FULL_PLAY_PERCENT;
+    if (playPercent >= FULL_PLAY_PERCENT || !(songDescriptor.totalSteps > 0)) {
+      return songDescriptor.loopDurationSeconds;
+    }
+    const playedSteps = Math.max(
+      RADIO_STEPS_PER_BAR,
+      Math.round(songDescriptor.totalSteps * (playPercent / FULL_PLAY_PERCENT)),
+    );
+    return songDescriptor.loopDurationSeconds * (playedSteps / songDescriptor.totalSteps);
+  }
+
+  function isLongRadioSong(songDescriptor) {
+    return radioSongPlaySeconds(songDescriptor) >= LONG_RADIO_SONG_MIN_SECONDS;
+  }
+
+  function shuffleRadioGroup(entries, recentIds) {
+    const group = entries.slice();
+    for (let slotIdx = group.length - 1; slotIdx > 0; slotIdx--) {
+      const swapIdx = Math.floor(Math.random() * (slotIdx + 1));
+      const heldEntry = group[slotIdx];
+      group[slotIdx] = group[swapIdx];
+      group[swapIdx] = heldEntry;
+    }
+    const guardCount = Math.min(RADIO_BAG_BOUNDARY_GUARD, Math.floor(group.length / 2));
+    if (guardCount === 0 || recentIds.length === 0) return group;
+    const blockedIds = new Set(recentIds.slice(-guardCount));
+    for (let leadIdx = 0; leadIdx < guardCount; leadIdx++) {
+      if (!blockedIds.has(group[leadIdx].id)) continue;
+      for (let tailIdx = group.length - 1; tailIdx >= guardCount; tailIdx--) {
+        if (!blockedIds.has(group[tailIdx].id)) {
+          const heldEntry = group[leadIdx];
+          group[leadIdx] = group[tailIdx];
+          group[tailIdx] = heldEntry;
+          break;
+        }
+      }
+    }
+    return group;
+  }
+
   const sound = {
     ctx: null,
     master: null,
@@ -111,6 +159,7 @@
     lastRadioId: null,
     radioQueue: [],
     recentRadioIds: [],
+    prioritizeLongSongs: true,
     gear: 0,
     shiftDipUntil: 0,
     lastEngineDistance: null,
@@ -195,29 +244,32 @@
       }
     },
 
+    resetRadioQueue() {
+      this.radioQueue = [];
+      this.prioritizeLongSongs = true;
+    },
+
     refillRadioQueue() {
       const songs = rootScope.AudioEngine ? rootScope.AudioEngine.SONGS : [];
-      const bag = songs.slice();
-      for (let slotIdx = bag.length - 1; slotIdx > 0; slotIdx--) {
-        const swapIdx = Math.floor(Math.random() * (slotIdx + 1));
-        const heldEntry = bag[slotIdx];
-        bag[slotIdx] = bag[swapIdx];
-        bag[swapIdx] = heldEntry;
+      if (!this.prioritizeLongSongs) {
+        this.radioQueue = shuffleRadioGroup(songs, this.recentRadioIds);
+        return;
       }
-      const guardCount = Math.min(RADIO_BAG_BOUNDARY_GUARD, Math.floor(bag.length / 2));
-      const blockedIds = new Set(this.recentRadioIds.slice(-guardCount));
-      for (let leadIdx = 0; leadIdx < guardCount; leadIdx++) {
-        if (!blockedIds.has(bag[leadIdx].id)) continue;
-        for (let tailIdx = bag.length - 1; tailIdx >= guardCount; tailIdx--) {
-          if (!blockedIds.has(bag[tailIdx].id)) {
-            const heldEntry = bag[leadIdx];
-            bag[leadIdx] = bag[tailIdx];
-            bag[tailIdx] = heldEntry;
-            break;
-          }
-        }
+      this.prioritizeLongSongs = false;
+      const longSongs = [];
+      const shortSongs = [];
+      for (let songIdx = 0; songIdx < songs.length; songIdx++) {
+        const entry = songs[songIdx];
+        if (isLongRadioSong(entry)) longSongs.push(entry);
+        else shortSongs.push(entry);
       }
-      this.radioQueue = bag;
+      if (longSongs.length === 0 || shortSongs.length === 0) {
+        this.radioQueue = shuffleRadioGroup(songs, this.recentRadioIds);
+        return;
+      }
+      const leadLongSongs = shuffleRadioGroup(longSongs, this.recentRadioIds);
+      const trailingShortSongs = shuffleRadioGroup(shortSongs, []);
+      this.radioQueue = leadLongSongs.concat(trailingShortSongs);
     },
 
     drawNextRadioSong(excludeId) {

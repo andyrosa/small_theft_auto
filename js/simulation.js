@@ -2877,6 +2877,7 @@
 
     sound.nextStepAt = 0;
     sound.nextCrashAt = 0;
+    if (!game.demo) sound.resetRadioQueue();
     clearAllInput();
     if (!cheats.noCrash) {
       const startPrompt = input.touch.enabled
