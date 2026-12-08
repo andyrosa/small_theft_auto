@@ -158,7 +158,7 @@
       timeState: byId('time-state'),
       soundState: byId('sound-state'),
       demoBar: byId('demo-bar'),
-      demoLook: byId('demo-look'),
+      topControls: byId('top-controls'),
       btnGent: byId('btn-gent'),
       btnDame: byId('btn-dame'),
       btnSkinMilk: byId('btn-skin-milk'),
@@ -346,6 +346,15 @@
   const COMPASS_RADIUS_PX = 15;
   const COMPASS_WORLD_ANGLES = [Math.PI / 2, 0, -Math.PI / 2, Math.PI];
 
+  // The sound buttons sit in the Demo-mode bar beside Play and the look buttons while that bar shows;
+  // whenever it is hidden (live play, pause, celebration, play-limit lock) they return to the top-right bar before Help.
+  function placeSoundButtons(parentEl) {
+    if (els.btnSound.parentNode === parentEl) return;
+    const beforeEl = parentEl === els.topControls ? els.btnHelp : null;
+    parentEl.insertBefore(els.btnSkip, beforeEl);
+    parentEl.insertBefore(els.btnSound, beforeEl);
+  }
+
   function updateHud() {
     const nowMs = Date.now();
     const lockState = getPlayLockState(nowMs);
@@ -407,9 +416,8 @@
     setText(els.msg, prompt);
 
     const showDemoControls = game.demo && !game.paused && !celebrating && !hardLocked;
-    const showLookControls = !game.demo && !game.paused && !celebrating && lockState === null && !game.playerMoved && !activeRide;
     setHidden(els.demoBar, !showDemoControls);
-    setHidden(els.demoLook, !showLookControls);
+    placeSoundButtons(showDemoControls ? els.demoBar : els.topControls);
 
     const isGent = playerLook.gender === 'gent';
     const isMilk = playerLook.skin === 'milk';
@@ -724,7 +732,7 @@
 
     const touchSteer = byId('touch-steer');
     const contextElements = [
-      inputCanvasEl, byId('demo-bar'), byId('demo-look'),
+      inputCanvasEl, byId('demo-bar'),
       byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'),
       byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
       byId('touch-bar'), touchSteer, byId('touch-right'),

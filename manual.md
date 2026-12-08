@@ -15,7 +15,7 @@ On load, the game starts in Demo mode, playing a repeating scripted chase along 
 
 - Camera schedule in Demo mode: chase view from ahead of the car at 0 seconds, aerial view at 5.5 seconds, and a fixed roadside camera on the seawall side at 8 seconds.
 - Looping: a demo run ends and restarts after every chasing vehicle passes the roadside camera or after 30 seconds.
-- Character appearance before moving: after clicking `Play`, the top-right bar shows `Gent` / `Dame` and `Milk` / `Chocolate` skin tone buttons while you stand at the starting sidewalk before moving or entering a vehicle, so you can preview changes directly on your character. The selection persists in `localStorage` across page reloads and restarts.
+- Character appearance: in Demo mode, the bottom bar shows `Gent` / `Dame` and `Milk` / `Chocolate` skin tone buttons on the same line as `Play`, where mouse movement does not move the character. To change the appearance during live play, click `Restart` or press `R` to return to Demo mode. The selection persists in `localStorage` across page reloads and restarts.
 - Starting live play: click or tap `Play`, or press any key except `M`, `N`, or `L`. Pressing `M` (or tapping `Sound` on a touch screen) activates or mutes audio, pressing `N` changes the radio song, and pressing `L` (or clicking/tapping `Night` / `Day`) toggles day and night while keeping Demo mode active.
 - Returning to Demo mode: press `R` or tap `Restart`.
 
