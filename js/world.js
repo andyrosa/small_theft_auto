@@ -1085,16 +1085,12 @@
     }
   }
 
-  function buildHumanGent(floats) {
-    const part = (lx, ly, lz, width, height, depth, color, swing) =>
+  function humanPartFn(floats) {
+    return (lx, ly, lz, width, height, depth, color, swing) =>
       tplBox(floats, lx, ly, lz, width, height, depth, color, 0, swing, MAT_SURFACE);
-    part(-0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, 1);
-    part( 0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, -1);
-    part( 0,    0.74,  0,     0.56, 0.62, 0.39, SLOT_BODY, 0);
-    part(-0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, -1);
-    part( 0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, 1);
-    part(-0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, -1);
-    part( 0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, 1);
+  }
+
+  function buildGentHead(part) {
     part( 0,    1.36,  0,     0.35, 0.34, 0.33, SLOT_SKIN, 0);
     part( 0,    1.68, -0.02,  0.38, 0.10, 0.35, PALETTE.dark, 0);
     for (const eyeX of [-0.085, 0.085]) {
@@ -1103,9 +1099,48 @@
     }
   }
 
+  function buildHumanGent(floats) {
+    const part = humanPartFn(floats);
+    part(-0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, 1);
+    part( 0.14, 0.13,  0,     0.24, 0.63, 0.26, PALETTE.dark, -1);
+    part( 0,    0.74,  0,     0.56, 0.62, 0.39, SLOT_BODY, 0);
+    part(-0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, -1);
+    part( 0.35, 0.72,  0,     0.14, 0.49, 0.18, SLOT_BODY, 1);
+    part(-0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, -1);
+    part( 0.35, 0.59,  0,     0.13, 0.13, 0.16, SLOT_SKIN, 1);
+    buildGentHead(part);
+  }
+
+  // Windsurf rider: board shorts in the shirt color (SLOT_BODY) with bare legs, torso, and arms.
+  // The waistband and bare torso stack without overlap so no faces are coplanar.
+  function buildHumanGentSwim(floats) {
+    const part = humanPartFn(floats);
+    part(-0.14, 0.13,  0,     0.22, 0.38, 0.24, SLOT_SKIN, 1);
+    part( 0.14, 0.13,  0,     0.22, 0.38, 0.24, SLOT_SKIN, -1);
+    part(-0.14, 0.51,  0,     0.25, 0.25, 0.27, SLOT_BODY, 1);
+    part( 0.14, 0.51,  0,     0.25, 0.25, 0.27, SLOT_BODY, -1);
+    part( 0,    0.70,  0,     0.56, 0.14, 0.39, SLOT_BODY, 0);
+    part( 0,    0.84,  0,     0.52, 0.52, 0.36, SLOT_SKIN, 0);
+    part(-0.35, 0.59,  0,     0.14, 0.62, 0.18, SLOT_SKIN, -1);
+    part( 0.35, 0.59,  0,     0.14, 0.62, 0.18, SLOT_SKIN, 1);
+    buildGentHead(part);
+  }
+
+  function buildDameHead(part) {
+    // Non-overlapping head, hair, and crown cap eliminate coplanar head Z-fighting.
+    part( 0,    1.34,  0,     0.34, 0.30, 0.32, SLOT_SKIN, 0);
+    part( 0,    1.64, -0.02,  0.38, 0.10, 0.36, PALETTE.dark, 0);
+    part( 0,    1.18, -0.19,  0.38, 0.46, 0.06, PALETTE.dark, 0);
+    part(-0.195, 1.28, -0.01, 0.05, 0.36, 0.24, PALETTE.dark, 0);
+    part( 0.195, 1.28, -0.01, 0.05, 0.36, 0.24, PALETTE.dark, 0);
+    for (const eyeX of [-0.08, 0.08]) {
+      part(eyeX, 1.45, 0.17, 0.10, 0.09, 0.03, PALETTE.white, 0);
+      part(eyeX, 1.46, 0.19, 0.05, 0.06, 0.03, PALETTE.dark, 0);
+    }
+  }
+
   function buildHumanDame(floats) {
-    const part = (lx, ly, lz, width, height, depth, color, swing) =>
-      tplBox(floats, lx, ly, lz, width, height, depth, color, 0, swing, MAT_SURFACE);
+    const part = humanPartFn(floats);
     part(-0.12, 0.08,  0.02,  0.18, 0.12, 0.24, PALETTE.dark, 1);
     part( 0.12, 0.08,  0.02,  0.18, 0.12, 0.24, PALETTE.dark, -1);
     part(-0.12, 0.20,  0,     0.16, 0.36, 0.18, SLOT_SKIN, 1);
@@ -1117,16 +1152,21 @@
     part( 0.31, 0.94,  0,     0.12, 0.36, 0.16, SLOT_BODY, 1);
     part(-0.31, 0.64,  0,     0.11, 0.30, 0.15, SLOT_SKIN, -1);
     part( 0.31, 0.64,  0,     0.11, 0.30, 0.15, SLOT_SKIN, 1);
-    // Non-overlapping head, hair, and crown cap eliminate coplanar head Z-fighting.
-    part( 0,    1.34,  0,     0.34, 0.30, 0.32, SLOT_SKIN, 0);
-    part( 0,    1.64, -0.02,  0.38, 0.10, 0.36, PALETTE.dark, 0);
-    part( 0,    1.18, -0.19,  0.38, 0.46, 0.06, PALETTE.dark, 0);
-    part(-0.195, 1.28, -0.01, 0.05, 0.36, 0.24, PALETTE.dark, 0);
-    part( 0.195, 1.28, -0.01, 0.05, 0.36, 0.24, PALETTE.dark, 0);
-    for (const eyeX of [-0.08, 0.08]) {
-      part(eyeX, 1.45, 0.17, 0.10, 0.09, 0.03, PALETTE.white, 0);
-      part(eyeX, 1.46, 0.19, 0.05, 0.06, 0.03, PALETTE.dark, 0);
-    }
+    buildDameHead(part);
+  }
+
+  // Windsurf rider: one-piece swimsuit in the shirt color (SLOT_BODY) with bare feet, legs, arms, and shoulders.
+  function buildHumanDameSwim(floats) {
+    const part = humanPartFn(floats);
+    part(-0.12, 0.08,  0.02,  0.18, 0.12, 0.24, SLOT_SKIN, 1);
+    part( 0.12, 0.08,  0.02,  0.18, 0.12, 0.24, SLOT_SKIN, -1);
+    part(-0.12, 0.20,  0,     0.16, 0.42, 0.18, SLOT_SKIN, 1);
+    part( 0.12, 0.20,  0,     0.16, 0.42, 0.18, SLOT_SKIN, -1);
+    part( 0,    0.58,  0,     0.46, 0.68, 0.34, SLOT_BODY, 0);
+    part( 0,    1.26,  0,     0.42, 0.08, 0.30, SLOT_SKIN, 0);
+    part(-0.31, 0.64,  0,     0.12, 0.66, 0.16, SLOT_SKIN, -1);
+    part( 0.31, 0.64,  0,     0.12, 0.66, 0.16, SLOT_SKIN, 1);
+    buildDameHead(part);
   }
 
   function buildHumanShadow(floats) {
@@ -1289,6 +1329,8 @@
     wreck: buildWreck,
     humanGent: buildHumanGent,
     humanDame: buildHumanDame,
+    humanGentSwim: buildHumanGentSwim,
+    humanDameSwim: buildHumanDameSwim,
     humanShadow: buildHumanShadow,
     lampEast: makeLampBuilder(1),
     lampWest: makeLampBuilder(-1),

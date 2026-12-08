@@ -456,6 +456,8 @@ void main() {
       wreck: createInstanceList(ranges.wreck, 16),
       humanGent: createInstanceList(ranges.humanGent, 96),
       humanDame: createInstanceList(ranges.humanDame, 96),
+      humanGentSwim: createInstanceList(ranges.humanGentSwim, 4),
+      humanDameSwim: createInstanceList(ranges.humanDameSwim, 4),
       lampEast: createInstanceList(ranges.lampEast, 64),
       lampWest: createInstanceList(ranges.lampWest, 64),
       windsurfBoard: createInstanceList(ranges.windsurfBoard, 4),
@@ -1199,7 +1201,7 @@ void main() {
     if (board.riding) {
       const riderX = board.posX - sinYaw * 0.55;
       const riderZ = board.posZ - cosYaw * 0.55;
-      const humanList = playerLook.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
+      const humanList = playerLook.gender === 'dame' ? sceneLists.humanDameSwim : sceneLists.humanGentSwim;
       const skinColor = SKIN_COLORS[playerLook.skin];
       pushInstance(humanList, riderX, boardY + 0.175, riderZ, board.yaw, 0, board.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0, 0);
     }
