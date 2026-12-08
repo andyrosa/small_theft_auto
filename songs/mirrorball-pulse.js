@@ -59,7 +59,7 @@
     style: 'Dance-Pop / Disco-Pop',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: four-on-the-floor kick, octave disco bass, Chic-style funk rhythm guitar, acoustic Karplus piano stabs, clean Stratocaster lead',
-    metrics: { engineHash: '22863c06', songHash: '8a018e40', integratedLufs: -11.1, maxMomentaryLufs: -9.1, spectrum: [68, 84, 89, 97, 100, 96, 97, 98, 90, 73, 66, 63, 63, 63, 53, 51, 55, 52, 51, 52, 52, 51, 43, 36, 21, 9, 9, 6, 3, 2, 0] },
+    metrics: { engineHash: '729b67b6', songHash: '8a018e40', integratedLufs: -11.1, maxMomentaryLufs: -9.4, spectrum: [68, 84, 89, 97, 100, 96, 97, 97, 90, 72, 65, 64, 63, 59, 53, 52, 51, 51, 52, 54, 54, 51, 44, 34, 19, 8, 9, 6, 4, 2, 0] },
     reverbSend: 0.26,
     delaySend: 0.18,
     instruments: {

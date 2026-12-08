@@ -25,7 +25,7 @@
     style: 'Slow Minor Blues',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, warm ringing combo-cab rhythm chords, smoky Hammond organ, icy Rhodes e-piano, filtered Karplus electric bass, modal acoustic drums',
-    metrics: { engineHash: '22863c06', songHash: 'e5d7e923', integratedLufs: -7.0, maxMomentaryLufs: -4.8, spectrum: [43, 59, 64, 84, 93, 95, 100, 100, 93, 90, 91, 94, 90, 84, 92, 88, 87, 74, 65, 64, 57, 48, 29, 12, 6, 2, 1, 0, 0, 0, 0] },
+    metrics: { engineHash: '729b67b6', songHash: 'e5d7e923', integratedLufs: -6.8, maxMomentaryLufs: -4.5, spectrum: [44, 65, 70, 88, 98, 100, 98, 98, 93, 96, 95, 93, 89, 88, 93, 89, 87, 74, 66, 64, 58, 48, 30, 12, 6, 2, 1, 0, 1, 0, 0] },
     reverbSend: 0.34,
     delaySend: 0.14,
     instruments: {

@@ -7,7 +7,7 @@
     style: '70s Funk',
     keyLabel: 'E Dorian',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): analog sawtooth/sub bass, square funk stabs, sawtooth brass hits, tight 16th hats',
-    metrics: { engineHash: '22863c06', songHash: 'ab4bf160', integratedLufs: -11.0, maxMomentaryLufs: -8.8, spectrum: [63, 81, 86, 92, 98, 100, 99, 95, 85, 71, 69, 70, 69, 68, 59, 49, 48, 45, 46, 39, 33, 27, 16, 12, 9, 9, 11, 10, 10, 9, 8] },
+    metrics: { engineHash: '729b67b6', songHash: 'ab4bf160', integratedLufs: -11.0, maxMomentaryLufs: -8.8, spectrum: [63, 81, 86, 92, 98, 100, 99, 95, 85, 71, 69, 70, 69, 69, 59, 49, 48, 46, 46, 38, 33, 27, 16, 11, 9, 9, 12, 10, 9, 9, 8] },
     reverbSend: 0.16,
     delaySend: 0.12,
     instruments: {

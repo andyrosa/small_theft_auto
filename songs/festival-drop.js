@@ -17,7 +17,7 @@
     style: 'EDM / Progressive House',
     keyLabel: 'F# minor',
     synthesisSummary: 'String-score DSP kernel: piano breakdown, snare-roll build with noise riser, sidechain-pumped supersaw drop',
-    metrics: { engineHash: '22863c06', songHash: '7bf0b7fe', integratedLufs: -11.0, maxMomentaryLufs: -8.5, spectrum: [77, 92, 98, 100, 100, 97, 94, 93, 88, 80, 76, 72, 73, 74, 70, 65, 66, 66, 63, 53, 51, 47, 42, 34, 24, 15, 11, 8, 6, 4, 2] },
+    metrics: { engineHash: '729b67b6', songHash: '7bf0b7fe', integratedLufs: -11.1, maxMomentaryLufs: -8.5, spectrum: [76, 90, 96, 99, 100, 97, 94, 93, 88, 80, 76, 73, 73, 75, 71, 64, 66, 65, 63, 53, 51, 48, 42, 34, 24, 15, 12, 8, 6, 4, 2] },
     reverbSend: 0.36,
     delaySend: 0.24,
     instruments: {

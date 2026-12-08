@@ -12,7 +12,7 @@
     style: 'Alt-Rock / Pop-Punk',
     keyLabel: 'D major',
     synthesisSummary: 'String-score DSP kernel: palm-muted verse eighths, open power-chord chorus over skate beat, half-time bridge, octave hook',
-    metrics: { engineHash: '22863c06', songHash: '9e681ad5', integratedLufs: -7.1, maxMomentaryLufs: -4.9, spectrum: [71, 74, 75, 90, 99, 100, 91, 79, 77, 73, 66, 62, 62, 66, 64, 65, 75, 69, 70, 68, 65, 58, 49, 37, 24, 14, 9, 6, 3, 1, 0] },
+    metrics: { engineHash: '729b67b6', songHash: '9e681ad5', integratedLufs: -7.1, maxMomentaryLufs: -4.7, spectrum: [68, 72, 75, 90, 100, 100, 92, 80, 77, 71, 68, 61, 60, 66, 65, 68, 70, 68, 72, 67, 63, 60, 49, 36, 25, 14, 8, 5, 4, 1, 0] },
     reverbSend: 0.16,
     delaySend: 0.08,
     instruments: {

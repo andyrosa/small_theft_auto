@@ -47,7 +47,7 @@
     style: 'Pop-Rock / Classic Rock',
     keyLabel: 'E major',
     synthesisSummary: 'String-score DSP kernel: sustained bent/vibrato lead + 4x12 cab EQ, accented palm-mute verse chugs, ringing I-V-vi-IV chorus chords, picked Karplus bass, modal rock kit',
-    metrics: { engineHash: '22863c06', songHash: 'bc4af5a8', integratedLufs: -10.1, maxMomentaryLufs: -7.5, spectrum: [47, 51, 53, 58, 68, 85, 97, 100, 94, 87, 86, 85, 79, 82, 87, 85, 77, 77, 78, 78, 79, 78, 70, 56, 38, 31, 31, 29, 28, 24, 21] },
+    metrics: { engineHash: '729b67b6', songHash: 'bc4af5a8', integratedLufs: -10.1, maxMomentaryLufs: -7.5, spectrum: [48, 52, 54, 58, 69, 85, 97, 100, 95, 89, 89, 83, 78, 80, 86, 80, 81, 79, 80, 78, 80, 77, 71, 54, 39, 32, 31, 28, 27, 24, 21] },
     reverbSend: 0.22,
     delaySend: 0.08,
     instruments: {

@@ -12,7 +12,7 @@
     style: 'Acoustic World / Art-Rock',
     keyLabel: 'D Dorian',
     synthesisSummary: 'Acoustic physical modeling: modal surdo, talking drum, frame drum, woodblock, and rosewood marimba paired with body-filtered Karplus-Strong bass, kora, and strummed acoustic strings',
-    metrics: { engineHash: '22863c06', songHash: '0018bdb7', integratedLufs: -9.4, maxMomentaryLufs: -5.5, spectrum: [39, 53, 59, 75, 86, 99, 100, 92, 78, 58, 66, 56, 59, 52, 43, 44, 31, 30, 28, 27, 23, 19, 13, 2, 0, 0, 0, 0, 0, 0, 0] },
+    metrics: { engineHash: '729b67b6', songHash: '0018bdb7', integratedLufs: -9.5, maxMomentaryLufs: -5.6, spectrum: [36, 53, 58, 75, 86, 99, 100, 92, 78, 58, 66, 56, 59, 52, 43, 39, 33, 27, 29, 29, 26, 19, 13, 1, 0, 0, 0, 0, 0, 0, 0] },
     reverbSend: 0.28,
     delaySend: 0.12,
     instruments: {
