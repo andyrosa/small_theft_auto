@@ -715,6 +715,8 @@
       if (document.hidden) {
         flushPlayLimits(Date.now());
         clearAllInput();
+      } else {
+        sound.restoreAfterHidden();
       }
       sound.update();
     });
@@ -724,7 +726,7 @@
     });
     rootScope.addEventListener('touchend', touchEvent => {
       if (touchEvent.target && touchEvent.target.closest && touchEvent.target.closest('#btn-sound')) return;
-      if (!sound.muted && !sound.isRunning()) sound.activate();
+      if (!sound.muted && sound.needsUserGesture()) sound.activate();
     }, { passive: true });
     rootScope.addEventListener('pointermove', onPointerMove);
     rootScope.addEventListener('pointerup', onPointerUp);
