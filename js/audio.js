@@ -23,6 +23,56 @@
   const SOUND_MUTED_STORAGE_KEY = 'smallTheftAuto.muted.v1';
   const SOUND_VOLUME_STORAGE_KEY = 'smallTheftAuto.volume.v1';
 
+  // iOS plays Web Audio in its "ambient" audio session, which the Ring/Silent switch mutes, and plays a
+  // media element in its "playback" session, which the switch leaves audible. The session keeper is a
+  // looping silent <audio> element that moves the page into the "playback" session.
+  // Finding (iPhone, iOS 15.8.8, Safari 15.6, Silent mode on, 2026-12-08): Web Audio was inaudible with
+  // the context running at a peak of -16 dBFS, and audible while a silent <audio> element looped.
+  // Evidence: docs/evidence/ios-silent-audio/results.txt.
+  const SESSION_KEEPER_SAMPLE_RATE = 8000;
+  const SESSION_KEEPER_SAMPLE_COUNT = 4000;
+  const WAV_HEADER_BYTES = 44;
+  const WAV_FORMAT_CHUNK_BYTES = 16;
+  const WAV_PCM_FORMAT = 1;
+  const WAV_SILENT_8_BIT_SAMPLE = 0x80;
+
+  function isIosDevice() {
+    // iPadOS 13 and later reports the platform "MacIntel"; its touch points tell it from a Mac.
+    return /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function createSessionKeeper() {
+    const wavBytes = new ArrayBuffer(WAV_HEADER_BYTES + SESSION_KEEPER_SAMPLE_COUNT);
+    const view = new DataView(wavBytes);
+    const writeTag = (byteOffset, tag) => {
+      for (let charIdx = 0; charIdx < tag.length; charIdx++) {
+        view.setUint8(byteOffset + charIdx, tag.charCodeAt(charIdx));
+      }
+    };
+    // 8-bit mono PCM: one byte per sample, so the byte rate equals the sample rate and the block size is 1.
+    writeTag(0, 'RIFF');
+    view.setUint32(4, WAV_HEADER_BYTES - 8 + SESSION_KEEPER_SAMPLE_COUNT, true);
+    writeTag(8, 'WAVE');
+    writeTag(12, 'fmt ');
+    view.setUint32(16, WAV_FORMAT_CHUNK_BYTES, true);
+    view.setUint16(20, WAV_PCM_FORMAT, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, SESSION_KEEPER_SAMPLE_RATE, true);
+    view.setUint32(28, SESSION_KEEPER_SAMPLE_RATE, true);
+    view.setUint16(32, 1, true);
+    view.setUint16(34, 8, true);
+    writeTag(36, 'data');
+    view.setUint32(40, SESSION_KEEPER_SAMPLE_COUNT, true);
+    new Uint8Array(wavBytes, WAV_HEADER_BYTES).fill(WAV_SILENT_8_BIT_SAMPLE);
+
+    const keeper = document.createElement('audio');
+    keeper.loop = true;
+    keeper.setAttribute('playsinline', '');
+    keeper.src = URL.createObjectURL(new Blob([wavBytes], { type: 'audio/wav' }));
+    return keeper;
+  }
+
   const FAMILY_GEARBOX = {
     upshift: [0.34, 0.68],
     downshift: [0.27, 0.58],
@@ -148,6 +198,7 @@
     noise: null,
     engine: null,
     siren: null,
+    sessionKeeper: null,
     muted: false,
     volume: MAX_VOLUME,
     nextStepAt: 0,
@@ -221,12 +272,36 @@
           this.engine = makeLoop('sawtooth', 48, 210);
           this.siren = makeLoop('triangle', 700, 1900);
         }
-        if (this.ctx.state === 'suspended') {
+        // iOS reports "interrupted" instead of "suspended" after a phone call or after the page was hidden.
+        if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
           this.ctx.resume().catch(() => {});
         }
+        this.claimPlaybackSession();
       } catch {
         // Keep the game playable if browser audio initialization is unavailable.
       }
+    },
+
+    claimPlaybackSession() {
+      if (!isIosDevice()) return;
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (!this.sessionKeeper) this.sessionKeeper = createSessionKeeper();
+      if (this.sessionKeeper.paused) {
+        // iOS rejects play() outside a user gesture; needsUserGesture() makes the next tap try again.
+        this.sessionKeeper.play().catch(() => {});
+      }
+    },
+
+    // iOS starts the audio context and the session keeper only inside a user gesture, so a tap must
+    // call activate() for as long as either one is stopped.
+    needsUserGesture() {
+      return !this.isRunning() || Boolean(this.sessionKeeper && this.sessionKeeper.paused);
+    },
+
+    // iOS interrupts the audio context and pauses the session keeper while the page is hidden, and
+    // restarts neither of them when the page shows again.
+    restoreAfterHidden() {
+      if (this.ctx && !this.muted) this.activate();
     },
 
     toggleMute() {
@@ -469,6 +544,9 @@
     },
 
     update() {
+      // A playing session keeper holds the iOS playback session, which keeps a player on the lock screen
+      // and stops music from other apps, so it plays only while the game is visible and unmuted.
+      if (this.sessionKeeper && (this.muted || document.hidden)) this.sessionKeeper.pause();
       if (!this.isRunning()) return;
       const game = STA.game;
       const input = STA.input;

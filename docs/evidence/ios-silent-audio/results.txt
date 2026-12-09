@@ -1,0 +1,26 @@
+iOS Silent Mode and Audio Breaks in Small Theft Auto
+Date: 2026-12-08
+Device: iPhone "L phone", iOS 15.8.8, Safari 15.6 (user agent Version/15.6.8), Web Audio sample rate 48000 Hz.
+Method: ios_webkit_debug_proxy 1.9.1 on Windows 10 over USB; JavaScript evaluated in the live page at
+https://andyrosa.github.io/small_theft_auto/. The music engine's own measurements are in the
+procedural-music-lab repository, docs/evidence/ios-silent-audio/results.txt (commit eedb1f7).
+
+1. Cause
+
+- The game reported no sound on an iPhone. The Music Lab page on the same phone showed its AudioContext
+  "running" at a peak of about -16 dBFS while the listener heard nothing.
+- The iPhone's Ring/Silent switch was on Silent (orange showing). iOS plays Web Audio in its "ambient"
+  session, which that switch mutes.
+- A looping silent <audio> element started inside a tap made the sound audible with the switch on Silent,
+  because a playing media element moves the page into the "playback" session.
+- On the same phone the Music Lab delivered 5.6 s of audio per 10 s of real time without the element and
+  9.9 s with it; the listener heard the first as breaks.
+
+2. Fix verification in the game
+
+- The changed js/audio.js and js/ui-input.js were loaded into the live game page over USB in place of the
+  published files. With Silent mode on, after a tap on Play, the page reported AudioContext "running", the
+  silent element playing, and needsUserGesture() false, and the listener heard footsteps.
+- In a 6 s sample of the game with the silent element playing, the audio clock kept 100 percent of real time.
+- Not verified: leaving Safari and returning. In that test the listener heard no sound, but the proxy listed
+  no page afterward, so it is unknown whether iOS reloaded the tab with the published (unfixed) files.
