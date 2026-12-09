@@ -22,5 +22,6 @@ procedural-music-lab repository, docs/evidence/ios-silent-audio/results.txt (com
   published files. With Silent mode on, after a tap on Play, the page reported AudioContext "running", the
   silent element playing, and needsUserGesture() false, and the listener heard footsteps.
 - In a 6 s sample of the game with the silent element playing, the audio clock kept 100 percent of real time.
-- Not verified: leaving Safari and returning. In that test the listener heard no sound, but the proxy listed
-  no page afterward, so it is unknown whether iOS reloaded the tab with the published (unfixed) files.
+- Leaving Safari and returning, published game (51823c2), Silent mode on: after the Home button, a 5 s wait,
+  and a tap on return, the listener heard the game, and the page reported AudioContext "running", the silent
+  element playing, and needsUserGesture() false.
