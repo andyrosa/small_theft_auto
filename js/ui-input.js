@@ -158,6 +158,7 @@
       timeHelp: byId('time-help'),
       timeState: byId('time-state'),
       soundState: byId('sound-state'),
+      volumeState: byId('volume-state'),
       demoBar: byId('demo-bar'),
       topControls: byId('top-controls'),
       btnGent: byId('btn-gent'),
@@ -244,6 +245,7 @@
     updateLockPanel(lockState);
     setText(els.timeState, game.night ? 'day' : 'night');
     setText(els.soundState, sound.muted ? 'unmute' : 'mute');
+    setText(els.volumeState, sound.muted ? 'unmute at 10%' : 'louder');
     setClass(els.btnHandbrake, 'active', isHeld('handbrake'));
     setClass(els.btnSprint, 'active', isHeld('sprint'));
     return hardLocked;

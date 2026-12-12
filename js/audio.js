@@ -692,35 +692,27 @@
     saveMutedState();
   }
 
-  function stepDownOrRestoreVolume() {
-    const game = STA.game;
-    if (sound.muted) {
-      sound.muted = false;
-      sound.volume = MIN_AUDIBLE_VOLUME;
-      sound.activate();
-      sound.update();
-      saveMutedState();
-      if (!game.demo) STA.say(`Volume: ${Math.round(sound.volume * 100)}%`, STA.NOTE_SECONDS);
-      return;
-    }
-    const nextVolume = Math.max(0, Math.round((sound.volume - VOLUME_STEP) * 10) / 10);
-    sound.volume = nextVolume;
-    if (nextVolume <= 0) {
-      sound.muted = true;
-      sound.update();
-      saveMutedState();
-      if (!game.demo) STA.say('Muted', STA.NOTE_SECONDS);
-      return;
-    }
+  function roundToVolumeStep(volume) {
+    const stepsPerFullVolume = Math.round(MAX_VOLUME / VOLUME_STEP);
+    return Math.round(volume * stepsPerFullVolume) / stepsPerFullVolume;
+  }
+
+  // Shift+M always adds one VOLUME_STEP, and muted counts as zero, so a player who muted because the
+  // sound was too loud gets it back at the quietest level and raises it one consistent step at a time.
+  function raiseVolume() {
+    const startVolume = sound.muted ? 0 : sound.volume;
+    sound.volume = clamp(roundToVolumeStep(startVolume + VOLUME_STEP), MIN_AUDIBLE_VOLUME, MAX_VOLUME);
+    sound.muted = false;
     sound.activate();
     sound.update();
     saveMutedState();
-    if (!game.demo) STA.say(`Volume: ${Math.round(sound.volume * 100)}%`, STA.NOTE_SECONDS);
+    const maxNote = sound.volume >= MAX_VOLUME ? ' (max)' : '';
+    if (!STA.game.demo) STA.say(`Volume: ${Math.round(sound.volume * 100)}%${maxNote}`, STA.NOTE_SECONDS);
   }
 
-  function handleSoundAction(stepDown) {
-    if (stepDown) {
-      stepDownOrRestoreVolume();
+  function handleSoundAction(raise) {
+    if (raise) {
+      raiseVolume();
       return;
     }
     if (STA.game.demo && !sound.isRunning() && !sound.muted) {

@@ -92,6 +92,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 - Sound effects: synthesized multi-gear engine pitch with upshift dips, proximity-scaled police sirens, footsteps, car doors, soft and metallic crashes, streetlamp hits and ground impacts, and mission/WASTED cues.
 - Procedural car radio: the radio plays 14 synthesized multi-section songs across 14 styles (Roots-Rock Reggae, 70s Funk, 16-Bit Chiptune, Dance-Pop / Disco-Pop, Pop-Rock / Classic Rock, Rap / Hip-Hop, Hard Rock, Latin Pop / Reggaeton, EDM / Progressive House, Alt-Rock / Pop-Punk, Classic Country / Honky-Tonk, Chicago Blues Shuffle, Slow Minor Blues, and Acoustic World / Art-Rock). Entering a working civilian car selects a random song without repeating the song that played last. Entering a police cruiser starts on Kingston Crossroads (Roots-Rock Reggae), and the Demo mode chase plays Westside 808 (Rap / Hip-Hop).
 - Changing songs: pressing `N` or clicking or tapping `Next Song` in the top-right bar while driving a working car advances to the next song in the 14-song cycle and displays `Radio: <song title>` for 2.2 seconds.
+- Volume: `M` turns the sound off and on, and turning it on restores the volume it had. `Shift+M` makes the sound 10% louder per press, up to 100%. While the sound is off, `Shift+M` counts it as 0% and brings it back at 10%, so a player who muted because the sound was too loud gets it back quiet. Each `Shift+M` press shows `Volume: <percent>%` during live play.
 - Automatic silence: audio fades out automatically when the game is paused, muted, in a background tab, or unfocused.
 
 ## Controls
@@ -106,6 +107,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Enter / exit / commandeer vehicle | `E` |
 | Keyboard | Cycle chase / aerial / POV view | `C` |
 | Keyboard | Toggle mute | `M` |
+| Keyboard | 10% louder; while muted, unmute at 10% | `Shift+M` |
 | Keyboard | Toggle day / night (in Test Mode or Demo) | `L` |
 | Keyboard | Pause / resume (or release pointer lock) | `Esc` |
 | Keyboard | Return to Demo mode | `R` |
