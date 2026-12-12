@@ -15,7 +15,7 @@
     PALETTE, RESET_SEED, SPECTATOR_SEED, STAR_SEED, UNDERWATER_AIR_SECONDS,
     CAR_WHEELBASE, FAMILY_MAX_FRONT_WHEEL_ANGLE, SLICK_MAX_FRONT_WHEEL_ANGLE,
     TIRE_GRIP_G, SLICK_TIRE_GRIP_G, MIN_GRIP_SPEED,
-    HANDBRAKE_TURN_RATE, HANDBRAKE_DECEL, SLIDE_SCRUB_DECEL,
+    LOCKED_TIRE_GRIP_RATIO, SLIDE_SCRUB_DECEL,
     FRONT_AXLE_GRIP_SHARE, MAX_LONG_G_RATIO, RESTORE_YAW_RATE,
     STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO, UNDERSTEER_SCRUB_DECEL, CAR_AIRBORNE_MIN_LIFT,
     WALL_SCRAPE_FRICTION, WALL_BOUNCE,
@@ -1705,10 +1705,8 @@
       car.speed = slowBy(car.speed, COAST_DECEL * deltaSeconds);
     }
 
-    if (handbrake) {
-      car.speed = slowBy(car.speed, HANDBRAKE_DECEL * deltaSeconds);
-    }
-    if (Math.abs(car.slip) > 0.01) {
+    // slideOnLockedRear applies the tire forces of a handbrake slide, which include this scrub.
+    if (!handbrake && Math.abs(car.slip) > 0.01) {
       car.speed = slowBy(car.speed, SLIDE_SCRUB_DECEL * Math.abs(Math.sin(car.slip)) * deltaSeconds);
     }
     if (throttle > 0 && car.speed >= -THROTTLE_BRAKE_MIN_SPEED) car.driveMode = 'D';
@@ -1729,40 +1727,40 @@
     const grip = car.slick ? SLICK_TIRE_GRIP_G : TIRE_GRIP_G;
     car.brakeGripShare = footBrake || throttleBrakes ? BRAKE_DECEL / GRAVITY / grip : 0;
     car.rearLocked = handbrake;
+    if (handbrake) {
+      car.frontOverdrive = 0;
+      slideOnLockedRear(car, turnInput, grip, deltaSeconds);
+      moveCar(car, deltaSeconds);
+      return;
+    }
     const usedLongG = Math.min(grip * MAX_LONG_G_RATIO, longitudinalG);
     const lateralGrip = Math.sqrt(Math.max(0, grip * grip - usedLongG * usedLongG));
     const gripSpeed = Math.max(Math.abs(car.speed), MIN_GRIP_SPEED);
     const gripYawRate = lateralGrip * GRAVITY / gripSpeed;
     const bankYawAssist = -GRAVITY * bankTan / gripSpeed;
-    let yawRate = 0;
-    let straightenRate = 0;
-    if (handbrake) {
-      const steerFactor = clamp(Math.abs(car.speed) / 8, 0, 1);
-      yawRate = turnInput * Math.sign(car.speed) * steerFactor * HANDBRAKE_TURN_RATE;
-      straightenRate = FRONT_AXLE_GRIP_SHARE * gripYawRate;
-      car.frontOverdrive = 0;
-    } else {
-      const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
-      const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(turnInput || 1) * bankTan);
-      const fullLockAngle = Math.min(maxWheelAngle, Math.atan(STEER_OVERDRIVE_RATIO * effectiveLatG * GRAVITY * CAR_WHEELBASE / (gripSpeed * gripSpeed)));
-      const pathYawRate = car.speed * Math.tan(turnInput * fullLockAngle) / CAR_WHEELBASE;
-      const gripYawLimit = pathYawRate >= 0
-        ? Math.max(gripYawRate, gripYawRate + bankYawAssist)
-        : Math.max(gripYawRate, gripYawRate - bankYawAssist);
-      // Grip falls and scrub rises gradually past the limit, as a tire's force falls past its peak slip angle.
-      const overdrive = clamp((Math.abs(pathYawRate) / gripYawLimit - 1) / (STEER_OVERDRIVE_RATIO - 1), 0, 1);
-      const frontGripShare = 1 - (1 - FRONT_SLIDE_GRIP_RATIO) * overdrive;
-      yawRate = clamp(pathYawRate, -gripYawLimit * frontGripShare, gripYawLimit * frontGripShare);
-      straightenRate = gripYawRate * frontGripShare;
-      car.speed = slowBy(car.speed, UNDERSTEER_SCRUB_DECEL * overdrive * deltaSeconds);
-      car.frontOverdrive = overdrive;
-    }
-    if (!handbrake && Math.abs(car.slip) > 0.02 && Math.abs(car.speed) >= MIN_GRIP_SPEED) {
+    const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
+    const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(turnInput || 1) * bankTan);
+    const fullLockAngle = Math.min(maxWheelAngle, Math.atan(STEER_OVERDRIVE_RATIO * effectiveLatG * GRAVITY * CAR_WHEELBASE / (gripSpeed * gripSpeed)));
+    const pathYawRate = car.speed * Math.tan(turnInput * fullLockAngle) / CAR_WHEELBASE;
+    const gripYawLimit = pathYawRate >= 0
+      ? Math.max(gripYawRate, gripYawRate + bankYawAssist)
+      : Math.max(gripYawRate, gripYawRate - bankYawAssist);
+    // Grip falls and scrub rises gradually past the limit, as a tire's force falls past its peak slip angle.
+    const overdrive = clamp((Math.abs(pathYawRate) / gripYawLimit - 1) / (STEER_OVERDRIVE_RATIO - 1), 0, 1);
+    const frontGripShare = 1 - (1 - FRONT_SLIDE_GRIP_RATIO) * overdrive;
+    const yawRate = clamp(pathYawRate, -gripYawLimit * frontGripShare, gripYawLimit * frontGripShare);
+    const straightenRate = gripYawRate * frontGripShare;
+    car.speed = slowBy(car.speed, UNDERSTEER_SCRUB_DECEL * overdrive * deltaSeconds);
+    car.frontOverdrive = overdrive;
+    const startYaw = car.yaw;
+    if (Math.abs(car.slip) > 0.02 && Math.abs(car.speed) >= MIN_GRIP_SPEED) {
       const alignYaw = clamp(car.slip, -RESTORE_YAW_RATE * deltaSeconds, RESTORE_YAW_RATE * deltaSeconds) * clamp(Math.abs(car.speed) / 8, 0, 1);
       car.yaw += alignYaw;
       car.slip -= alignYaw;
     }
     car.yaw -= yawRate * deltaSeconds;
+    // A handbrake pull starts from the car's rotation at that moment, so slideOnLockedRear needs the latest rate.
+    if (deltaSeconds > 0) car.spinRate = angleDiff(startYaw, car.yaw) / deltaSeconds;
     car.slip = angleDiff(0, car.slip + yawRate * deltaSeconds);
     if (Math.abs(car.slip) > Math.PI / 2) {
       car.slip = angleDiff(0, car.slip - Math.PI * Math.sign(car.slip));
@@ -1771,6 +1769,56 @@
     car.slip -= clamp(car.slip, -straightenRate * deltaSeconds, straightenRate * deltaSeconds);
     if (Math.abs(car.speed) < MIN_GRIP_SPEED) car.slip = 0;
     moveCar(car, deltaSeconds);
+  }
+
+  // A car with locked rear wheels, as two axles on a rigid body. The car keeps its rotation rate (car.spinRate,
+  // radians per second, positive as car.yaw grows) from step to step, because only tire forces change it.
+  // The rolling front tires push across their wheels, up to their share of the grip, toward the direction the wheels point.
+  // The locked rear tires slide, and their friction pushes against the direction the rear axle moves.
+  // Each push is limited to what stops its axle's motion in this step, so a slow car settles instead of jittering.
+  function slideOnLockedRear(car, turnInput, grip, deltaSeconds) {
+    // updateSimulation receives a zero step when two animation frames share a timestamp; nothing moves in it.
+    if (deltaSeconds <= 0) return;
+    // The front axle carries FRONT_AXLE_GRIP_SHARE of the weight, so the center of mass is that share of the wheelbase from the rear axle.
+    const frontArm = CAR_WHEELBASE * (1 - FRONT_AXLE_GRIP_SHARE);
+    const rearArm = CAR_WHEELBASE * FRONT_AXLE_GRIP_SHARE;
+    // The yaw moment of inertia per unit mass of a car is close to the product of its axle distances from the center of mass.
+    const inertiaPerMass = frontArm * rearArm;
+    const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
+    // Positive turnInput lowers car.yaw, so the wheels point at a negative angle in car.yaw's direction.
+    const wheelAngle = -turnInput * maxWheelAngle;
+    const wheelSin = Math.sin(wheelAngle);
+    const wheelCos = Math.cos(wheelAngle);
+    let alongVel = car.speed * Math.cos(car.slip);
+    let acrossVel = car.speed * Math.sin(car.slip);
+    let spinRate = car.spinRate || 0;
+
+    const frontAcrossWheelVel = -alongVel * wheelSin + (acrossVel + frontArm * spinRate) * wheelCos;
+    const frontResponse = 1 + (frontArm * wheelCos) ** 2 / inertiaPerMass;
+    const frontMaxAccel = FRONT_AXLE_GRIP_SHARE * grip * GRAVITY;
+    const frontAccel = clamp(-frontAcrossWheelVel / (frontResponse * deltaSeconds), -frontMaxAccel, frontMaxAccel);
+    alongVel -= wheelSin * frontAccel * deltaSeconds;
+    acrossVel += wheelCos * frontAccel * deltaSeconds;
+    spinRate += frontArm * wheelCos * frontAccel / inertiaPerMass * deltaSeconds;
+
+    const rearAcrossVel = acrossVel - rearArm * spinRate;
+    const rearSlideSpeed = Math.hypot(alongVel, rearAcrossVel);
+    if (rearSlideSpeed > 1e-6) {
+      const slideAlong = alongVel / rearSlideSpeed;
+      const slideAcross = rearAcrossVel / rearSlideSpeed;
+      const rearResponse = 1 + (rearArm * slideAcross) ** 2 / inertiaPerMass;
+      const rearMaxAccel = (1 - FRONT_AXLE_GRIP_SHARE) * grip * LOCKED_TIRE_GRIP_RATIO * GRAVITY;
+      const rearAccel = Math.min(rearMaxAccel, rearSlideSpeed / (rearResponse * deltaSeconds));
+      alongVel -= slideAlong * rearAccel * deltaSeconds;
+      acrossVel -= slideAcross * rearAccel * deltaSeconds;
+      spinRate += rearArm * slideAcross * rearAccel / inertiaPerMass * deltaSeconds;
+    }
+
+    const travel = car.yaw + Math.atan2(acrossVel, alongVel);
+    const speed = Math.hypot(alongVel, acrossVel);
+    car.spinRate = spinRate;
+    car.yaw += spinRate * deltaSeconds;
+    setCarVelocity(car, speed * Math.sin(travel), speed * Math.cos(travel));
   }
 
   function moveCar(car, deltaSeconds) {
