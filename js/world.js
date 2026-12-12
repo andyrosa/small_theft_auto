@@ -9,7 +9,7 @@
     FOOT_TO_M, BLOCK_STEP, GRID_COLS, GRID_ROWS, TRACK_COL_START, TRACK_START_X,
     WORLD_END_X, WORLD_END_Z, WORLD_PAD, WATER_Y, COAST_WALL_OUT,
     SAND_TOP_Y, SAND_END_OUT, SAND_END_Y, SHALLOW_OCEAN_MARGIN, DEEP_OCEAN_HALF_SPAN,
-    WATER_LINE_OUT, SEAWALL_PARAPET_TOP_Y, OCEAN_WALK_LIMIT_OUT,
+    WATER_LINE_OUT, SEAWALL_PARAPET_TOP_Y, OCEAN_LIMIT_OUT,
     ISLET_SAND_TOP_Y, ISLET_GRASS_TOP_Y, ISLETS,
     TRACK_CENTER_X, TRACK_CENTER_Z, TRACK_OUTER_HALF_X, TRACK_INNER_HALF_X,
     TRACK_MID_RADIUS, TRACK_STRAIGHT_HALF_Z, TRACK_CURB_WIDTH, TRACK_SKIRT_WIDTH,
@@ -326,16 +326,24 @@
     return false;
   }
 
-  function isSolid(posX, posZ, radius) {
-    if (posX < -WORLD_PAD + radius || posZ < -WORLD_PAD + radius ||
-        posX > WORLD_END_X + WORLD_PAD - radius || posZ > WORLD_END_Z + WORLD_PAD - radius) {
-      return true;
-    }
-    return isBuildingSolid(posX, posZ, radius);
+  // Negative inside the island: the distance in from the island's edge, which is the inner face of the seawall parapet.
+  function signedCoastDistance(posX, posZ) {
+    const outX = Math.max(-WORLD_PAD - posX, posX - (WORLD_END_X + WORLD_PAD));
+    const outZ = Math.max(-WORLD_PAD - posZ, posZ - (WORLD_END_Z + WORLD_PAD));
+    return outX > 0 || outZ > 0 ? coastDistanceOut(posX, posZ) : Math.max(outX, outZ);
   }
 
-  function isPlayerSolid(posX, posZ, radius) {
-    if (coastDistanceOut(posX, posZ) > OCEAN_WALK_LIMIT_OUT - radius) {
+  // A person climbs over the seawall parapet; a car crosses it only when the car's bottom is above the parapet's top.
+  function isCarSolid(posX, posZ, radius, bottomY) {
+    if (bottomY < SEAWALL_PARAPET_TOP_Y) {
+      const coastDistance = signedCoastDistance(posX, posZ);
+      if (coastDistance > -radius && coastDistance < COAST_WALL_OUT + radius) return true;
+    }
+    return isSolid(posX, posZ, radius);
+  }
+
+  function isSolid(posX, posZ, radius) {
+    if (coastDistanceOut(posX, posZ) > OCEAN_LIMIT_OUT - radius) {
       return true;
     }
     return isBuildingSolid(posX, posZ, radius);
@@ -1377,7 +1385,7 @@
     clouds,
     isBuildingSolid,
     isSolid,
-    isPlayerSolid,
+    isCarSolid,
     isCameraBlocked,
     createPointGrid,
     assertMaterialId,

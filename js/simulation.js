@@ -9,7 +9,7 @@
     BLOCK_STEP, GRID_COLS, GRID_ROWS, TRACK_COL_START, TRACK_START_X,
     WORLD_END_X, WORLD_END_Z, WORLD_PAD,
     PARKED_CURB_OFFSET, PARKED_CORNER_CLEARANCE, STARTER_CAR, PLAYER_START,
-    WATER_Y, WATER_LINE_OUT, PLAYER_HEIGHT, OCEAN_WALK_LIMIT_OUT,
+    WATER_Y, WATER_LINE_OUT, PLAYER_HEIGHT, OCEAN_LIMIT_OUT,
     AUTO_JUMP_LOOKAHEAD, AUTO_JUMP_MIN_STEP, AUTO_JUMP_CLEARANCE, AUTO_JUMP_MIN_SPEED,
     TRACK_CENTER_X, TRACK_CENTER_Z, TRACK_INNER_HALF_X, TRACK_STRAIGHT_HALF_Z,
     PALETTE, RESET_SEED, SPECTATOR_SEED, STAR_SEED, UNDERWATER_AIR_SECONDS,
@@ -28,7 +28,7 @@
     COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE, MUFFLER_PRICE,
     CLOUD_WRAP,
     sandHeightAt, isletHeightAt, coastDistanceOut, groundHeightAt,
-    lampSpots, clouds, buildClouds, isSolid, isPlayerSolid, createPointGrid,
+    lampSpots, clouds, buildClouds, isSolid, isCarSolid, createPointGrid,
     sound,
     WIN_CASH_TARGET, playLimits,
     syncPlayLimitsFromStorage, flushPlayLimits, persistSavedCash,
@@ -466,12 +466,13 @@
     return hits;
   }
 
-  function moveWithCollisionAxes(entity, deltaX, deltaZ, radius) {
-    return moveWithSolidAxes(entity, deltaX, deltaZ, radius, isSolid);
+  function moveWithCollisionAxes(car, deltaX, deltaZ, radius) {
+    const bottomY = groundHeightAt(car.posX, car.posZ) + car.lift;
+    return moveWithSolidAxes(car, deltaX, deltaZ, radius, (posX, posZ, testRadius) => isCarSolid(posX, posZ, testRadius, bottomY));
   }
 
-  function moveWithCollision(entity, deltaX, deltaZ, radius) {
-    return moveWithSolidAxes(entity, deltaX, deltaZ, radius, isSolid) !== 0;
+  function moveWithCollision(car, deltaX, deltaZ, radius) {
+    return moveWithCollisionAxes(car, deltaX, deltaZ, radius) !== 0;
   }
 
   function hasLineOfSightCoords(fromX, fromZ, toX, toZ, radius) {
@@ -1115,10 +1116,10 @@
   function advanceAir(person, deltaSeconds) {
     const air = person.air;
     if (air.jump) {
-      if (!isPlayerSolid(person.posX + air.velX * deltaSeconds, person.posZ, PLAYER_RADIUS)) {
+      if (!isSolid(person.posX + air.velX * deltaSeconds, person.posZ, PLAYER_RADIUS)) {
         person.posX += air.velX * deltaSeconds;
       }
-      if (!isPlayerSolid(person.posX, person.posZ + air.velZ * deltaSeconds, PLAYER_RADIUS)) {
+      if (!isSolid(person.posX, person.posZ + air.velZ * deltaSeconds, PLAYER_RADIUS)) {
         person.posZ += air.velZ * deltaSeconds;
       }
       air.velY -= GRAVITY * deltaSeconds;
@@ -1131,9 +1132,8 @@
       }
       return false;
     }
-    const solidFn = person === game.player ? isPlayerSolid : isSolid;
     const airRadius = person === game.player ? PLAYER_RADIUS : PED_RADIUS;
-    moveWithSolidAxes(person, air.velX * deltaSeconds, air.velZ * deltaSeconds, airRadius, solidFn);
+    moveWithSolidAxes(person, air.velX * deltaSeconds, air.velZ * deltaSeconds, airRadius, isSolid);
     person.yaw += air.spin * deltaSeconds;
     air.velY = Math.max(-55, air.velY - GRAVITY * deltaSeconds);
     air.worldY += air.velY * deltaSeconds;
@@ -1207,8 +1207,7 @@
   }
 
   function personBlocked(person, testX, testZ, radius) {
-    const solidFn = person === game.player ? isPlayerSolid : isSolid;
-    if (solidFn(testX, testZ, radius)) return true;
+    if (isSolid(testX, testZ, radius)) return true;
     if (!getActiveRide() && personTouches(person, game.player, testX, testZ)) return true;
     const peds = queryAround(pedGrid, testX, testZ, PERSON_TOUCH_DISTANCE + MOVER_QUERY_PAD, nearPedsForPerson);
     for (let idx = 0; idx < peds.length; idx++) {
@@ -1438,7 +1437,7 @@
 
   function isNavigableWater(posX, posZ) {
     const outDist = coastDistanceOut(posX, posZ);
-    return outDist >= WATER_LINE_OUT + 1.0 && outDist <= OCEAN_WALK_LIMIT_OUT - 2 && isletHeightAt(posX, posZ) === null;
+    return outDist >= WATER_LINE_OUT + 1.0 && outDist <= OCEAN_LIMIT_OUT - 2 && isletHeightAt(posX, posZ) === null;
   }
 
   function windsurfNeutralSailTrim(boardYaw, appWindX, appWindZ, appSpeed) {
@@ -1607,7 +1606,7 @@
     const driftZ = Math.cos(windBlowAngle) * windSpeedMps * airborneDrift;
     const nextX = craft.posX + (Math.sin(craft.yaw) * craft.speed + driftX) * deltaSeconds;
     const nextZ = craft.posZ + (Math.cos(craft.yaw) * craft.speed + driftZ) * deltaSeconds;
-    if (coastDistanceOut(nextX, nextZ) <= OCEAN_WALK_LIMIT_OUT - 10) {
+    if (coastDistanceOut(nextX, nextZ) <= OCEAN_LIMIT_OUT - 10) {
       craft.posX = nextX;
       craft.posZ = nextZ;
     } else {
@@ -1984,8 +1983,16 @@
     return Boolean(car.avoid && (car.avoid.phase === 'reverse' || car.avoid.phase === 'yield'));
   }
 
+  // Traffic drives only on the island's roads, so for traffic the island's edge is a wall; the player's car has no such wall.
+  function isTrafficSolid(posX, posZ) {
+    const radius = CAR_COLLISION_RADIUS;
+    return posX < -WORLD_PAD + radius || posZ < -WORLD_PAD + radius
+      || posX > WORLD_END_X + WORLD_PAD - radius || posZ > WORLD_END_Z + WORLD_PAD - radius
+      || isSolid(posX, posZ, radius);
+  }
+
   function isTrafficPointClear(car, testX, testZ, edge) {
-    if (isSolid(testX, testZ, CAR_COLLISION_RADIUS)) return false;
+    if (isTrafficSolid(testX, testZ)) return false;
     if (testZ > WORLD_PAD && testZ < WORLD_END_Z - WORLD_PAD && testX > TRACK_START_X - edge) return false;
     const others = queryAround(carGrid, testX, testZ, NPC_BYPASS_CAR_CLEARANCE + MOVER_QUERY_PAD, nearCarsForTurn);
     for (let idx = 0; idx < others.length; idx++) {
@@ -2032,7 +2039,7 @@
     const nextX = car.posX + forwardX * car.speed * deltaSeconds;
     const nextZ = car.posZ + forwardZ * car.speed * deltaSeconds;
     const pastTrackEdge = car.posZ > WORLD_PAD && car.posZ < WORLD_END_Z - WORLD_PAD && nextX > TRACK_START_X - edge;
-    if (isSolid(nextX, nextZ, CAR_COLLISION_RADIUS) || pastTrackEdge) {
+    if (isTrafficSolid(nextX, nextZ) || pastTrackEdge) {
       car.speed = 0;
       return 'solid';
     }
@@ -2133,7 +2140,7 @@
     const nextX = car.posX + forwardX * car.speed * deltaSeconds;
     const nextZ = car.posZ + forwardZ * car.speed * deltaSeconds;
     const pastTrackEdge = nextZ > WORLD_PAD && nextZ < WORLD_END_Z - WORLD_PAD && nextX > TRACK_START_X - edge;
-    if (isSolid(nextX, nextZ, CAR_COLLISION_RADIUS) || pastTrackEdge || peopleBlockCar(car, nextX, nextZ, car.yaw)) {
+    if (isTrafficSolid(nextX, nextZ) || pastTrackEdge || peopleBlockCar(car, nextX, nextZ, car.yaw)) {
       car.speed = approachSpeed(car.speed, 0, TRAFFIC_BRAKE, TRAFFIC_BRAKE, deltaSeconds);
     } else {
       car.posX = nextX;
@@ -2214,7 +2221,7 @@
       car.speed = approachSpeed(car.speed, targetSpeed, accelRate, TRAFFIC_BRAKE, deltaSeconds);
       const nextX = car.posX + forwardX * car.speed * deltaSeconds;
       const nextZ = car.posZ + forwardZ * car.speed * deltaSeconds;
-      if ((car.speed < 0 && isSolid(nextX, nextZ, CAR_COLLISION_RADIUS)) || peopleBlockCar(car, nextX, nextZ, car.yaw)) {
+      if ((car.speed < 0 && isTrafficSolid(nextX, nextZ)) || peopleBlockCar(car, nextX, nextZ, car.yaw)) {
         car.speed = approachSpeed(car.speed, 0, TRAFFIC_BRAKE, TRAFFIC_BRAKE, deltaSeconds);
       } else {
         car.posX = nextX;
@@ -2644,7 +2651,7 @@
         posX: car.posX + Math.sin(worldAngle) * offset,
         posZ: car.posZ + Math.cos(worldAngle) * offset,
       };
-      const blocked = isPlayerSolid(exitPos.posX, exitPos.posZ, 0.5) ||
+      const blocked = isSolid(exitPos.posX, exitPos.posZ, 0.5) ||
         game.cars.some(otherCar => otherCar !== car && dist2D(otherCar, exitPos) < 2);
       if (!blocked) {
         chosenPos = exitPos;
