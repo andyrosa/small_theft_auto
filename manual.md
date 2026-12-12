@@ -123,6 +123,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Touch | Enter / exit / commandeer | Bottom-right `Enter` / `Exit` / `Commandeer` button |
 | Touch | Cycle view | Bottom-right `Aerial` / `POV` / `Chase` button (names the next view) |
 | Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
+| Touch | 10% louder; while muted, unmute at 10% (same as `Shift+M`) | Top-right `Louder` button |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
 | Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button |
 
