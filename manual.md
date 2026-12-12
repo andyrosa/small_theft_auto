@@ -18,6 +18,7 @@ On load, the game starts in Demo mode, playing a repeating scripted chase along 
 - Character appearance: in Demo mode, the bottom bar shows `Gent` / `Dame` and `Milk` / `Chocolate` skin tone buttons on the same line as `Play`, where mouse movement does not move the character. To change the appearance during live play, click `Restart` or press `R` to return to Demo mode. The selection persists in `localStorage` across page reloads and restarts.
 - Starting live play: click or tap `Play`, or press any key except `M`, `N`, or `L`. Pressing `M` (or tapping `Sound` on a touch screen) activates or mutes audio, pressing `N` changes the radio song, and pressing `L` (or clicking/tapping `Night` / `Day`) toggles day and night while keeping Demo mode active.
 - Returning to Demo mode: press `R` or tap `Restart`.
+- Updates: the game checks for a newly published version whenever it starts Demo mode, at most once a minute, and whenever its tab or app comes back into view. When a new version exists, the game reloads itself in Demo mode; during live play it waits until the next return to Demo mode.
 
 ## The Island
 

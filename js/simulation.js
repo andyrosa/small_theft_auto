@@ -919,6 +919,7 @@
 
   function startDemo() {
     game.demo = true;
+    STA.checkForUpdate(false);
     const leadCar = game.cars[0];
     const startPt = demoCornerPoint(DEMO_LANE_OFFSET, DEMO_START_STRAIGHT, Infinity);
     Object.assign(leadCar, {
