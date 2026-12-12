@@ -4,7 +4,7 @@
   const STA = rootScope.STA;
   const {
     TAU, clamp, dist2D, groundHeightAt,
-    FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, WRECK_IMPACT,
+    FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, WRECK_IMPACT, CAR_AIRBORNE_MIN_LIFT,
   } = STA;
 
   const RADIO_VOLUME = 0.6;
@@ -101,6 +101,9 @@
   // A drift angle below SQUEAL_MIN_SLIP_SIN is a tire working within grip, so it stays silent.
   const SQUEAL_MIN_SLIP_SIN = 0.05;
   const SQUEAL_FULL_SLIP_SIN = 0.3;
+  // Braking that uses this share of the tires' grip starts to squeal, and braking at the grip limit squeals fully,
+  // so the family car (1.0 g brakes on 0.9 g tires) squeals fully and the slick car (1.2 g tires) squeals partly.
+  const SQUEAL_MIN_BRAKE_GRIP_SHARE = 0.7;
   // Below this speed a sliding tire rubs rather than squeals.
   const SQUEAL_MIN_SPEED = 3;
   const SQUEAL_FULL_SPEED = 10;
@@ -113,11 +116,15 @@
   const SQUEAL_WOBBLE_HZ = 60;
   const SQUEAL_WOBBLE_RATE = 7;
 
-  // The larger of front-tire understeer and whole-car drift sets the squeal, from 0 (gripping) to 1.
+  // The largest of front-tire understeer, whole-car drift, hard braking, and locked rear wheels sets the squeal,
+  // from 0 (gripping) to 1. Tires off the ground are silent.
   function tireSlideAmount(car) {
+    if (car.lift > CAR_AIRBORNE_MIN_LIFT) return 0;
     const speedShare = clamp((Math.abs(car.speed) - SQUEAL_MIN_SPEED) / (SQUEAL_FULL_SPEED - SQUEAL_MIN_SPEED), 0, 1);
     const driftShare = clamp((Math.abs(Math.sin(car.slip || 0)) - SQUEAL_MIN_SLIP_SIN) / (SQUEAL_FULL_SLIP_SIN - SQUEAL_MIN_SLIP_SIN), 0, 1);
-    return speedShare * Math.max(car.frontOverdrive || 0, driftShare);
+    const brakeShare = clamp(((car.brakeGripShare || 0) - SQUEAL_MIN_BRAKE_GRIP_SHARE) / (1 - SQUEAL_MIN_BRAKE_GRIP_SHARE), 0, 1);
+    const lockedShare = car.rearLocked ? 1 : 0;
+    return speedShare * Math.max(car.frontOverdrive || 0, driftShare, brakeShare, lockedShare);
   }
 
   // A narrow band of looping noise gives the pitched hiss of rubber sliding on asphalt.
