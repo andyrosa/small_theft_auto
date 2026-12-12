@@ -7,6 +7,7 @@
     MAT_SURFACE, MAT_EMISSIVE,
     FOOT_TO_M, WORLD_END_X, WORLD_END_Z,
     WATER_Y, WATER_LINE_OUT, CAMERA_MIN_WATER_CLEARANCE,
+    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV,
     SKY_COLOR, NIGHT_SKY_COLOR, SUN_DIR, MOON_DIR, PALETTE, SKIN_COLORS, STAR_SEED,
     FAMILY_CAR_ENGINE, CLOUD_WRAP, CLOUD_FADE_MARGIN,
     STATIC_FLOATS_PER_VERTEX, TEMPLATE_FLOATS, SHORE_STATIONS,
@@ -814,7 +815,7 @@ void main() {
   }
 
   function pushSky(eye, inView) {
-    if (!game.camSatellite) {
+    if (game.camMode !== CAMERA_MODE_AERIAL) {
       if (game.night) {
         const moonX = eye[0] + MOON_DIR[0] * MOON_DISTANCE;
         const moonY = eye[1] + MOON_DIR[1] * MOON_DISTANCE;
@@ -1158,18 +1159,18 @@ void main() {
     pushInstance(sceneLists.dog, pup.posX, 0.18, pup.posZ, pup.yaw, 0, 0, 0, 1, 1, 1, pup.bodyColor, pup.earColor, NO_COLOR, swing, 0);
   }
 
-  function pushParamotor(craft) {
+  function pushParamotor(craft, showRider) {
     const hover = craft.riding ? Math.sin(game.time * 2.2) * 0.08 : 0;
     const craftY = craft.posY + hover;
     pushInstance(sceneLists.paramotor, craft.posX, craftY, craft.posZ, craft.yaw, craft.pitch, craft.roll, 0, 1, 1, 1, craft.color, craft.accentColor, NO_COLOR, 0, 0);
-    if (craft.riding) {
+    if (craft.riding && showRider) {
       const humanList = playerLook.gender === 'dame' ? sceneLists.humanDame : sceneLists.humanGent;
       const skinColor = SKIN_COLORS[playerLook.skin];
       pushInstance(humanList, craft.posX, craftY + 0.10, craft.posZ, craft.yaw, craft.pitch * 0.5, craft.roll * 0.7, 0, 1, 1, 1, PALETTE.mint, skinColor, NO_COLOR, 0, 0);
     }
   }
 
-  function pushWindsurf(board) {
+  function pushWindsurf(board, showRider) {
     const bob = Math.sin(game.time * 2.6) * 0.05;
     const speedRatio = clamp(board.speed / WINDSURF_TOP_SPEED, -0.25, 1);
     const pitch = -speedRatio * 0.08;
@@ -1198,7 +1199,7 @@ void main() {
     const windBlowAngle = game.windFromAngle + Math.PI + Math.sin(game.time * 7.5) * 0.08;
     pushInstance(sceneLists.windsock, tipX, tipY, tipZ, windBlowAngle, Math.sin(game.time * 9.0) * 0.06, 0, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0, 0);
 
-    if (board.riding) {
+    if (board.riding && showRider) {
       const riderX = board.posX - sinYaw * 0.55;
       const riderZ = board.posZ - cosYaw * 0.55;
       const humanList = playerLook.gender === 'dame' ? sceneLists.humanDameSwim : sceneLists.humanGentSwim;
@@ -1228,14 +1229,31 @@ void main() {
   const REARVIEW_HALF_FOV_Y = 0.42;
   const REARVIEW_SIDE_SLOPE_PAD = 1.25;
   const REARVIEW_MAX_CULL_DIST = 220;
+  // POV eye heights are above the actor's ground or water level, measured from the templates in world.js:
+  // the human eye boxes sit 1.45 to 1.48 m above the feet, and the sedan's glass cabin spans 1.11 to 1.66 m.
+  const POV_EYE_HEIGHT_FOOT = 1.5;
+  const POV_EYE_HEIGHT_CAR = 1.58;
+  const POV_EYE_HEIGHT_WINDSURF = 1.74;
+  const POV_EYE_HEIGHT_PARAMOTOR = 1.62;
+  // Forward offsets along the actor's heading. The car eye sits at the front of the glass cabin (which ends at 0.61 m),
+  // ahead of the roof (which ends at 0.16 m), because an eye farther back showed the roof across the top of the screen
+  // and the hood across the bottom 45% (Playwright Chromium, 2026-12-11).
+  const POV_EYE_FORWARD_FOOT = 0.18;
+  const POV_EYE_FORWARD_CAR = 0.5;
+  const POV_EYE_FORWARD_WINDSURF = -0.4;
+  const POV_EYE_FORWARD_PARAMOTOR = 0.18;
+  const POV_LOOK_DIST = 20;
+  const POV_LOOK_DOWN = 0.6;
+  // The eye sits inside the car cabin, so the near plane must clear the windshield and roof but not the hood.
+  const POV_NEAR_CLIP = 0.15;
 
   function cameraHalfFovY(aspect) {
     if (aspect >= 1) return BASE_HALF_FOV_Y;
     return Math.min(MAX_PORTRAIT_HALF_FOV_Y, Math.atan(Math.tan(BASE_HALF_FOV_Y) / Math.max(aspect, MIN_PORTRAIT_ASPECT_FOR_FOV)));
   }
 
-  function computeCameraNear(isSatellite, cameraPull, eyeY) {
-    if (isSatellite && cameraPull >= 1) {
+  function computeCameraNear(isAerial, cameraPull, eyeY) {
+    if (isAerial && cameraPull >= 1) {
       return eyeY > 40 ? Math.min(3.5, 1.4 + (eyeY - 40) * 0.05) : 1.4;
     }
     return clamp(cameraPull * 1.15, 0.42, 1.1);
@@ -1275,7 +1293,7 @@ void main() {
   }
 
   function isRearviewActive() {
-    return Boolean(game.car) && !game.demo && !game.camSatellite && !game.wasted && !game.celebration;
+    return Boolean(game.car) && !game.demo && game.camMode !== CAMERA_MODE_AERIAL && !game.wasted && !game.celebration;
   }
 
   function setUniforms(target, vpMatrix, fogScale, passId) {
@@ -1401,7 +1419,7 @@ void main() {
     }
 
     if (game.demo) {
-      if (!game.camSatellite && game.time < DEMO_ROADSIDE_FROM) {
+      if (game.camMode === CAMERA_MODE_CHASE && game.time < DEMO_ROADSIDE_FROM) {
         game.camOrbit = DEMO_CHASE_ORBIT;
       }
     } else if (!game.camDragging && !game.paused) {
@@ -1415,38 +1433,56 @@ void main() {
       : ridingParamotor ? game.paramotor.posY
       : groundHeightAt(actor.posX, actor.posZ) + playerAirY;
     const focusY = groundY + (game.car ? 1.15 : ridingWindsurf ? 1.55 : ridingParamotor ? 2.6 : 1.38);
+    const aerial = game.camMode === CAMERA_MODE_AERIAL;
+    const povActive = game.camMode === CAMERA_MODE_POV && !celebrating && !roadside;
 
     const camAngle = celebrating
       ? game.celebration.baseYaw + game.celebration.elapsed * CELEBRATION_ORBIT_SPEED
       : roadside ? Math.atan2(actor.posX - roadside.posX, actor.posZ - roadside.posZ)
+      : povActive && activeRide ? activeRide.yaw + game.camOrbit
       : game.camYaw + game.camOrbit;
     viewState.camAngle = camAngle;
 
     const satelliteHeight = Math.max(SATELLITE_MIN_HEIGHT, game.car ? Math.abs(game.car.speed) * SATELLITE_HEIGHT_PER_SPEED : 0);
     const camDist = celebrating ? CELEBRATION_CAMERA_DISTANCE
       : roadside ? Math.hypot(actor.posX - roadside.posX, actor.posZ - roadside.posZ)
-      : game.camSatellite ? satelliteHeight
+      : aerial ? satelliteHeight
       : game.car ? 10.4 : ridingWindsurf ? 9.0 : ridingParamotor ? 13.5 : 5.7;
     const camLift = celebrating ? CELEBRATION_CAMERA_LIFT
       : roadside ? roadside.posY - focusY
-      : game.camSatellite ? satelliteHeight
+      : aerial ? satelliteHeight
       : game.car ? 4.1 : ridingWindsurf ? 3.5 : ridingParamotor ? 4.8 : 2.85;
     const sinCam = Math.sin(camAngle);
     const cosCam = Math.cos(camAngle);
 
     let pull = 1;
-    for (let stepFrac = 0.12; stepFrac <= 1.001 && !roadside; stepFrac += 0.08) {
+    for (let stepFrac = 0.12; stepFrac <= 1.001 && !roadside && !povActive; stepFrac += 0.08) {
       if (isCameraBlocked(actor.posX - sinCam * camDist * stepFrac, focusY + camLift * stepFrac, actor.posZ - cosCam * camDist * stepFrac)) {
         pull = Math.max(0.1, stepFrac - 0.1);
         break;
       }
     }
 
-    const desiredX = actor.posX - sinCam * camDist * pull;
-    const desiredY = Math.max(WATER_Y + CAMERA_MIN_WATER_CLEARANCE, focusY + camLift * pull);
-    const desiredZ = actor.posZ - cosCam * camDist * pull;
+    let desiredX = actor.posX - sinCam * camDist * pull;
+    let desiredY = Math.max(WATER_Y + CAMERA_MIN_WATER_CLEARANCE, focusY + camLift * pull);
+    let desiredZ = actor.posZ - cosCam * camDist * pull;
+    if (povActive) {
+      const headingYaw = activeRide ? activeRide.yaw : game.player.yaw;
+      const eyeForward = game.car ? POV_EYE_FORWARD_CAR
+        : ridingWindsurf ? POV_EYE_FORWARD_WINDSURF
+        : ridingParamotor ? POV_EYE_FORWARD_PARAMOTOR
+        : POV_EYE_FORWARD_FOOT;
+      const eyeHeight = game.car ? POV_EYE_HEIGHT_CAR
+        : ridingWindsurf ? POV_EYE_HEIGHT_WINDSURF
+        : ridingParamotor ? POV_EYE_HEIGHT_PARAMOTOR
+        : POV_EYE_HEIGHT_FOOT;
+      desiredX = actor.posX + Math.sin(headingYaw) * eyeForward;
+      desiredY = groundY + eyeHeight;
+      desiredZ = actor.posZ + Math.cos(headingYaw) * eyeForward;
+    }
     const snappedFromCut = !game.camEye;
-    if (snappedFromCut || pull < 1 || roadside) {
+    // The POV eye follows the actor's head every frame, because any lag would show the inside of the actor's model.
+    if (snappedFromCut || pull < 1 || roadside || povActive) {
       if (!game.camEye) game.camEye = [desiredX, desiredY, desiredZ];
       else {
         game.camEye[0] = desiredX;
@@ -1463,19 +1499,22 @@ void main() {
 
     const aspect = drawW / drawH;
     const halfFovY = cameraHalfFovY(aspect);
-    const lookAhead = celebrating || game.camSatellite || roadside ? 0 : game.car ? 3 : 1.25;
-    const farDistance = game.camSatellite
+    const lookAhead = celebrating || aerial || roadside ? 0 : game.car ? 3 : 1.25;
+    const farDistance = aerial
       ? Math.max(CHASE_FAR_DISTANCE, game.camEye[1] / Math.sin(Math.PI / 4 - halfFovY) * 1.1)
       : ridingParamotor
         ? Math.max(CHASE_FAR_DISTANCE, game.camEye[1] * 4)
         : CHASE_FAR_DISTANCE;
-    const mainNear = computeCameraNear(game.camSatellite, pull, game.camEye[1]);
+    const mainNear = povActive ? POV_NEAR_CLIP : computeCameraNear(aerial, pull, game.camEye[1]);
+    const lookTargetX = povActive ? game.camEye[0] + sinCam * POV_LOOK_DIST : actor.posX + sinCam * lookAhead;
+    const lookTargetY = povActive ? game.camEye[1] - POV_LOOK_DOWN : focusY + 0.24;
+    const lookTargetZ = povActive ? game.camEye[2] + cosCam * POV_LOOK_DIST : actor.posZ + cosCam * lookAhead;
     writeViewProjMatrix(
       mainVpMatrix,
       game.camEye,
-      actor.posX + sinCam * lookAhead,
-      focusY + 0.24,
-      actor.posZ + cosCam * lookAhead,
+      lookTargetX,
+      lookTargetY,
+      lookTargetZ,
       aspect,
       mainNear,
       farDistance,
@@ -1513,8 +1552,8 @@ void main() {
       rearMaxSideSlope = Math.tan(REARVIEW_HALF_FOV_Y) * (layout.pipWidth / layout.pipHeight) * REARVIEW_SIDE_SLOPE_PAD;
     }
 
-    const maxSideSlope = Math.tan(halfFovY) * aspect * (game.camSatellite ? 1.9 : 1.25);
-    const extraDist = game.camSatellite ? camDist : 0;
+    const maxSideSlope = Math.tan(halfFovY) * aspect * (aerial ? 1.9 : 1.25);
+    const extraDist = aerial ? camDist : 0;
     const eye = game.camEye;
     const inMainView = (obj, maxDist, pad) => {
       const deltaX = obj.posX - eye[0];
@@ -1574,12 +1613,12 @@ void main() {
     }
     if (inView(COLA_VENDOR_POS, perf.cullDist, 6)) pushColaVendor();
     if (game.windsurf && (game.windsurf.riding || inView(game.windsurf, perf.cullDist, 8))) {
-      pushWindsurf(game.windsurf);
+      pushWindsurf(game.windsurf, !povActive);
     }
     if (game.paramotor && (game.paramotor.riding || inView(game.paramotor, perf.cullDist + 100, 12))) {
-      pushParamotor(game.paramotor);
+      pushParamotor(game.paramotor, !povActive);
     }
-    if (!activeRide) {
+    if (!activeRide && !povActive) {
       pushHuman(game.player, PALETTE.mint, playerLook.gender, playerLook.skin);
     }
     pushSky(eye, inView);
@@ -1617,8 +1656,8 @@ void main() {
     eyeUniform[2] = eye[2];
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const sceneFog = game.camSatellite ? SATELLITE_FOG_SCALE : 1.0;
-    drawScenePass(mainVpMatrix, sceneFog, !game.camSatellite, fxVerts, glowVerts);
+    const sceneFog = aerial ? SATELLITE_FOG_SCALE : 1.0;
+    drawScenePass(mainVpMatrix, sceneFog, !aerial, fxVerts, glowVerts);
 
     if (rearviewActive) {
       const pipX = Math.max(0, Math.round((layout.pipLeft - layout.canvasLeft) * dpr));

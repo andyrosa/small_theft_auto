@@ -2,7 +2,7 @@
   'use strict';
 
   const STA = rootScope.STA;
-  const { TAU, hexToRgb, groundHeightAt } = STA;
+  const { TAU, hexToRgb, groundHeightAt, CAMERA_MODE_CHASE } = STA;
 
   const PLAY_LIMIT_STORAGE_KEY = 'smallTheftAuto.playLimits.v1';
   const PLAY_LIMIT_STORAGE_PROBE_KEY = 'smallTheftAuto.storageProbe';
@@ -617,7 +617,7 @@
     STA.endPursuit();
     game.wasted = null;
     game.paused = false;
-    game.camSatellite = false;
+    game.camMode = CAMERA_MODE_CHASE;
     game.camDragging = false;
     game.camOrbit = 0;
     game.camEye = null;

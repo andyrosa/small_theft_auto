@@ -101,6 +101,11 @@
   const PLAYER_HEIGHT = 1.76;
   const OCEAN_WALK_LIMIT_OUT = 1.5 * MILE_TO_M;
   const CAMERA_MIN_WATER_CLEARANCE = 2 * FOOT_TO_M;
+  // The C key, left click, and the touch view button cycle the camera modes in this order.
+  const CAMERA_MODE_CHASE = 'chase';
+  const CAMERA_MODE_AERIAL = 'aerial';
+  const CAMERA_MODE_POV = 'pov';
+  const CAMERA_MODE_ORDER = [CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV];
   const ISLET_SAND_TOP_Y = WATER_Y - 0.2 + 1.35;
   const ISLET_GRASS_TOP_Y = WATER_Y + 1.0 + 1.1;
   const AUTO_JUMP_LOOKAHEAD = 1.2;
@@ -311,6 +316,10 @@
     PLAYER_HEIGHT,
     OCEAN_WALK_LIMIT_OUT,
     CAMERA_MIN_WATER_CLEARANCE,
+    CAMERA_MODE_CHASE,
+    CAMERA_MODE_AERIAL,
+    CAMERA_MODE_POV,
+    CAMERA_MODE_ORDER,
     ISLET_SAND_TOP_Y,
     ISLET_GRASS_TOP_Y,
     AUTO_JUMP_LOOKAHEAD,
