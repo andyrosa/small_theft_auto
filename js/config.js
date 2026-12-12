@@ -205,8 +205,6 @@
   const TIRE_GRIP_G = 0.9;
   const SLICK_TIRE_GRIP_G = 1.2;
   const MIN_GRIP_SPEED = 1;
-  const HANDBRAKE_TURN_RATE = 2.65;
-  const HANDBRAKE_DECEL = 0.4 * GRAVITY;
   const SLIDE_SCRUB_DECEL = 0.4 * GRAVITY;
   const FRONT_AXLE_GRIP_SHARE = 0.55;
   const MIN_LATERAL_GRIP_SHARE = 0.45;
@@ -217,6 +215,8 @@
   const STEER_OVERDRIVE_RATIO = 1.5;
   // A sliding tire grips below its peak; full overdrive leaves the front tires this share of peak grip.
   const FRONT_SLIDE_GRIP_RATIO = 0.8;
+  // The handbrake's locked rear tires slide, so they grip at the same share of peak as sliding front tires.
+  const LOCKED_TIRE_GRIP_RATIO = FRONT_SLIDE_GRIP_RATIO;
   // Speed lost to the scrubbing front tires at full overdrive.
   const UNDERSTEER_SCRUB_DECEL = 0.3 * GRAVITY;
   // A car this far above the ground has no traction. The margin keeps the one-step hops of a fast car over a gentle crest from taking steering away.
@@ -365,14 +365,13 @@
     TIRE_GRIP_G,
     SLICK_TIRE_GRIP_G,
     MIN_GRIP_SPEED,
-    HANDBRAKE_TURN_RATE,
-    HANDBRAKE_DECEL,
     SLIDE_SCRUB_DECEL,
     FRONT_AXLE_GRIP_SHARE,
     MAX_LONG_G_RATIO,
     RESTORE_YAW_RATE,
     STEER_OVERDRIVE_RATIO,
     FRONT_SLIDE_GRIP_RATIO,
+    LOCKED_TIRE_GRIP_RATIO,
     UNDERSTEER_SCRUB_DECEL,
     CAR_AIRBORNE_MIN_LIFT,
     WALL_SCRAPE_FRICTION,
