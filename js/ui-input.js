@@ -19,6 +19,7 @@
     startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
+    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_ORDER,
   } = STA;
 
   const MIDDOT = '\u00b7';
@@ -317,7 +318,7 @@
     const handbrakeHidden = !activeRide || wrecked;
     const sprintHidden = inCar || ridingWindsurf;
 
-    setText(els.btnCam, game.camSatellite ? 'Chase' : 'Aerial');
+    setText(els.btnCam, CAMERA_MODE_LABELS[nextCameraMode()]);
     setHidden(els.btnCam, game.demo || celebrating);
     setText(els.btnPause, game.paused ? 'Resume' : 'Pause');
     setHidden(els.btnPause, game.demo || celebrating);
@@ -472,8 +473,21 @@
 
   let inputCanvasEl = null;
 
-  function toggleSatellite() {
-    game.camSatellite = !game.camSatellite;
+  // The view button names the mode that a press switches to.
+  const CAMERA_MODE_LABELS = {
+    [CAMERA_MODE_CHASE]: 'Chase',
+    [CAMERA_MODE_AERIAL]: 'Aerial',
+    [CAMERA_MODE_POV]: 'POV',
+  };
+
+  function nextCameraMode() {
+    const modeIdx = CAMERA_MODE_ORDER.indexOf(game.camMode);
+    if (modeIdx < 0) throw new Error(`Unknown camera mode: ${game.camMode}`);
+    return CAMERA_MODE_ORDER[(modeIdx + 1) % CAMERA_MODE_ORDER.length];
+  }
+
+  function cycleCameraMode() {
+    game.camMode = nextCameraMode();
     game.camEye = null;
   }
 
@@ -531,7 +545,7 @@
       returnToDemo();
       return;
     }
-    if (keyName === 'c' && !keyEvent.repeat) toggleSatellite();
+    if (keyName === 'c' && !keyEvent.repeat) cycleCameraMode();
     if (keyName === 'n' && !keyEvent.repeat && !game.paused) sound.nextSong();
 
     if (!game.paused) {
@@ -581,7 +595,7 @@
     if (pointerEvent.pointerType === 'mouse') {
       if (pointerEvent.button === 0) {
         pointerEvent.preventDefault();
-        toggleSatellite();
+        cycleCameraMode();
       } else if (pointerEvent.button === MOUSE_RIGHT_BUTTON) {
         pointerEvent.preventDefault();
         syncMouseActor();
@@ -812,7 +826,7 @@
       'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
       'btn-tough': () => turnCheatOff(),
       'btn-interact': () => { if (!game.paused && !game.demo && !game.celebration) game.interactQueued = true; },
-      'btn-cam': () => { if (!game.demo && !game.celebration) toggleSatellite(); },
+      'btn-cam': () => { if (!game.demo && !game.celebration) cycleCameraMode(); },
       'btn-sound': clickEvent => handleSoundAction(clickEvent.shiftKey),
       'btn-pause': () => { if (!game.demo && !game.celebration) togglePause(); },
       'btn-restart': () => { if (!game.demo && !game.celebration) returnToDemo(); },

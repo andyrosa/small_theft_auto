@@ -33,6 +33,7 @@
     syncPlayLimitsFromStorage, flushPlayLimits, persistSavedCash,
     getPlayLockState, recordActivePlayTime,
     beginCelebration, updateCelebration,
+    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL,
   } = STA;
 
   const MOUSE_THROTTLE_DEADZONE = 0.16;
@@ -201,7 +202,7 @@
     camYaw: 0,
     camOrbit: 0,
     camDragging: false,
-    camSatellite: false,
+    camMode: CAMERA_MODE_CHASE,
     demo: false,
     camEye: null,
     camCut: false,
@@ -970,16 +971,16 @@
       : { phase: 'chasing', arcDist: 0, behind: spec.behind, speed: DEMO_CORNER_SPEED });
     updateDemoPolice(0);
     demoState.passed = new Set();
-    game.camSatellite = false;
+    game.camMode = CAMERA_MODE_CHASE;
     game.camOrbit = DEMO_CHASE_ORBIT;
     game.camYaw = leadCar.yaw;
     game.camEye = null;
   }
 
   function demoDrive(car) {
-    const satellite = game.time >= DEMO_SATELLITE_FROM && game.time < DEMO_ROADSIDE_FROM;
-    if (satellite !== game.camSatellite) {
-      game.camSatellite = satellite;
+    const demoCamMode = game.time >= DEMO_SATELLITE_FROM && game.time < DEMO_ROADSIDE_FROM ? CAMERA_MODE_AERIAL : CAMERA_MODE_CHASE;
+    if (demoCamMode !== game.camMode) {
+      game.camMode = demoCamMode;
       game.camEye = null;
       game.camOrbit = 0;
     }
@@ -2913,7 +2914,7 @@
     game.camYaw = PLAYER_START.yaw;
     game.camOrbit = 0;
     game.camDragging = false;
-    game.camSatellite = false;
+    game.camMode = CAMERA_MODE_CHASE;
     game.camEye = null;
 
     sound.nextStepAt = 0;

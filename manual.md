@@ -83,6 +83,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 
 - Chase camera: tracks behind the actor, flips to look ahead when reversing faster than 5.0 mph (2.2 m/s), pulls inward to avoid clipping inside buildings, and stays at least 2.0 ft (0.61 m) above water level.
 - Aerial camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun, moon, and stars are hidden while clouds remain visible, and distance haze is reduced.
+- POV camera: looks out from the actor's eyes: from the player's head on foot, from inside the car cabin over the hood while driving, and from the rider's head on the windsurf board or powered paraglider. The player's own body is hidden, the view always faces the actor's heading, and the rear-view mirror stays on while driving.
 - Day and night mode: on page load, the game chooses day (6:00 AM to 6:00 PM local time) or night (6:00 PM to 6:00 AM local time) from the local clock. While Test Mode is active (or during the Demo loop), press `L` or click/tap `Night` / `Day` in the top-right bar to switch between day and night. Night mode darkens the sky and ambient lighting, displays a low moon above the southeast ocean horizon with a shimmering water reflection and starfield, and highlights glowing building windows, streetlamp pools, car headlight beams, taillights, and police siren ground glow.
 - Camera orbit: dragging horizontally rotates the camera around the actor. Releasing the drag smoothly returns the camera behind the actor.
 
@@ -103,7 +104,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Sprint (on foot) | `Shift` |
 | Keyboard | Handbrake (in car) | `Space` |
 | Keyboard | Enter / exit / commandeer vehicle | `E` |
-| Keyboard | Toggle chase / aerial view | `C` |
+| Keyboard | Cycle chase / aerial / POV view | `C` |
 | Keyboard | Toggle mute | `M` |
 | Keyboard | Toggle day / night (in Test Mode or Demo) | `L` |
 | Keyboard | Pause / resume (or release pointer lock) | `Esc` |
@@ -111,14 +112,14 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Next radio song (in working car) | `N` |
 | Mouse | Steer / turn | Move left / right from screen center (or move while captured) |
 | Mouse | Gas / brake (walk / back) | Move up / down from screen center (or move while captured) |
-| Mouse | Toggle chase / aerial view | Left click |
+| Mouse | Cycle chase / aerial / POV view | Left click |
 | Mouse | Handbrake | Hold right button |
 | Mouse | Orbit camera | Middle-button drag (any button while paused) |
 | Mouse | Capture / lock cursor | Double-click canvas (`Esc` releases) |
 | Touch | Move / gas / brake / steer | Bottom-left 2D joystick |
 | Touch | Sprint / Handbrake | Bottom-right `Sprint` / `Handbrake` hold button |
 | Touch | Enter / exit / commandeer | Bottom-right `Enter` / `Exit` / `Commandeer` button |
-| Touch | Toggle view | Bottom-right `Aerial` / `Chase` button |
+| Touch | Cycle view | Bottom-right `Aerial` / `POV` / `Chase` button (names the next view) |
 | Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
 | Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button |
