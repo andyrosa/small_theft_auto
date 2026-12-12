@@ -5,7 +5,7 @@
   const {
     byId, clamp, dist2D, angleDiff,
     MPH_DISPLAY_PER_MPS, WATER_Y, UNDERWATER_AIR_SECONDS,
-    EXIT_MAX_SPEED, COLA_PRICE,
+    EXIT_MAX_SPEED, COLA_PRICE, MUFFLER_PRICE,
     DAILY_PLAY_LIMIT_MINUTES, WIN_CASH_TARGET_TEXT, WEEKLY_BLOCK_DAYS,
     playLimits, formatCash, formatDailyCountdown, formatLongCountdown, formatUnlockDateTime,
     flushPlayLimits, getRemainingDailySeconds, getPlayLockState, initPlayLimits,
@@ -15,7 +15,7 @@
     getActiveRide, getActor, getMissionTarget,
     isHeld, applyStickDeadzone, mouseSteer, mouseThrottle,
     clearDriveMouse, syncMouseActor, clearTouchStick, endCameraDrag, clearAllInput, enableTouchUi,
-    findAvailableInteraction, turnCheatOff, trackCheatKey, recordCheatTap,
+    findAvailableInteraction, canBuyMuffler, buyMuffler, turnCheatOff, trackCheatKey, recordCheatTap,
     startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
@@ -171,6 +171,7 @@
       btnSailLab: byId('btn-sail-lab'),
       btnHelp: byId('btn-help'),
       btnSkip: byId('btn-skip'),
+      btnMuffler: byId('btn-muffler'),
       btnTough: byId('btn-tough'),
       btnCam: byId('btn-cam'),
       btnSound: byId('btn-sound'),
@@ -449,6 +450,8 @@
     const inRunningCar = Boolean(game.car && game.car.kind !== 'wreck');
     const skipVisible = !game.paused && !game.wasted && !celebrating && inRunningCar && Boolean(rootScope.AudioEngine) && (!game.demo || sound.isReady());
     setHidden(els.btnSkip, !skipVisible);
+    setText(els.btnMuffler, `Muffler $${MUFFLER_PRICE}`);
+    setHidden(els.btnMuffler, !canBuyMuffler());
 
     const showHelp = !game.demo && !celebrating && !input.touch.enabled && (helpOpen || game.paused);
     setHidden(els.help, !showHelp);
@@ -756,7 +759,7 @@
     const contextElements = [
       inputCanvasEl, byId('demo-bar'),
       byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'), byId('btn-louder'),
-      byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
+      byId('btn-muffler'), byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
       byId('touch-bar'), touchSteer, byId('touch-right'),
     ];
     for (let idx = 0; idx < contextElements.length; idx++) {
@@ -828,6 +831,7 @@
           rootScope.open('sail-lab/index.html', '_blank', 'noopener');
         }
       },
+      'btn-muffler': () => buyMuffler(),
       'btn-skip': () => { if (!game.paused && !game.wasted && !game.celebration) sound.nextSong(); },
       'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
       'btn-tough': () => turnCheatOff(),

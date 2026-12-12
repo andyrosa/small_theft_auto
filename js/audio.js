@@ -637,7 +637,7 @@
 
       const baseFreq = 43 + rpm * 135 + (throttle && !shifting ? 12 : 0);
       const baseFilter = 180 + rpm * 950 + (throttle && !shifting ? 140 : 0);
-      const baseGain = active && runningCar ? (0.11 + rpm * 0.10) * (shifting ? 0.62 : 1) : 0;
+      const baseGain = active && runningCar && !runningCar.muffled ? (0.11 + rpm * 0.10) * (shifting ? 0.62 : 1) : 0;
       rampIfChanged(this.engine.osc.frequency, baseFreq * dopplerFactor, currentTime, 0.05);
       rampIfChanged(this.engine.filter.frequency, baseFilter * filterScale, currentTime, 0.5);
       rampIfChanged(this.engine.gain.gain, baseGain * distanceGain, currentTime, 0.0005);

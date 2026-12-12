@@ -257,6 +257,7 @@
   const COLA_SHACK_X = BLOCK_STEP;
   const COLA_SHACK_Z = -WORLD_PAD - 5.2;
   const COLA_PRICE = 1;
+  const MUFFLER_PRICE = 50;
 
   const CLOUD_WRAP = 1100;
   const CLOUD_FADE_MARGIN = 260;
@@ -384,6 +385,7 @@
     COLA_SHACK_X,
     COLA_SHACK_Z,
     COLA_PRICE,
+    MUFFLER_PRICE,
     CLOUD_WRAP,
     CLOUD_FADE_MARGIN,
   });
