@@ -11,7 +11,7 @@
     SKY_COLOR, NIGHT_SKY_COLOR, SUN_DIR, MOON_DIR, PALETTE, SKIN_COLORS, STAR_SEED,
     FAMILY_CAR_ENGINE, CLOUD_WRAP, CLOUD_FADE_MARGIN,
     STATIC_FLOATS_PER_VERTEX, TEMPLATE_FLOATS, SHORE_STATIONS,
-    sandHeightAt, groundHeightAt, isFlatCityArea,
+    sandHeightAt, groundHeightAt, carFloorY, isFlatCityArea,
     createMeshBuilder, pushTri, pushGradTri, pushQuad,
     clouds, isCameraBlocked, buildTemplates,
     CELEBRATION_ORBIT_SPEED, CELEBRATION_CAMERA_DISTANCE, CELEBRATION_CAMERA_LIFT,
@@ -527,9 +527,13 @@ void main() {
       roll = Math.atan2(hRight - hLeft, 2.0);
     }
     if (car.lift > 0) {
-      groundY += car.lift;
+      groundY = carFloorY(car) + car.lift;
       pitch = car.bodyPitch;
       roll = car.bodyRoll;
+    } else if (car.supportTopY > -Infinity) {
+      groundY = carFloorY(car);
+      pitch = 0;
+      roll = 0;
     }
 
     let targetList = sceneLists.sedan;
@@ -1059,8 +1063,8 @@ void main() {
     for (let carIdx = 0; carIdx < game.cars.length; carIdx++) {
       const car = game.cars[carIdx];
       if (!hasHeadlightsOn(car)) continue;
-      // The headlight cone and the siren glow are pools of light on the ground at the car's wheels, where an airborne car is not.
-      if (car.lift > 0) continue;
+      // The headlight cone and the siren glow are pools of light on the ground at the car's wheels, where a car in the air or on an obstacle is not.
+      if (car.lift > 0 || car.supportTopY > -Infinity) continue;
       const drawDistance = perf.cullDist + (car.kind === 'cop' ? 80 : 0);
       if (car !== game.car && !inView(car, drawDistance, 14)) continue;
       const plane = computeCarFloorPlane(car);
@@ -1436,10 +1440,10 @@ void main() {
     const roadside = demoRoadsideEye();
     const celebrating = Boolean(game.celebration);
     const playerAirY = (!activeRide && game.player.air) ? Math.max(0, game.player.air.relY) : 0;
-    const carLift = game.car ? game.car.lift : 0;
     const groundY = ridingWindsurf ? WATER_Y
       : ridingParamotor ? game.paramotor.posY
-      : groundHeightAt(actor.posX, actor.posZ) + playerAirY + carLift;
+      : game.car ? carFloorY(game.car) + game.car.lift
+      : groundHeightAt(actor.posX, actor.posZ) + playerAirY;
     const focusY = groundY + (game.car ? 1.15 : ridingWindsurf ? 1.55 : ridingParamotor ? 2.6 : 1.38);
     const aerial = game.camMode === CAMERA_MODE_AERIAL;
     const povActive = game.camMode === CAMERA_MODE_POV && !celebrating && !roadside;

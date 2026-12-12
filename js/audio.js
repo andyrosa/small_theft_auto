@@ -3,7 +3,7 @@
 
   const STA = rootScope.STA;
   const {
-    TAU, clamp, dist2D, groundHeightAt,
+    TAU, clamp, dist2D, carFloorY,
     FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, WRECK_IMPACT, CAR_AIRBORNE_MIN_LIFT,
   } = STA;
 
@@ -668,7 +668,7 @@
       let filterScale = 1;
       let dopplerFactor = 1;
       if (runningCar && game.camEye) {
-        const carY = groundHeightAt(runningCar.posX, runningCar.posZ) + runningCar.lift + ENGINE_SOURCE_HEIGHT;
+        const carY = carFloorY(runningCar) + runningCar.lift + ENGINE_SOURCE_HEIGHT;
         const cameraDistance = Math.hypot(
           game.camEye[0] - runningCar.posX,
           game.camEye[1] - carY,
