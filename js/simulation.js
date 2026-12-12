@@ -50,6 +50,7 @@
   const CHEAT_TAP_COUNT = 4;
   const CHEAT_TAP_WINDOW_MS = 2000;
   const CHEAT_NOTE_SECONDS = 3;
+  const CHEAT_CASH = 999;
 
   const WALK_TURN_RATE = 2.45;
   const MIN_FLIGHT_DIRECTION_SPEED = 1e-5;
@@ -668,7 +669,7 @@
     if (game.celebration) return;
     cheats.noCrash = enabled;
     if (enabled && !game.demo) game.cheatUsedInRun = true;
-    if (enabled) game.cash = 5;
+    if (enabled) game.cash = CHEAT_CASH;
     const carType = enabled ? putPlayerInClosestFastCar() : null;
     const suffix = enabled && (carType === 'regular' || carType === 'none') ? '. No fast cars left.' : '';
     say(`Test Mode ${enabled ? 'on' : 'off'}${suffix}`, CHEAT_NOTE_SECONDS);
