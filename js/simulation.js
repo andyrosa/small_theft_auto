@@ -17,7 +17,7 @@
     TIRE_GRIP_G, SLICK_TIRE_GRIP_G, MIN_GRIP_SPEED,
     HANDBRAKE_TURN_RATE, HANDBRAKE_DECEL, SLIDE_SCRUB_DECEL,
     FRONT_AXLE_GRIP_SHARE, MAX_LONG_G_RATIO, RESTORE_YAW_RATE,
-    STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO, UNDERSTEER_SCRUB_DECEL,
+    STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO, UNDERSTEER_SCRUB_DECEL, CAR_AIRBORNE_MIN_LIFT,
     WALL_SCRAPE_FRICTION, WALL_BOUNCE,
     CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_COLLISION_RADIUS,
     BRAKE_DECEL, COAST_DECEL, REVERSE_ACCEL, THROTTLE_BRAKE_MIN_SPEED,
@@ -56,8 +56,6 @@
   const WALK_TURN_RATE = 2.45;
   const MIN_FLIGHT_DIRECTION_SPEED = 1e-5;
   const CAR_BAILOUT_LAUNCH_Y = 0.6;
-  // A car this far above the ground has no traction. The margin keeps the one-step hops of a fast car over a gentle crest from taking steering away.
-  const CAR_AIRBORNE_MIN_LIFT = 0.1;
   // Top of the sedan roof in buildSedan in world.js, the tallest car template; an airborne car this high clears the cars under it.
   const CAR_ROOF_HEIGHT = 1.73;
   const CAR_LANDING_SOUND_MIN_SPEED = 6;
@@ -1728,6 +1726,8 @@
     car.bodyRoll = Math.atan2(hRight - hLeft, 2.0);
 
     const grip = car.slick ? SLICK_TIRE_GRIP_G : TIRE_GRIP_G;
+    car.brakeGripShare = footBrake || throttleBrakes ? BRAKE_DECEL / GRAVITY / grip : 0;
+    car.rearLocked = handbrake;
     const usedLongG = Math.min(grip * MAX_LONG_G_RATIO, longitudinalG);
     const lateralGrip = Math.sqrt(Math.max(0, grip * grip - usedLongG * usedLongG));
     const gripSpeed = Math.max(Math.abs(car.speed), MIN_GRIP_SPEED);

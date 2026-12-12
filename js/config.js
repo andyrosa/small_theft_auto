@@ -219,6 +219,8 @@
   const FRONT_SLIDE_GRIP_RATIO = 0.8;
   // Speed lost to the scrubbing front tires at full overdrive.
   const UNDERSTEER_SCRUB_DECEL = 0.3 * GRAVITY;
+  // A car this far above the ground has no traction. The margin keeps the one-step hops of a fast car over a gentle crest from taking steering away.
+  const CAR_AIRBORNE_MIN_LIFT = 0.1;
   const WALL_SCRAPE_FRICTION = 0.35;
   const WALL_BOUNCE = 0.24;
   const CAR_HALF_LENGTH = 2.45;
@@ -372,6 +374,7 @@
     STEER_OVERDRIVE_RATIO,
     FRONT_SLIDE_GRIP_RATIO,
     UNDERSTEER_SCRUB_DECEL,
+    CAR_AIRBORNE_MIN_LIFT,
     WALL_SCRAPE_FRICTION,
     WALL_BOUNCE,
     CAR_HALF_LENGTH,
