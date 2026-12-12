@@ -28,7 +28,7 @@
     COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE, MUFFLER_PRICE,
     CLOUD_WRAP,
     sandHeightAt, isletHeightAt, coastDistanceOut, groundHeightAt,
-    lampSpots, clouds, buildClouds, isSolid, isCarSolid, createPointGrid,
+    lampSpots, clouds, buildClouds, isSolid, isCarSolid, supportTopAt, carFloorY, createPointGrid,
     sound,
     WIN_CASH_TARGET, playLimits,
     syncPlayLimitsFromStorage, flushPlayLimits, persistSavedCash,
@@ -298,6 +298,7 @@
       speed: 0,
       slip: 0,
       lift: 0,
+      supportTopY: -Infinity,
       velY: 0,
       bodyPitch: 0,
       bodyRoll: 0,
@@ -468,7 +469,7 @@
   }
 
   function moveWithCollisionAxes(car, deltaX, deltaZ, radius) {
-    const bottomY = groundHeightAt(car.posX, car.posZ) + car.lift;
+    const bottomY = carFloorY(car) + car.lift;
     return moveWithSolidAxes(car, deltaX, deltaZ, radius, (posX, posZ, testRadius) => isCarSolid(posX, posZ, testRadius, bottomY));
   }
 
@@ -1652,7 +1653,7 @@
   }
 
   function driveCar(car, deltaSeconds, keyForward, mousePedal, forward, manualTurn) {
-    const waterDepth = WATER_Y - (groundHeightAt(car.posX, car.posZ) + car.lift);
+    const waterDepth = WATER_Y - (carFloorY(car) + car.lift);
     if (waterDepth > CAR_FLOOD_DEPTH) floodCar(car, deltaSeconds);
     if (car.lift > CAR_AIRBORNE_MIN_LIFT) {
       moveCar(car, deltaSeconds);
@@ -1773,34 +1774,43 @@
   }
 
   function moveCar(car, deltaSeconds) {
-    const startGroundY = groundHeightAt(car.posX, car.posZ);
+    const startFloorY = carFloorY(car);
     moveCarAcrossGround(car, deltaSeconds);
-    updateCarHeight(car, startGroundY, deltaSeconds);
+    updateCarHeight(car, startFloorY, deltaSeconds);
+  }
+
+  function carHeightAboveGround(car) {
+    return carFloorY(car) + car.lift - groundHeightAt(car.posX, car.posZ);
   }
 
   // The car follows the ground while the ground holds it up. Where the ground curves down faster than gravity
   // can pull the car down, such as the outer edge of the raised north end of the track, the car flies until it lands.
-  // car.lift is the height of the car above the ground under it, so the car keeps its height when it moves sideways.
-  function updateCarHeight(car, startGroundY, deltaSeconds) {
+  // car.lift is the height of the car above its floor: the ground, or the top of a building, tree trunk, or the cola shack
+  // that the car is above (carFloorY), so the car keeps its height when it moves sideways.
+  function updateCarHeight(car, startFloorY, deltaSeconds) {
     // updateSimulation receives a zero step when two animation frames share a timestamp; nothing moves in it.
     if (deltaSeconds <= 0) return;
-    const startY = startGroundY + car.lift;
+    const startY = startFloorY + car.lift;
     const fallVelY = car.velY - GRAVITY * deltaSeconds;
     const freeY = startY + fallVelY * deltaSeconds;
-    const groundY = groundHeightAt(car.posX, car.posZ);
-    if (freeY > groundY) {
-      car.lift = freeY - groundY;
+    const startSupportTopY = car.supportTopY;
+    car.supportTopY = supportTopAt(car.posX, car.posZ, CAR_COLLISION_RADIUS, startY);
+    const floorY = carFloorY(car);
+    if (freeY > floorY) {
+      car.lift = freeY - floorY;
       car.velY = fallVelY;
       return;
     }
     // The rate at which the ground under the moving car rises; a landing car takes it, and the gap it falls through in this step does not count.
-    const groundVelY = (groundY - startGroundY) / deltaSeconds;
-    const landingSpeed = groundVelY - fallVelY;
+    // Obstacle tops are flat, so a car that lands on one, or moves from the ground onto one, takes a rate of 0.
+    const onGroundBothEnds = startSupportTopY === -Infinity && car.supportTopY === -Infinity;
+    const floorVelY = onGroundBothEnds ? (floorY - startFloorY) / deltaSeconds : 0;
+    const landingSpeed = floorVelY - fallVelY;
     if (car.lift > 0 && landingSpeed > CAR_LANDING_SOUND_MIN_SPEED) {
       sound.crash(game.time, landingSpeed, true);
     }
     car.lift = 0;
-    car.velY = groundVelY;
+    car.velY = floorVelY;
   }
 
   function moveCarAcrossGround(car, deltaSeconds) {
@@ -2372,14 +2382,14 @@
   function updateTraffic(deltaSeconds) {
     for (let idx = 0; idx < game.cars.length; idx++) {
       const car = game.cars[idx];
-      // A car that the player left in the air falls to the ground.
-      if (car !== game.car && car.lift > 0) updateCarHeight(car, groundHeightAt(car.posX, car.posZ), deltaSeconds);
+      // A car that the player left in the air or on top of an obstacle falls when nothing holds it up.
+      if (car !== game.car && (car.lift > 0 || car.supportTopY > -Infinity)) updateCarHeight(car, carFloorY(car), deltaSeconds);
       if (car.kind === 'traffic') {
         driveTraffic(car, deltaSeconds);
       } else if ((car.kind === 'parked' || car.kind === 'wreck') && Math.abs(car.speed) > 0.05) {
         rollShovedCar(car, deltaSeconds);
       }
-      if (game.car && car !== game.car && game.car.lift < CAR_ROOF_HEIGHT) collideWithPlayerCar(car);
+      if (game.car && car !== game.car && carHeightAboveGround(game.car) < CAR_ROOF_HEIGHT) collideWithPlayerCar(car);
     }
   }
 
@@ -2658,7 +2668,8 @@
     const car = game.car;
     const carSpeed = car.speed;
     const exitSpeed = Math.abs(carSpeed);
-    const bailOut = exitSpeed > EXIT_MAX_SPEED || car.lift > CAR_AIRBORNE_MIN_LIFT;
+    const exitHeight = carHeightAboveGround(car);
+    const bailOut = exitSpeed > EXIT_MAX_SPEED || exitHeight > CAR_AIRBORNE_MIN_LIFT;
     let chosenPos = null;
     for (const sideAngle of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
       const worldAngle = car.yaw + sideAngle;
@@ -2702,8 +2713,8 @@
       const floorY = groundHeightAt(game.player.posX, game.player.posZ);
       game.player.air = {
         jump: false,
-        relY: car.lift + CAR_BAILOUT_LAUNCH_Y,
-        worldY: floorY + car.lift + CAR_BAILOUT_LAUNCH_Y,
+        relY: exitHeight + CAR_BAILOUT_LAUNCH_Y,
+        worldY: floorY + exitHeight + CAR_BAILOUT_LAUNCH_Y,
         velX,
         velZ,
         velY: car.velY + Math.min(7.5, exitSpeed * 0.24),
@@ -3116,7 +3127,7 @@
     }
     updateLamps(deltaSeconds);
 
-    const carStrikesPeople = Boolean(game.car && Math.abs(game.car.speed) >= 3 && game.car.lift < PLAYER_HEIGHT);
+    const carStrikesPeople = Boolean(game.car && Math.abs(game.car.speed) >= 3 && carHeightAboveGround(game.car) < PLAYER_HEIGHT);
     const carSin = carStrikesPeople ? Math.sin(game.car.yaw) : 0;
     const carCos = carStrikesPeople ? Math.cos(game.car.yaw) : 0;
     for (let pedIdx = 0; pedIdx < game.peds.length; pedIdx++) {

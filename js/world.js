@@ -311,19 +311,39 @@
     return colliderGrid.cells[row * colliderGrid.cols + col];
   }
 
-  function isBuildingSolid(posX, posZ, radius) {
+  // Each collision box has two heights: height is the camera's roof limit, and topY is the world height of the top of the solid shape, which a car clears.
+  // An obstacle whose top is at or below bottomY does not block.
+  function isBuildingSolid(posX, posZ, radius, bottomY) {
     if (radius > COLLIDER_PAD) {
       throw new Error(`isBuildingSolid: radius ${radius} exceeds COLLIDER_PAD ${COLLIDER_PAD}`);
     }
     const cell = collidersAt(posX, posZ);
     for (let index = 0; index < cell.length; index++) {
       const box = cell[index];
-      if (posX > box.posX - radius && posX < box.posX + box.width + radius &&
-          posZ > box.posZ - radius && posZ < box.posZ + box.depth + radius) {
-        return true;
-      }
+      if (bottomY < box.topY && overlapsBox(box, posX, posZ, radius)) return true;
     }
     return false;
+  }
+
+  function overlapsBox(box, posX, posZ, radius) {
+    return posX > box.posX - radius && posX < box.posX + box.width + radius &&
+      posZ > box.posZ - radius && posZ < box.posZ + box.depth + radius;
+  }
+
+  // The top of the highest obstacle under a car's footprint that the car's bottom is at or above, or -Infinity when there is none.
+  function supportTopAt(posX, posZ, radius, bottomY) {
+    let supportTopY = -Infinity;
+    const cell = collidersAt(posX, posZ);
+    for (let index = 0; index < cell.length; index++) {
+      const box = cell[index];
+      if (box.topY <= bottomY && box.topY > supportTopY && overlapsBox(box, posX, posZ, radius)) supportTopY = box.topY;
+    }
+    return supportTopY;
+  }
+
+  // The surface that a car's lift is measured from: the ground, or the top of an obstacle that the car rests on or flies above.
+  function carFloorY(car) {
+    return Math.max(groundHeightAt(car.posX, car.posZ), car.supportTopY);
   }
 
   // Negative inside the island: the distance in from the island's edge, which is the inner face of the seawall parapet.
@@ -335,18 +355,22 @@
 
   // A person climbs over the seawall parapet; a car crosses it only when the car's bottom is above the parapet's top.
   function isCarSolid(posX, posZ, radius, bottomY) {
+    if (isPastOceanLimit(posX, posZ, radius)) return true;
     if (bottomY < SEAWALL_PARAPET_TOP_Y) {
       const coastDistance = signedCoastDistance(posX, posZ);
       if (coastDistance > -radius && coastDistance < COAST_WALL_OUT + radius) return true;
     }
-    return isSolid(posX, posZ, radius);
+    return isBuildingSolid(posX, posZ, radius, bottomY);
   }
 
+  function isPastOceanLimit(posX, posZ, radius) {
+    return coastDistanceOut(posX, posZ) > OCEAN_LIMIT_OUT - radius;
+  }
+
+  // A person, a police car's probe, and a line of sight are tested at ground level, below the top of every obstacle.
   function isSolid(posX, posZ, radius) {
-    if (coastDistanceOut(posX, posZ) > OCEAN_LIMIT_OUT - radius) {
-      return true;
-    }
-    return isBuildingSolid(posX, posZ, radius);
+    if (isPastOceanLimit(posX, posZ, radius)) return true;
+    return isBuildingSolid(posX, posZ, radius, -Infinity);
   }
 
   function isCameraBlocked(posX, posY, posZ) {
@@ -420,6 +444,7 @@
       width: 0.5 * scale,
       depth: 0.5 * scale,
       height: 0,
+      topY: posY + 2.5 * scale,
       blocksCamera: false,
     });
     addBox(mesh, posX, posY, posZ, 0.5 * scale, 2.5 * scale, 0.5 * scale, PALETTE.trunk, 0, false, MAT_SURFACE);
@@ -632,6 +657,7 @@
       width: shackW + 2.2,
       depth: shackD + 0.8,
       height: wallH + 2.2,
+      topY: deckTopY + wallH + 1.13,
       blocksCamera: true,
     });
   }
@@ -872,6 +898,7 @@
                 width: bldgW,
                 depth: bldgD,
                 height: bldgH,
+                topY: bldgH + 0.49,
                 blocksCamera: true,
               });
               addPlane(decalMesh, bldgX + 1.7, bldgZ + 1.8, bldgW + 2.3, bldgD + 2.3, shade(PALETTE.sidewalk, 0.77), 0.205, 0, MAT_SURFACE);
@@ -1386,6 +1413,8 @@
     isBuildingSolid,
     isSolid,
     isCarSolid,
+    supportTopAt,
+    carFloorY,
     isCameraBlocked,
     createPointGrid,
     assertMaterialId,
