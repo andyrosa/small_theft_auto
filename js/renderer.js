@@ -83,6 +83,14 @@
   // wall color and slate-blue window glass on Chrome Headless (D3D11 ANGLE on NVIDIA
   // GeForce GTX 980M, Windows 10 x64, 2026-12-06; see
   // docs/evidence/flashing-and-performance/results.txt).
+  // Below the water surface everything fades into murk: clear up to UNDERWATER_CLEAR_DISTANCE, murk only at UNDERWATER_VISIBILITY.
+  // The murk also hides the empty space beyond the sea floor mesh.
+  const UNDERWATER_CLEAR_DISTANCE = 2;
+  const UNDERWATER_VISIBILITY = 30;
+  const UNDERWATER_DAY_COLOR = [0.08, 0.36, 0.42];
+  const UNDERWATER_NIGHT_COLOR = [0.01, 0.04, 0.07];
+  const glslVec3 = rgb => `vec3(${rgb.map(channel => channel.toFixed(3)).join(', ')})`;
+
   const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform float uFogScale;
@@ -91,18 +99,17 @@ uniform float uNight;
 uniform float uTime;
 uniform vec3 uMoonDir;
 uniform float uPass;
+uniform vec3 uEye;
 in vec3 vColor;
 in vec3 vRel;
 in vec3 vWorldPos;
 in float vMat;
 in float vLightsOn;
 out vec4 outColor;
-void main() {
-  float fragDist = length(vRel);
+vec4 shadeScene(float fragDist) {
   float fog = smoothstep(240.0, 1050.0, fragDist) * uFogScale * 0.75;
   if (uPass > 2.5) {
-    outColor = vec4(vColor * (1.0 - fog), 1.0);
-    return;
+    return vec4(vColor * (1.0 - fog), 1.0);
   }
 
   int matId = int(vMat + 0.5);
@@ -136,8 +143,7 @@ void main() {
         + vec3(0.20, 0.30, 0.50) * broadSheen;
       float waterFog = fog * 0.72;
       color = mix(nightWater, fogColor, waterFog) + moonReflColor * (1.0 - waterFog * 0.55);
-      outColor = vec4(min(color, vec3(1.0)), 1.0);
-      return;
+      return vec4(min(color, vec3(1.0)), 1.0);
     }
 
     bool isEmissive = matId == 2
@@ -157,7 +163,22 @@ void main() {
     }
   }
 
-  outColor = vec4(mix(color, fogColor, fog), 1.0);
+  return vec4(mix(color, fogColor, fog), 1.0);
+}
+
+void main() {
+  float fragDist = length(vRel);
+  vec4 sceneColor = shadeScene(fragDist);
+  if (uEye.y >= ${WATER_Y.toFixed(3)}) {
+    outColor = sceneColor;
+    return;
+  }
+  float murk = smoothstep(${UNDERWATER_CLEAR_DISTANCE.toFixed(1)}, ${UNDERWATER_VISIBILITY.toFixed(1)}, fragDist);
+  vec3 murkColor = uNight > 0.5 ? ${glslVec3(UNDERWATER_NIGHT_COLOR)} : ${glslVec3(UNDERWATER_DAY_COLOR)};
+  // The glow pass adds light, so murk dims it instead of mixing a color into it.
+  outColor = uPass > 2.5
+    ? vec4(sceneColor.rgb * (1.0 - murk), 1.0)
+    : vec4(mix(sceneColor.rgb, murkColor, murk), 1.0);
 }`;
 
   const STATIC_VERTEX_SHADER = `#version 300 es
@@ -1242,6 +1263,7 @@ void main() {
   const REARVIEW_MAX_CULL_DIST = 220;
   // POV eye heights are above the actor's ground or water level, measured from the templates in world.js:
   // the human eye boxes sit 1.45 to 1.48 m above the feet, and the sedan's glass cabin spans 1.11 to 1.66 m.
+  const CAMERA_MIN_FLOOR_CLEARANCE = 0.4;
   const POV_EYE_HEIGHT_FOOT = 1.5;
   const POV_EYE_HEIGHT_CAR = 1.58;
   const POV_EYE_HEIGHT_WINDSURF = 1.74;
@@ -1330,6 +1352,9 @@ void main() {
   }
 
   function drawScenePass(vpMatrix, sceneFog, showSkyDiscs, fxVerts, glowVerts) {
+    // The water surface faces up, so an eye below it sees its back face, which culling would drop.
+    const eyeUnderwater = eyeUniform[1] < WATER_Y;
+    if (eyeUnderwater) gl.disable(gl.CULL_FACE);
     setUniforms(staticDraw, vpMatrix, sceneFog, PASS_STATIC);
     gl.bindVertexArray(staticDraw.baseVao);
     gl.drawArrays(gl.TRIANGLES, 0, staticDraw.baseVerts);
@@ -1402,6 +1427,7 @@ void main() {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    if (eyeUnderwater) gl.enable(gl.CULL_FACE);
   }
 
   const rearEyeScratch = [0, 0, 0];
@@ -1476,8 +1502,13 @@ void main() {
     }
 
     let desiredX = actor.posX - sinCam * camDist * pull;
-    let desiredY = Math.max(WATER_Y + CAMERA_MIN_WATER_CLEARANCE, focusY + camLift * pull);
     let desiredZ = actor.posZ - cosCam * camDist * pull;
+    // The water surface hides what is under it, so the camera goes under the water with an actor whose focus is under it,
+    // and otherwise stays above the water.
+    const actorUnderwater = focusY < WATER_Y && !ridingWindsurf && !ridingParamotor && !aerial && !celebrating && !roadside;
+    let desiredY = actorUnderwater
+      ? clamp(focusY + camLift * pull, groundHeightAt(desiredX, desiredZ) + CAMERA_MIN_FLOOR_CLEARANCE, WATER_Y - CAMERA_MIN_WATER_CLEARANCE)
+      : Math.max(WATER_Y + CAMERA_MIN_WATER_CLEARANCE, focusY + camLift * pull);
     if (povActive) {
       const headingYaw = activeRide ? activeRide.yaw : game.player.yaw;
       const eyeForward = game.car ? POV_EYE_FORWARD_CAR
@@ -1661,7 +1692,9 @@ void main() {
       uploadDynamicFloats(staticDraw.glowGpuBuf, glowMesh.view());
     }
 
-    const activeSky = game.night ? NIGHT_SKY_COLOR : SKY_COLOR;
+    // Below the water surface, the background past the sea floor and the surface is murk, not sky.
+    const activeSky = eye[1] < WATER_Y ? (game.night ? UNDERWATER_NIGHT_COLOR : UNDERWATER_DAY_COLOR)
+      : game.night ? NIGHT_SKY_COLOR : SKY_COLOR;
     gl.clearColor(activeSky[0], activeSky[1], activeSky[2], 1);
     eyeUniform[0] = eye[0];
     eyeUniform[1] = eye[1];
