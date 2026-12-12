@@ -93,6 +93,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 - Procedural car radio: the radio plays 14 synthesized multi-section songs across 14 styles (Roots-Rock Reggae, 70s Funk, 16-Bit Chiptune, Dance-Pop / Disco-Pop, Pop-Rock / Classic Rock, Rap / Hip-Hop, Hard Rock, Latin Pop / Reggaeton, EDM / Progressive House, Alt-Rock / Pop-Punk, Classic Country / Honky-Tonk, Chicago Blues Shuffle, Slow Minor Blues, and Acoustic World / Art-Rock). Entering a working civilian car selects a random song without repeating the song that played last. Entering a police cruiser starts on Kingston Crossroads (Roots-Rock Reggae), and the Demo mode chase plays Westside 808 (Rap / Hip-Hop).
 - Changing songs: pressing `N` or clicking or tapping `Next Song` in the top-right bar while driving a working car advances to the next song in the 14-song cycle and displays `Radio: <song title>` for 2.2 seconds.
 - Volume: `M` turns the sound off and on, and turning it on restores the volume it had. `Shift+M` makes the sound 10% louder per press, up to 100%. While the sound is off, `Shift+M` counts it as 0% and brings it back at 10%, so a player who muted because the sound was too loud gets it back quiet. Each `Shift+M` press shows `Volume: <percent>%` during live play.
+- Muffler upgrade: while driving a working car in live play, clicking or tapping `Muffler $50` in the top-right bar spends \$50 to fit that car with a muffler, which silences its engine sound for the rest of the run; sirens, effects, and the radio keep playing. The button hides once the car has a muffler, and a car without one stays loud. Buying requires at least \$50 on hand.
 - Automatic silence: audio fades out automatically when the game is paused, muted, in a background tab, or unfocused.
 
 ## Controls
@@ -125,6 +126,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
 | Touch | 10% louder; while muted, unmute at 10% (same as `Shift+M`) | Top-right `Louder` button |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
+| Mouse / Touch | Buy muffler to silence the engine (in working car) | Top-right `Muffler $50` button |
 | Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button |
 
 Note on mouse steering: pressing a keyboard steering or throttle key hands that axis back to keyboard control until the mouse moves again.

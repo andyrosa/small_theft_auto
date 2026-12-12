@@ -24,7 +24,7 @@
     WRECK_IMPACT, WASTED_IMPACT, PED_WASTED_IMPACT,
     ENTER_CAR_DISTANCE, ENTER_CAR_MAX_SPEED, EXIT_MAX_SPEED,
     NOTE_SECONDS, isLocalNight,
-    COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE,
+    COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE, MUFFLER_PRICE,
     CLOUD_WRAP,
     sandHeightAt, isletHeightAt, coastDistanceOut, groundHeightAt,
     lampSpots, clouds, buildClouds, isSolid, isPlayerSolid, createPointGrid,
@@ -287,6 +287,7 @@
       kind,
       slick: isSlick,
       police: false,
+      muffled: false,
       speed: 0,
       slip: 0,
       cruise: 0,
@@ -2549,6 +2550,24 @@
     say(`Bought an ice-cold Coca-Cola! (-$${COLA_PRICE})`, NOTE_SECONDS);
   }
 
+  function canBuyMuffler() {
+    return !game.demo && !game.paused && !game.wasted && !game.celebration
+      && Boolean(game.car) && game.car.kind !== 'wreck' && !game.car.muffled;
+  }
+
+  function buyMuffler() {
+    if (!canBuyMuffler()) return;
+    if (game.cash < MUFFLER_PRICE) {
+      say(`Not enough cash for a muffler ($${MUFFLER_PRICE}).`, NOTE_SECONDS);
+      return;
+    }
+    game.cash -= MUFFLER_PRICE;
+    if (!game.cheatUsedInRun) persistSavedCash(game.cash);
+    game.car.muffled = true;
+    sound.cue('checkpoint');
+    say(`Muffler installed. The engine is silent. (-$${MUFFLER_PRICE})`, NOTE_SECONDS);
+  }
+
   function leaveCar() {
     const car = game.car;
     const carSpeed = car.speed;
@@ -3068,6 +3087,8 @@
     exitDemo,
     returnToDemo,
     toggleVehicle,
+    canBuyMuffler,
+    buyMuffler,
     syncWindsurfForDaylight,
     updateWindsurf,
     updateSimulation,
