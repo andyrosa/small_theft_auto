@@ -954,6 +954,7 @@
       yaw: startPt.yaw,
       speed: DEMO_CORNER_SPEED,
       slip: 0,
+      spinRate: 0,
       coastTurn: null,
     });
     game.car = leadCar;
@@ -1759,9 +1760,21 @@
       car.slip -= alignYaw;
     }
     car.yaw -= yawRate * deltaSeconds;
-    // A handbrake pull starts from the car's rotation at that moment, so slideOnLockedRear needs the latest rate.
-    if (deltaSeconds > 0) car.spinRate = angleDiff(startYaw, car.yaw) / deltaSeconds;
-    car.slip = angleDiff(0, car.slip + yawRate * deltaSeconds);
+    car.slip += yawRate * deltaSeconds;
+    // The tires change the car's rotation no faster than their grip allows, so a spin left by the handbrake fades
+    // instead of reversing in one step. With the yaw inertia per mass of slideOnLockedRear (the product of the axle
+    // distances from the center of mass) and every tire at full grip, the most yaw acceleration is 2 * grip * g / wheelbase.
+    if (deltaSeconds > 0) {
+      const maxSpinChange = 2 * grip * GRAVITY / CAR_WHEELBASE * deltaSeconds;
+      const startSpinRate = car.spinRate || 0;
+      const spinRate = clamp(angleDiff(startYaw, car.yaw) / deltaSeconds, startSpinRate - maxSpinChange, startSpinRate + maxSpinChange);
+      const yawShortfall = angleDiff(startYaw + spinRate * deltaSeconds, car.yaw);
+      car.yaw -= yawShortfall;
+      car.slip += yawShortfall;
+      // A handbrake pull starts from the car's rotation at that moment, so slideOnLockedRear needs the latest rate.
+      car.spinRate = spinRate;
+    }
+    car.slip = angleDiff(0, car.slip);
     if (Math.abs(car.slip) > Math.PI / 2) {
       car.slip = angleDiff(0, car.slip - Math.PI * Math.sign(car.slip));
       car.speed = -car.speed;
@@ -2901,6 +2914,8 @@
     removeFromPursuit(nearby);
     nearby.kind = 'player';
     nearby.coastTurn = null;
+    // The player's car carries its rotation rate between steps; a rotation left from a past drive does not apply now.
+    nearby.spinRate = 0;
     resetNpcReverse(nearby);
     game.car = nearby;
     sound.door(true);
