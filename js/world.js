@@ -694,6 +694,8 @@
     }
   }
 
+  const SEA_FLOOR_MIN_RING_WIDTH = 20;
+
   function buildIslandMeshes() {
     seedRandom(WORLD_SEED);
     colliders.length = 0;
@@ -774,6 +776,47 @@
           cornerX + fanRadius * Math.cos(angle1), ySea, cornerZ + fanRadius * Math.sin(angle1),
           fanSand,
         );
+      }
+    }
+
+    // The sea floor continues the beach slope under the water out to the ocean limit, so a person walking under the water has a floor to see.
+    // Rings grow wider with distance; each ring is four sides and four corner fans, so no triangle spans the whole ocean.
+    {
+      let ringInner = sandRenderEndOut;
+      while (ringInner < OCEAN_LIMIT_OUT) {
+        const ringOuter = Math.min(OCEAN_LIMIT_OUT, ringInner + Math.max(SEA_FLOOR_MIN_RING_WIDTH, ringInner * 0.25));
+        const innerY = sandHeightAt(ringInner);
+        const outerY = sandHeightAt(ringOuter);
+        const sides = [
+          [lowX, lowZ, highX, lowZ, 0, -1],
+          [highX, highZ, lowX, highZ, 0, 1],
+          [lowX, highZ, lowX, lowZ, -1, 0],
+          [highX, lowZ, highX, highZ, 1, 0],
+        ];
+        for (const [startX, startZ, endX, endZ, normX, normZ] of sides) {
+          const in0X = startX + normX * ringInner, in0Z = startZ + normZ * ringInner;
+          const in1X = endX + normX * ringInner, in1Z = endZ + normZ * ringInner;
+          const out0X = startX + normX * ringOuter, out0Z = startZ + normZ * ringOuter;
+          const out1X = endX + normX * ringOuter, out1Z = endZ + normZ * ringOuter;
+          upTri(in0X, innerY, in0Z, in1X, innerY, in1Z, out1X, outerY, out1Z, PALETTE.sand);
+          upTri(in0X, innerY, in0Z, out1X, outerY, out1Z, out0X, outerY, out0Z, PALETTE.sand);
+        }
+        for (const [cornerX, cornerZ, startAngle] of [
+          [lowX, lowZ, Math.PI],
+          [highX, lowZ, -Math.PI / 2],
+          [highX, highZ, 0],
+          [lowX, highZ, Math.PI / 2],
+        ]) {
+          for (let step = 0; step < fanSteps; step++) {
+            const angle0 = startAngle + (step / fanSteps) * Math.PI / 2;
+            const angle1 = startAngle + ((step + 1) / fanSteps) * Math.PI / 2;
+            const cos0 = Math.cos(angle0), sin0 = Math.sin(angle0);
+            const cos1 = Math.cos(angle1), sin1 = Math.sin(angle1);
+            upTri(cornerX + ringInner * cos0, innerY, cornerZ + ringInner * sin0, cornerX + ringInner * cos1, innerY, cornerZ + ringInner * sin1, cornerX + ringOuter * cos1, outerY, cornerZ + ringOuter * sin1, fanSand);
+            upTri(cornerX + ringInner * cos0, innerY, cornerZ + ringInner * sin0, cornerX + ringOuter * cos1, outerY, cornerZ + ringOuter * sin1, cornerX + ringOuter * cos0, outerY, cornerZ + ringOuter * sin0, fanSand);
+          }
+        }
+        ringInner = ringOuter;
       }
     }
 
