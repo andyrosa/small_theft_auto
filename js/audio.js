@@ -619,7 +619,7 @@
       let filterScale = 1;
       let dopplerFactor = 1;
       if (runningCar && game.camEye) {
-        const carY = groundHeightAt(runningCar.posX, runningCar.posZ) + ENGINE_SOURCE_HEIGHT;
+        const carY = groundHeightAt(runningCar.posX, runningCar.posZ) + runningCar.lift + ENGINE_SOURCE_HEIGHT;
         const cameraDistance = Math.hypot(
           game.camEye[0] - runningCar.posX,
           game.camEye[1] - carY,
