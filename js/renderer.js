@@ -526,6 +526,11 @@ void main() {
       pitch = Math.atan2(hFwd - hBack, 3.6);
       roll = Math.atan2(hRight - hLeft, 2.0);
     }
+    if (car.lift > 0) {
+      groundY += car.lift;
+      pitch = car.bodyPitch;
+      roll = car.bodyRoll;
+    }
 
     let targetList = sceneLists.sedan;
     let sirenRed = NO_COLOR;
@@ -1054,6 +1059,8 @@ void main() {
     for (let carIdx = 0; carIdx < game.cars.length; carIdx++) {
       const car = game.cars[carIdx];
       if (!hasHeadlightsOn(car)) continue;
+      // The headlight cone and the siren glow are pools of light on the ground at the car's wheels, where an airborne car is not.
+      if (car.lift > 0) continue;
       const drawDistance = perf.cullDist + (car.kind === 'cop' ? 80 : 0);
       if (car !== game.car && !inView(car, drawDistance, 14)) continue;
       const plane = computeCarFloorPlane(car);
@@ -1429,9 +1436,10 @@ void main() {
     const roadside = demoRoadsideEye();
     const celebrating = Boolean(game.celebration);
     const playerAirY = (!activeRide && game.player.air) ? Math.max(0, game.player.air.relY) : 0;
+    const carLift = game.car ? game.car.lift : 0;
     const groundY = ridingWindsurf ? WATER_Y
       : ridingParamotor ? game.paramotor.posY
-      : groundHeightAt(actor.posX, actor.posZ) + playerAirY;
+      : groundHeightAt(actor.posX, actor.posZ) + playerAirY + carLift;
     const focusY = groundY + (game.car ? 1.15 : ridingWindsurf ? 1.55 : ridingParamotor ? 2.6 : 1.38);
     const aerial = game.camMode === CAMERA_MODE_AERIAL;
     const povActive = game.camMode === CAMERA_MODE_POV && !celebrating && !roadside;
