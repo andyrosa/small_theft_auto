@@ -99,7 +99,7 @@
   const WATER_LINE_OUT = COAST_WALL_OUT + (SAND_TOP_Y - WATER_Y) / (SAND_TOP_Y - SAND_END_Y) * (SAND_END_OUT - COAST_WALL_OUT);
   const SEAWALL_PARAPET_TOP_Y = 0.72;
   const PLAYER_HEIGHT = 1.76;
-  const OCEAN_WALK_LIMIT_OUT = 1.5 * MILE_TO_M;
+  const OCEAN_LIMIT_OUT = 1.5 * MILE_TO_M;
   const CAMERA_MIN_WATER_CLEARANCE = 2 * FOOT_TO_M;
   // The C key, left click, and the touch view button cycle the camera modes in this order.
   const CAMERA_MODE_CHASE = 'chase';
@@ -322,7 +322,7 @@
     WATER_LINE_OUT,
     SEAWALL_PARAPET_TOP_Y,
     PLAYER_HEIGHT,
-    OCEAN_WALK_LIMIT_OUT,
+    OCEAN_LIMIT_OUT,
     CAMERA_MIN_WATER_CLEARANCE,
     CAMERA_MODE_CHASE,
     CAMERA_MODE_AERIAL,
