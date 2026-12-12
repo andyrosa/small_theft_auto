@@ -98,6 +98,46 @@
   const ENGINE_DOPPLER_MAX_DT = 0.1;
   const ENGINE_OVERDRIVE_MAX_RPM = 1.6;
 
+  // A drift angle below SQUEAL_MIN_SLIP_SIN is a tire working within grip, so it stays silent.
+  const SQUEAL_MIN_SLIP_SIN = 0.05;
+  const SQUEAL_FULL_SLIP_SIN = 0.3;
+  // Below this speed a sliding tire rubs rather than squeals.
+  const SQUEAL_MIN_SPEED = 3;
+  const SQUEAL_FULL_SPEED = 10;
+  // The narrow band passes a small share of the noise power, so the gain is high: at 0.16, a full squeal
+  // measured 0.0065 RMS against the engine's 0.0895 at 25 m/s (headless Chrome, 2026-12-11).
+  const SQUEAL_MAX_GAIN = 1.05;
+  const SQUEAL_BASE_HZ = 950;
+  const SQUEAL_RISE_HZ = 350;
+  const SQUEAL_FILTER_Q = 14;
+  const SQUEAL_WOBBLE_HZ = 60;
+  const SQUEAL_WOBBLE_RATE = 7;
+
+  // The larger of front-tire understeer and whole-car drift sets the squeal, from 0 (gripping) to 1.
+  function tireSlideAmount(car) {
+    const speedShare = clamp((Math.abs(car.speed) - SQUEAL_MIN_SPEED) / (SQUEAL_FULL_SPEED - SQUEAL_MIN_SPEED), 0, 1);
+    const driftShare = clamp((Math.abs(Math.sin(car.slip || 0)) - SQUEAL_MIN_SLIP_SIN) / (SQUEAL_FULL_SLIP_SIN - SQUEAL_MIN_SLIP_SIN), 0, 1);
+    return speedShare * Math.max(car.frontOverdrive || 0, driftShare);
+  }
+
+  // A narrow band of looping noise gives the pitched hiss of rubber sliding on asphalt.
+  function makeSquealLoop(audioCtx, noiseBuffer, destination) {
+    const source = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    source.buffer = noiseBuffer;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.frequency.value = SQUEAL_BASE_HZ;
+    filter.Q.value = SQUEAL_FILTER_Q;
+    gain.gain.value = 0;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(destination);
+    source.start();
+    return { source, filter, gain };
+  }
+
   function selectEngineGear(speedShare, reversing, currentGear, gearbox) {
     if (reversing) return 0;
     let gear = Math.min(currentGear, gearbox.upshift.length);
@@ -198,6 +238,7 @@
     noise: null,
     engine: null,
     siren: null,
+    squeal: null,
     sessionKeeper: null,
     muted: false,
     volume: MAX_VOLUME,
@@ -271,6 +312,7 @@
           this.noise = noise;
           this.engine = makeLoop('sawtooth', 48, 210);
           this.siren = makeLoop('triangle', 700, 1900);
+          this.squeal = makeSquealLoop(audioCtx, noise, master);
         }
         // iOS reports "interrupted" instead of "suspended" after a phone call or after the page was hidden.
         if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
@@ -641,6 +683,14 @@
       rampIfChanged(this.engine.osc.frequency, baseFreq * dopplerFactor, currentTime, 0.05);
       rampIfChanged(this.engine.filter.frequency, baseFilter * filterScale, currentTime, 0.5);
       rampIfChanged(this.engine.gain.gain, baseGain * distanceGain, currentTime, 0.0005);
+
+      const slide = runningCar ? tireSlideAmount(runningCar) : 0;
+      const squealGain = active ? SQUEAL_MAX_GAIN * slide * distanceGain : 0;
+      rampIfChanged(this.squeal.gain.gain, squealGain, currentTime, 0.0005);
+      if (squealGain > 0.0005) {
+        const wobble = SQUEAL_WOBBLE_HZ * Math.sin(currentTime * SQUEAL_WOBBLE_RATE * TAU);
+        rampIfChanged(this.squeal.filter.frequency, (SQUEAL_BASE_HZ + SQUEAL_RISE_HZ * slide + wobble) * dopplerFactor, currentTime, 5);
+      }
 
       const actor = STA.getActor();
       let nearestCop = !game.celebration && game.car && game.car.police ? 0 : Infinity;

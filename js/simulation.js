@@ -1724,6 +1724,7 @@
       const steerFactor = clamp(Math.abs(car.speed) / 8, 0, 1);
       yawRate = turnInput * Math.sign(car.speed) * steerFactor * HANDBRAKE_TURN_RATE;
       straightenRate = FRONT_AXLE_GRIP_SHARE * gripYawRate;
+      car.frontOverdrive = 0;
     } else {
       const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
       const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(turnInput || 1) * bankTan);
@@ -1738,6 +1739,7 @@
       yawRate = clamp(pathYawRate, -gripYawLimit * frontGripShare, gripYawLimit * frontGripShare);
       straightenRate = gripYawRate * frontGripShare;
       car.speed = slowBy(car.speed, UNDERSTEER_SCRUB_DECEL * overdrive * deltaSeconds);
+      car.frontOverdrive = overdrive;
     }
     if (!handbrake && Math.abs(car.slip) > 0.02 && Math.abs(car.speed) >= MIN_GRIP_SPEED) {
       const alignYaw = clamp(car.slip, -RESTORE_YAW_RATE * deltaSeconds, RESTORE_YAW_RATE * deltaSeconds) * clamp(Math.abs(car.speed) / 8, 0, 1);
