@@ -17,6 +17,7 @@
     TIRE_GRIP_G, SLICK_TIRE_GRIP_G, MIN_GRIP_SPEED,
     HANDBRAKE_TURN_RATE, HANDBRAKE_DECEL, SLIDE_SCRUB_DECEL,
     FRONT_AXLE_GRIP_SHARE, MAX_LONG_G_RATIO, RESTORE_YAW_RATE,
+    STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO, UNDERSTEER_SCRUB_DECEL,
     WALL_SCRAPE_FRICTION, WALL_BOUNCE,
     CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_COLLISION_RADIUS,
     BRAKE_DECEL, COAST_DECEL, REVERSE_ACCEL, THROTTLE_BRAKE_MIN_SPEED,
@@ -1633,7 +1634,8 @@
   function driveCar(car, deltaSeconds, keyForward, mousePedal, forward, manualTurn) {
     const touch = input.touch;
     const autopilot = game.demo ? demoDrive(car) : null;
-    const turnInput = autopilot ? autopilot.steer : manualTurn;
+    // The Demo mode driver's steering was tuned with full input at the grip limit, so it never overdrives.
+    const turnInput = autopilot ? autopilot.steer / STEER_OVERDRIVE_RATIO : manualTurn;
     const wrecked = car.kind === 'wreck';
     const rightHandbrake = (input.mouse.buttons & 2) !== 0;
     const brakePressed = touch.brake || (keyForward === 0 && mousePedal < 0);
@@ -1710,10 +1712,17 @@
     } else {
       const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
       const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(turnInput || 1) * bankTan);
-      const fullLockAngle = Math.min(maxWheelAngle, Math.atan(effectiveLatG * GRAVITY * CAR_WHEELBASE / (gripSpeed * gripSpeed)));
+      const fullLockAngle = Math.min(maxWheelAngle, Math.atan(STEER_OVERDRIVE_RATIO * effectiveLatG * GRAVITY * CAR_WHEELBASE / (gripSpeed * gripSpeed)));
       const pathYawRate = car.speed * Math.tan(turnInput * fullLockAngle) / CAR_WHEELBASE;
-      yawRate = clamp(pathYawRate, Math.min(-gripYawRate, -gripYawRate + bankYawAssist), Math.max(gripYawRate, gripYawRate + bankYawAssist));
-      straightenRate = gripYawRate;
+      const gripYawLimit = pathYawRate >= 0
+        ? Math.max(gripYawRate, gripYawRate + bankYawAssist)
+        : Math.max(gripYawRate, gripYawRate - bankYawAssist);
+      // Grip falls and scrub rises gradually past the limit, as a tire's force falls past its peak slip angle.
+      const overdrive = clamp((Math.abs(pathYawRate) / gripYawLimit - 1) / (STEER_OVERDRIVE_RATIO - 1), 0, 1);
+      const frontGripShare = 1 - (1 - FRONT_SLIDE_GRIP_RATIO) * overdrive;
+      yawRate = clamp(pathYawRate, -gripYawLimit * frontGripShare, gripYawLimit * frontGripShare);
+      straightenRate = gripYawRate * frontGripShare;
+      car.speed = slowBy(car.speed, UNDERSTEER_SCRUB_DECEL * overdrive * deltaSeconds);
     }
     if (!handbrake && Math.abs(car.slip) > 0.02 && Math.abs(car.speed) >= MIN_GRIP_SPEED) {
       const alignYaw = clamp(car.slip, -RESTORE_YAW_RATE * deltaSeconds, RESTORE_YAW_RATE * deltaSeconds) * clamp(Math.abs(car.speed) / 8, 0, 1);

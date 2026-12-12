@@ -212,6 +212,13 @@
   const MIN_LATERAL_GRIP_SHARE = 0.45;
   const MAX_LONG_G_RATIO = Math.sqrt(1 - MIN_LATERAL_GRIP_SHARE ** 2);
   const RESTORE_YAW_RATE = 2.4;
+  // Full steering input asks the front tires for this multiple of the grip limit, so a player
+  // can overdrive them: inputs above 1 / STEER_OVERDRIVE_RATIO slide the front tires (understeer).
+  const STEER_OVERDRIVE_RATIO = 1.5;
+  // A sliding tire grips below its peak; full overdrive leaves the front tires this share of peak grip.
+  const FRONT_SLIDE_GRIP_RATIO = 0.8;
+  // Speed lost to the scrubbing front tires at full overdrive.
+  const UNDERSTEER_SCRUB_DECEL = 0.3 * GRAVITY;
   const WALL_SCRAPE_FRICTION = 0.35;
   const WALL_BOUNCE = 0.24;
   const CAR_HALF_LENGTH = 2.45;
@@ -362,6 +369,9 @@
     FRONT_AXLE_GRIP_SHARE,
     MAX_LONG_G_RATIO,
     RESTORE_YAW_RATE,
+    STEER_OVERDRIVE_RATIO,
+    FRONT_SLIDE_GRIP_RATIO,
+    UNDERSTEER_SCRUB_DECEL,
     WALL_SCRAPE_FRICTION,
     WALL_BOUNCE,
     CAR_HALF_LENGTH,
