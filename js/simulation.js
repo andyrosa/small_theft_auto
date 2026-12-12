@@ -61,6 +61,9 @@
   // Top of the sedan roof in buildSedan in world.js, the tallest car template; an airborne car this high clears the cars under it.
   const CAR_ROOF_HEIGHT = 1.73;
   const CAR_LANDING_SOUND_MIN_SPEED = 6;
+  // Water deeper than this at the car floods its engine; it is a game value below the 1.12 m top of the sedan body in buildSedan in world.js.
+  const CAR_FLOOD_DEPTH = 0.7;
+  const CAR_WATER_DECEL = 1.0 * GRAVITY;
   const PLAYER_RADIUS = 0.48;
   const PED_RADIUS = 0.4;
   const COP_COLLISION_RADIUS = 1.15;
@@ -614,6 +617,17 @@
     const exitHint = input.touch.enabled
       ? `Car totaled${fineSuffix}. Tap Exit to get out.`
       : `Car totaled${fineSuffix}. Press E to get out.`;
+    say(exitHint, 5);
+  }
+
+  // A car driven into the sea is totaled with no fine, and the water stops it; Test Mode and Demo mode do not total cars.
+  function floodCar(car, deltaSeconds) {
+    car.speed = slowBy(car.speed, CAR_WATER_DECEL * deltaSeconds);
+    if (car.kind === 'wreck' || cheats.noCrash || game.demo) return;
+    markWreck(car);
+    const exitHint = input.touch.enabled
+      ? 'Engine flooded. Tap Exit to get out.'
+      : 'Engine flooded. Press E to get out.';
     say(exitHint, 5);
   }
 
@@ -1640,6 +1654,8 @@
   }
 
   function driveCar(car, deltaSeconds, keyForward, mousePedal, forward, manualTurn) {
+    const waterDepth = WATER_Y - (groundHeightAt(car.posX, car.posZ) + car.lift);
+    if (waterDepth > CAR_FLOOD_DEPTH) floodCar(car, deltaSeconds);
     if (car.lift > CAR_AIRBORNE_MIN_LIFT) {
       moveCar(car, deltaSeconds);
       return;
