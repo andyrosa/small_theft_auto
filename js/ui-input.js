@@ -740,6 +740,7 @@
         clearAllInput();
       } else {
         sound.restoreAfterHidden();
+        STA.checkForUpdate(true);
       }
       sound.update();
     });
