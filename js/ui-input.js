@@ -174,6 +174,7 @@
       btnTough: byId('btn-tough'),
       btnCam: byId('btn-cam'),
       btnSound: byId('btn-sound'),
+      btnLouder: byId('btn-louder'),
       btnPause: byId('btn-pause'),
       btnRestart: byId('btn-restart'),
       touchSteer: byId('touch-steer'),
@@ -356,6 +357,7 @@
     const beforeEl = parentEl === els.topControls ? els.btnHelp : null;
     parentEl.insertBefore(els.btnSkip, beforeEl);
     parentEl.insertBefore(els.btnSound, beforeEl);
+    parentEl.insertBefore(els.btnLouder, beforeEl);
   }
 
   function updateHud() {
@@ -441,6 +443,8 @@
 
     const soundLabel = game.demo && !sound.isRunning() && !sound.muted ? 'Sound' : sound.muted ? 'Unmute' : 'Mute';
     setText(els.btnSound, soundLabel);
+    // A touch screen has no Shift+M, so touch players get the same action as a button.
+    setHidden(els.btnLouder, !input.touch.enabled);
 
     const inRunningCar = Boolean(game.car && game.car.kind !== 'wreck');
     const skipVisible = !game.paused && !game.wasted && !celebrating && inRunningCar && Boolean(rootScope.AudioEngine) && (!game.demo || sound.isReady());
@@ -751,7 +755,7 @@
     const touchSteer = byId('touch-steer');
     const contextElements = [
       inputCanvasEl, byId('demo-bar'),
-      byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'),
+      byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'), byId('btn-louder'),
       byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
       byId('touch-bar'), touchSteer, byId('touch-right'),
     ];
@@ -830,6 +834,7 @@
       'btn-interact': () => { if (!game.paused && !game.demo && !game.celebration) game.interactQueued = true; },
       'btn-cam': () => { if (!game.demo && !game.celebration) cycleCameraMode(); },
       'btn-sound': clickEvent => handleSoundAction(clickEvent.shiftKey),
+      'btn-louder': () => handleSoundAction(true),
       'btn-pause': () => { if (!game.demo && !game.celebration) togglePause(); },
       'btn-restart': () => { if (!game.demo && !game.celebration) returnToDemo(); },
     };
