@@ -1731,6 +1731,7 @@
     car.rearLocked = handbrake;
     if (handbrake) {
       car.frontOverdrive = 0;
+      car.tireLoadG = 0;
       slideOnLockedRear(car, turnInput, grip, deltaSeconds);
       moveCar(car, deltaSeconds);
       return;
@@ -1754,6 +1755,8 @@
     const straightenRate = gripYawRate * frontGripShare;
     car.speed = slowBy(car.speed, UNDERSTEER_SCRUB_DECEL * overdrive * deltaSeconds);
     car.frontOverdrive = overdrive;
+    // The combined acceleration the tires carry, which sets how loudly overdriven front tires squeal.
+    car.tireLoadG = Math.hypot(usedLongG, yawRate * car.speed / GRAVITY);
     const startYaw = car.yaw;
     if (Math.abs(car.slip) > 0.02 && Math.abs(car.speed) >= MIN_GRIP_SPEED) {
       const alignYaw = clamp(car.slip, -RESTORE_YAW_RATE * deltaSeconds, RESTORE_YAW_RATE * deltaSeconds) * clamp(Math.abs(car.speed) / 8, 0, 1);

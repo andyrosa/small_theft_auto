@@ -104,6 +104,11 @@
   // Braking that uses this share of the tires' grip starts to squeal, and braking at the grip limit squeals fully,
   // so the family car (1.0 g brakes on 0.9 g tires) squeals fully and the slick car (1.2 g tires) squeals partly.
   const SQUEAL_MIN_BRAKE_GRIP_SHARE = 0.7;
+  // Overdriven front tires start to squeal at this combined (cornering and driving) load and squeal fully at
+  // SQUEAL_FULL_LOAD_G, so the family car turning at full lock (0.72 g) only murmurs, while the slick car at full
+  // lock (0.96 g) squeals fully. Without this, full steering at any speed above about 7 m/s squealed at full volume.
+  const SQUEAL_MIN_LOAD_G = 0.7;
+  const SQUEAL_FULL_LOAD_G = 0.9;
   // Below this speed a sliding tire rubs rather than squeals.
   const SQUEAL_MIN_SPEED = 3;
   const SQUEAL_FULL_SPEED = 10;
@@ -124,7 +129,9 @@
     const driftShare = clamp((Math.abs(Math.sin(car.slip || 0)) - SQUEAL_MIN_SLIP_SIN) / (SQUEAL_FULL_SLIP_SIN - SQUEAL_MIN_SLIP_SIN), 0, 1);
     const brakeShare = clamp(((car.brakeGripShare || 0) - SQUEAL_MIN_BRAKE_GRIP_SHARE) / (1 - SQUEAL_MIN_BRAKE_GRIP_SHARE), 0, 1);
     const lockedShare = car.rearLocked ? 1 : 0;
-    return speedShare * Math.max(car.frontOverdrive || 0, driftShare, brakeShare, lockedShare);
+    const loadShare = clamp(((car.tireLoadG || 0) - SQUEAL_MIN_LOAD_G) / (SQUEAL_FULL_LOAD_G - SQUEAL_MIN_LOAD_G), 0, 1);
+    const understeerShare = (car.frontOverdrive || 0) * loadShare;
+    return speedShare * Math.max(understeerShare, driftShare, brakeShare, lockedShare);
   }
 
   // A narrow band of looping noise gives the pitched hiss of rubber sliding on asphalt.
