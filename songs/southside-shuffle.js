@@ -17,7 +17,7 @@
     style: 'Chicago Blues Shuffle',
     keyLabel: 'E7',
     synthesisSummary: 'String-score DSP kernel: 116 BPM 12-bar E7 shuffle, combo-cab electric rhythm guitar, stretched sustained-bend lead guitar with blooming vibrato, soft-clipped Karplus electric bass, warm Hammond organ, mellowed piano, modal acoustic drums',
-    metrics: { engineHash: '729b67b6', songHash: 'bed26378', integratedLufs: -8.0, maxMomentaryLufs: -5.3, spectrum: [48, 52, 54, 57, 70, 86, 91, 94, 100, 98, 94, 97, 94, 93, 94, 92, 83, 76, 72, 69, 70, 61, 42, 25, 17, 16, 12, 10, 10, 6, 3] },
+    metrics: { engineHash: 'c0866413', songHash: 'bed26378', integratedLufs: -8.0, maxMomentaryLufs: -5.3, spectrum: [48, 52, 54, 57, 70, 86, 91, 94, 100, 98, 94, 97, 94, 93, 94, 92, 83, 76, 72, 69, 70, 61, 42, 25, 17, 16, 12, 10, 10, 6, 3] },
     reverbSend: 0.24,
     delaySend: 0.08,
     instruments: {
