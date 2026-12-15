@@ -5,7 +5,7 @@
   const {
     byId, clamp, dist2D, angleDiff,
     MPH_DISPLAY_PER_MPS, WATER_Y, UNDERWATER_AIR_SECONDS,
-    EXIT_MAX_SPEED, COLA_PRICE, MUFFLER_PRICE,
+    EXIT_MAX_SPEED, COLA_PRICE, MUFFLER_PRICE, ELECTRIC_MOTOR_PRICE,
     DAILY_PLAY_LIMIT_MINUTES, WIN_CASH_TARGET_TEXT, WEEKLY_BLOCK_DAYS,
     playLimits, formatCash, formatDailyCountdown, formatLongCountdown, formatUnlockDateTime,
     flushPlayLimits, getRemainingDailySeconds, getPlayLockState, initPlayLimits,
@@ -15,7 +15,7 @@
     getActiveRide, getActor, getMissionTarget,
     isHeld, applyStickDeadzone, mouseSteer, mouseThrottle,
     clearDriveMouse, syncMouseActor, clearTouchStick, endCameraDrag, clearAllInput, enableTouchUi,
-    findAvailableInteraction, canBuyMuffler, buyMuffler, turnCheatOff, trackCheatKey, recordCheatTap,
+    findAvailableInteraction, canBuyMuffler, buyMuffler, canBuyElectricMotor, buyElectricMotor, turnCheatOff, trackCheatKey, recordCheatTap,
     startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
@@ -41,6 +41,7 @@
   let layoutCanvasEl = null;
   let slotEl = null;
   let pipEl = null;
+  let topHudEl = null;
 
   function measureCanvas() {
     const rect = layoutCanvasEl.getBoundingClientRect();
@@ -66,21 +67,31 @@
     layout.pipHeight = rect.height;
   }
 
+  // On a touch screen the rear-view mirror sits below the top HUD, whose height changes as bar buttons
+  // show, hide, and wrap, so styles.css reads the HUD's bottom edge from --top-hud-bottom.
+  function measureTopHud() {
+    const bottom = Math.ceil(topHudEl.getBoundingClientRect().bottom);
+    document.body.style.setProperty('--top-hud-bottom', `${bottom}px`);
+  }
+
   function measureAll() {
     measureCanvas();
     measureSlot();
+    measureTopHud();
     measurePip();
   }
 
-  function watchLayout(canvasEl, steerSlotEl, rearviewPipEl) {
+  function watchLayout(canvasEl, steerSlotEl, rearviewPipEl, hudEl) {
     layoutCanvasEl = canvasEl;
     slotEl = steerSlotEl;
     pipEl = rearviewPipEl;
+    topHudEl = hudEl;
     measureAll();
     const observer = new ResizeObserver(measureAll);
     observer.observe(canvasEl);
     observer.observe(steerSlotEl);
     observer.observe(rearviewPipEl);
+    observer.observe(hudEl);
     rootScope.addEventListener('resize', measureAll);
   }
 
@@ -172,6 +183,7 @@
       btnHelp: byId('btn-help'),
       btnSkip: byId('btn-skip'),
       btnMuffler: byId('btn-muffler'),
+      btnElectric: byId('btn-electric'),
       btnTough: byId('btn-tough'),
       btnCam: byId('btn-cam'),
       btnSound: byId('btn-sound'),
@@ -326,7 +338,8 @@
     setHidden(els.btnCam, game.demo || celebrating);
     setText(els.btnPause, game.paused ? 'Resume' : 'Pause');
     setHidden(els.btnPause, game.demo || celebrating);
-    setHidden(els.btnRestart, game.demo || celebrating);
+    // Restart waits in the pause menu, so a stray tap during play cannot end the run.
+    setHidden(els.btnRestart, game.demo || celebrating || !game.paused);
     setHidden(els.touchRight, controlsHidden);
     setText(els.btnHandbrake, ridingParamotor ? 'Slower' : ridingWindsurf ? 'Neutral Sail' : 'Handbrake');
     setHidden(els.btnHandbrake, handbrakeHidden);
@@ -436,28 +449,35 @@
     setAttr(els.btnSkinMilk, 'aria-pressed', isMilk ? 'true' : 'false');
     setAttr(els.btnSkinChoc, 'aria-pressed', isMilk ? 'false' : 'true');
 
+    // A phone has little room, so during live play on a touch screen the top bar keeps only Pause and the
+    // buttons that act on the current ride (Next Song, Muffler, Upgrade to Electric); pausing shows the rest.
+    const touchPlayBar = input.touch.enabled && !game.demo && !game.paused && !game.wasted && !celebrating;
+
     setText(els.btnTime, game.night ? 'Day' : 'Night');
-    setHidden(els.btnTime, (!cheats.noCrash && !game.demo) || celebrating);
-    setHidden(els.btnMusicLab, !cheats.noCrash || celebrating);
-    setHidden(els.btnSailLab, !cheats.noCrash || celebrating);
+    setHidden(els.btnTime, (!cheats.noCrash && !game.demo) || celebrating || touchPlayBar);
+    setHidden(els.btnMusicLab, !cheats.noCrash || celebrating || touchPlayBar);
+    setHidden(els.btnSailLab, !cheats.noCrash || celebrating || touchPlayBar);
     setHidden(els.timeHelp, !cheats.noCrash);
 
     const soundLabel = game.demo && !sound.isRunning() && !sound.muted ? 'Sound' : sound.muted ? 'Unmute' : 'Mute';
     setText(els.btnSound, soundLabel);
+    setHidden(els.btnSound, touchPlayBar);
     // A touch screen has no Shift+M, so touch players get the same action as a button.
-    setHidden(els.btnLouder, !input.touch.enabled);
+    setHidden(els.btnLouder, !input.touch.enabled || touchPlayBar);
 
     const inRunningCar = Boolean(game.car && game.car.kind !== 'wreck');
     const skipVisible = !game.paused && !game.wasted && !celebrating && inRunningCar && Boolean(rootScope.AudioEngine) && (!game.demo || sound.isReady());
     setHidden(els.btnSkip, !skipVisible);
     setText(els.btnMuffler, `Muffler $${MUFFLER_PRICE}`);
     setHidden(els.btnMuffler, !canBuyMuffler());
+    setText(els.btnElectric, `Upgrade to Electric $${ELECTRIC_MOTOR_PRICE}`);
+    setHidden(els.btnElectric, !canBuyElectricMotor());
 
     const showHelp = !game.demo && !celebrating && !input.touch.enabled && (helpOpen || game.paused);
     setHidden(els.help, !showHelp);
     setHidden(els.btnHelp, game.demo || celebrating || input.touch.enabled);
     setAttr(els.btnHelp, 'aria-expanded', showHelp ? 'true' : 'false');
-    setHidden(els.btnTough, !cheats.noCrash || celebrating);
+    setHidden(els.btnTough, !cheats.noCrash || celebrating || touchPlayBar);
 
     updateJoystick(activeRide);
     if (input.touch.enabled) updateTouchHud(activeRide, available);
@@ -760,7 +780,7 @@
     const contextElements = [
       inputCanvasEl, byId('demo-bar'),
       byId('btn-time'), byId('btn-music-lab'), byId('btn-sail-lab'), byId('btn-sound'), byId('btn-louder'),
-      byId('btn-muffler'), byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
+      byId('btn-muffler'), byId('btn-electric'), byId('btn-skip'), byId('btn-help'), byId('btn-tough'),
       byId('touch-bar'), touchSteer, byId('touch-right'),
     ];
     for (let idx = 0; idx < contextElements.length; idx++) {
@@ -833,6 +853,7 @@
         }
       },
       'btn-muffler': () => buyMuffler(),
+      'btn-electric': () => buyElectricMotor(),
       'btn-skip': () => { if (!game.paused && !game.wasted && !game.celebration) sound.nextSong(); },
       'btn-help': () => { if (!game.demo && !game.celebration) helpOpen = !helpOpen; },
       'btn-tough': () => turnCheatOff(),
@@ -908,7 +929,7 @@
   });
 
   try {
-    watchLayout(canvasEl, byId('touch-steer-slot'), byId('rearview-pip'));
+    watchLayout(canvasEl, byId('touch-steer-slot'), byId('rearview-pip'), byId('top-hud'));
     initRenderer(canvasEl, buildIslandMeshes());
     initHud();
     installInput(canvasEl);

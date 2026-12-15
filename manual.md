@@ -55,6 +55,7 @@ The player can enter any non-wrecked vehicle moving slower than 45 mph (20 m/s) 
 - Traffic behavior: civilian traffic cars follow lanes, brake to avoid cars and pedestrians ahead, execute U-turns along the seawall and raceway borders, and reverse briefly when stuck for 2.0 seconds.
 - Streetlamps and pedestrians: hitting a corner streetlamp faster than 5.0 mph (2.2 m/s) knocks it down, slows the car slightly, and cuts its bulb light; hitting pedestrians launches them into the air.
 - Crash damage: colliding with a wall, building, tree, or other vehicle at 35 mph (16 m/s) or faster totals the car into a dark, crooked wreck that can no longer drive. Colliding at 70 mph (31 m/s) or faster triggers `WASTED` immediately.
+- Powered paraglider upgrade: the powered paraglider comes with a loud two-stroke motor. While flying it in live play, clicking or tapping `Upgrade to Electric $75` in the top-right bar spends \$75 to replace that motor with an electric one, which makes only a faint whine, for the rest of the run. The button hides once the paraglider is electric. Upgrading requires at least \$75 on hand.
 
 ## Delivery Missions, Cash, and Winning
 
@@ -92,7 +93,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 
 ## Audio and Car Radio
 
-- Sound effects: synthesized multi-gear engine pitch with upshift dips, proximity-scaled police sirens, footsteps, car doors, soft and metallic crashes, streetlamp hits and ground impacts, and mission/WASTED cues.
+- Sound effects: synthesized multi-gear engine pitch with upshift dips, proximity-scaled police sirens, footsteps, car doors, soft and metallic crashes, streetlamp hits and ground impacts, mission/WASTED cues, the powered paraglider's buzzing two-stroke motor, which rises in pitch with airspeed, throttle, and climb, and a gentle, gusting wind while flying the powered paraglider high: it fades in from 12 m above the ground or water, reaches full strength at 45 m, and grows a little louder and brighter with airspeed.
 - Procedural car radio: the radio plays synthesized multi-section songs in styles including Roots-Rock Reggae, 70s Funk, 16-Bit Chiptune, Dance-Pop / Disco-Pop, Pop-Rock / Classic Rock, Rap / Hip-Hop, Hard Rock, Latin Pop / Reggaeton, EDM / Progressive House, Alt-Rock / Pop-Punk, Classic Country / Honky-Tonk, Chicago Blues Shuffle, Slow Minor Blues, and Acoustic World / Art-Rock. It also plays Shout (Procedural Mix), whose percussion opening leads to a synth break and a clean electric guitar solo, and Helicopter Flyby, a stereo helicopter soundscape. Entering a working civilian car selects a random song without repeating the song that played last. Entering a police cruiser starts on Kingston Crossroads (Roots-Rock Reggae), and the Demo mode chase plays Westside 808 (Rap / Hip-Hop).
 - Changing songs: pressing `N` or clicking or tapping `Next Song` in the top-right bar while driving a working car advances to the next song in the cycle and displays `Radio: <song title>` for 2.2 seconds.
 - Volume: `M` turns the sound off and on, and turning it on restores the volume it had. `Shift+M` makes the sound 10% louder per press, up to 100%. While the sound is off, `Shift+M` counts it as 0% and brings it back at 10%, so a player who muted because the sound was too loud gets it back quiet. Each `Shift+M` press shows `Volume: <percent>%` during live play.
@@ -126,11 +127,13 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Touch | Sprint / Handbrake | Bottom-right `Sprint` / `Handbrake` hold button |
 | Touch | Enter / exit / commandeer | Bottom-right `Enter` / `Exit` / `Commandeer` button |
 | Touch | Cycle view | Bottom-right `Aerial` / `POV` / `Chase` button (names the next view) |
-| Touch | Mute / pause / restart | Top-right `Mute` / `Pause` / `Restart` bar |
-| Touch | 10% louder; while muted, unmute at 10% (same as `Shift+M`) | Top-right `Louder` button |
+| Touch | Pause / resume | Top-right `Pause` / `Resume` button |
+| Touch | Mute / restart (while paused) | Top-right `Mute` / `Restart` buttons, shown only while paused so the bar stays small during play |
+| Touch | 10% louder; while muted, unmute at 10% (same as `Shift+M`) | Top-right `Louder` button (while paused) |
 | Mouse / Touch | Next radio song (in working car) | Top-right `Next Song` button |
 | Mouse / Touch | Buy muffler to silence the engine (in working car) | Top-right `Muffler $50` button |
-| Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button |
+| Mouse / Touch | Upgrade the powered paraglider to a quiet electric motor (while flying it) | Top-right `Upgrade to Electric $75` button |
+| Mouse / Touch | Toggle day / night (in Test Mode or Demo) | Top-right `Night` / `Day` button (on touch screens, while paused) |
 
 Note on mouse steering: pressing a keyboard steering or throttle key hands that axis back to keyboard control until the mouse moves again.
 

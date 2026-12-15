@@ -265,20 +265,16 @@ body.touch #stats {
   pointer-events: auto;
 }
 
+/* On a touch screen the bar buttons wrap in rows beside the info panel, and move below it when
+   fewer than about two buttons fit beside it, so no button ever covers the panel. */
 body.touch #top-controls {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  flex-direction: column;
-  align-items: flex-end;
-  flex-wrap: nowrap;
-  margin-left: 0;
+  flex: 1 1 0;
+  min-width: min(100%, 180px);
+  align-content: flex-start;
 }
 
 body.touch #touch-bar {
-  flex-direction: column;
-  align-items: flex-end;
-  flex-wrap: nowrap;
+  display: contents;
 }
 
 #btn-tough {
@@ -459,8 +455,19 @@ body.touch #touch-bar {
   background: #3e527df5;
 }
 
+body.touch {
+  --steer-size: 140px;
+}
+
+body.touch #touch-steer {
+  width: var(--steer-size);
+  height: var(--steer-size);
+}
+
+/* The action buttons wrap within the space right of the joystick instead of reaching over it. */
 #touch-right {
   position: fixed;
+  left: calc(max(14px, env(safe-area-inset-left)) + var(--steer-size, 140px) + 10px);
   right: max(14px, env(safe-area-inset-right));
   bottom: max(14px, env(safe-area-inset-bottom));
   flex-direction: column;
@@ -498,16 +505,16 @@ body.touch #msg {
   body.touch #msg {
     bottom: calc(198px + env(safe-area-inset-bottom));
   }
-  body.touch #touch-steer {
-    width: 128px;
-    height: 128px;
+  body.touch {
+    --steer-size: 128px;
   }
 }
 
 @media (max-height: 430px) {
+  body.touch {
+    --steer-size: 124px;
+  }
   body.touch #touch-steer {
-    width: 124px;
-    height: 124px;
     padding: 8px;
   }
   body.touch .touch-btn {
@@ -689,13 +696,7 @@ body.locked #demo-bar {
   }
 }
 
+/* --top-hud-bottom is where the info panel and bar buttons end; ui-input.js keeps it current. */
 body.touch #rearview-pip {
-  top: calc(max(10px, env(safe-area-inset-top)) + 56px);
-}
-
-@media (orientation: landscape) {
-  body.touch #rearview-pip {
-    top: max(10px, env(safe-area-inset-top));
-    left: max(50%, 368px);
-  }
+  top: calc(var(--top-hud-bottom, 66px) + 8px);
 }

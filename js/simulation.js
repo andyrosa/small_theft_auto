@@ -25,7 +25,7 @@
     WRECK_IMPACT, WASTED_IMPACT, PED_WASTED_IMPACT,
     ENTER_CAR_DISTANCE, ENTER_CAR_MAX_SPEED, EXIT_MAX_SPEED,
     NOTE_SECONDS, isLocalNight,
-    COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE, MUFFLER_PRICE,
+    COLA_SHACK_X, COLA_SHACK_Z, COLA_PRICE, MUFFLER_PRICE, ELECTRIC_MOTOR_PRICE,
     CLOUD_WRAP,
     sandHeightAt, isletHeightAt, coastDistanceOut, groundHeightAt,
     lampSpots, clouds, buildClouds, isSolid, isCarSolid, supportTopAt, carFloorY, createPointGrid,
@@ -1595,6 +1595,7 @@
     const faster = input.keys.has('shift') || isHeld('sprint');
     const slower = input.keys.has(' ') || isHeld('handbrake') || Boolean(input.mouse.buttons & 2);
     const throttle = Number(faster) - Number(slower);
+    craft.throttle = throttle;
     if (throttle > 0) {
       const nextSpeed = craft.speed + PARAMOTOR_ACCEL * deltaSeconds;
       craft.speed = cheats.noCrash ? nextSpeed : Math.min(PARAMOTOR_TOP_SPEED, nextSpeed);
@@ -2831,6 +2832,25 @@
     game.camEye = null;
   }
 
+  function canBuyElectricMotor() {
+    return !game.demo && !game.paused && !game.wasted && !game.celebration
+      && Boolean(game.paramotor && game.paramotor.riding) && !game.paramotor.electric;
+  }
+
+  // The upgrade replaces the powered paraglider's loud two-stroke motor with an electric one that only whines.
+  function buyElectricMotor() {
+    if (!canBuyElectricMotor()) return;
+    if (game.cash < ELECTRIC_MOTOR_PRICE) {
+      say(`Not enough cash to upgrade to electric ($${ELECTRIC_MOTOR_PRICE}).`, NOTE_SECONDS);
+      return;
+    }
+    game.cash -= ELECTRIC_MOTOR_PRICE;
+    if (!game.cheatUsedInRun) persistSavedCash(game.cash);
+    game.paramotor.electric = true;
+    sound.cue('checkpoint');
+    say(`Upgraded to an electric motor. The paraglider hums quietly. (-$${ELECTRIC_MOTOR_PRICE})`, NOTE_SECONDS);
+  }
+
   function dismountParamotor(craft) {
     const surfaceY = Math.max(WATER_Y, groundHeightAt(craft.posX, craft.posZ));
     const clearance = craft.posY - surfaceY;
@@ -2957,6 +2977,8 @@
       roll: 0,
       pitch: 0,
       riding: false,
+      throttle: 0,
+      electric: false,
       color: PALETTE.colaRed,
       accentColor: PALETTE.sunHalo,
     };
@@ -3249,6 +3271,8 @@
     toggleVehicle,
     canBuyMuffler,
     buyMuffler,
+    canBuyElectricMotor,
+    buyElectricMotor,
     syncWindsurfForDaylight,
     updateWindsurf,
     updateSimulation,

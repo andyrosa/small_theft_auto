@@ -145,6 +145,94 @@
     return { source, filter, gain };
   }
 
+  // High above the ground, the powered paraglider pilot hears a soft, gusting wind. It fades in from
+  // WIND_MIN_CLEARANCE and reaches full strength at WIND_FULL_CLEARANCE above the ground or water.
+  const WIND_MIN_CLEARANCE = 12;
+  const WIND_FULL_CLEARANCE = 45;
+  const WIND_FULL_AIRSPEED = 21.5;
+  const WIND_MAX_GAIN = 0.1;
+  const WIND_BASE_HZ = 320;
+  const WIND_GUST_HZ = 240;
+  const WIND_SPEED_HZ = 160;
+  const WIND_BUFFER_SECONDS = 4;
+  const WIND_LOOP_FADE_SECONDS = 0.25;
+  const WIND_BROWN_LEAK = 0.02;
+
+  // Brown noise has the deep, soft rush of moving air. The buffer's tail is blended into its head so the
+  // loop joins without a click.
+  function makeWindBuffer(audioCtx) {
+    const sampleRate = audioCtx.sampleRate;
+    const loopLength = Math.round(sampleRate * WIND_BUFFER_SECONDS);
+    const fadeLength = Math.round(sampleRate * WIND_LOOP_FADE_SECONDS);
+    const raw = new Float32Array(loopLength + fadeLength);
+    let level = 0;
+    for (let sampleIdx = 0; sampleIdx < raw.length; sampleIdx++) {
+      level = level * (1 - WIND_BROWN_LEAK) + (Math.random() * 2 - 1) * WIND_BROWN_LEAK * 4;
+      raw[sampleIdx] = level;
+    }
+    for (let fadeIdx = 0; fadeIdx < fadeLength; fadeIdx++) {
+      const headShare = fadeIdx / fadeLength;
+      raw[fadeIdx] = raw[fadeIdx] * headShare + raw[loopLength + fadeIdx] * (1 - headShare);
+    }
+    let peak = 0;
+    for (let sampleIdx = 0; sampleIdx < loopLength; sampleIdx++) peak = Math.max(peak, Math.abs(raw[sampleIdx]));
+    const buffer = audioCtx.createBuffer(1, loopLength, sampleRate);
+    const outData = buffer.getChannelData(0);
+    for (let sampleIdx = 0; sampleIdx < loopLength; sampleIdx++) outData[sampleIdx] = raw[sampleIdx] / (peak || 1);
+    return buffer;
+  }
+
+  function makeWindLoop(audioCtx, destination) {
+    const source = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    source.buffer = makeWindBuffer(audioCtx);
+    source.loop = true;
+    filter.type = 'lowpass';
+    filter.frequency.value = WIND_BASE_HZ;
+    filter.Q.value = 0.7;
+    gain.gain.value = 0;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(destination);
+    source.start();
+    return { source, filter, gain };
+  }
+
+  // The powered paraglider's two-stroke engine is a buzzy pair of slightly detuned sawtooth waves whose
+  // pitch follows a motor speed from idle (0) to full power (1). The electric motor that replaces it is a
+  // faint sine whine.
+  const PARAMOTOR_FULL_AIRSPEED = 21.5;
+  const PARAMOTOR_FULL_CLIMB_SPEED = 10.5;
+  const PARAMOTOR_IDLE_RPM = 0.2;
+  const PARAMOTOR_SOURCE_HEIGHT = 1.0;
+  const PARAMOTOR_GAS_BASE_HZ = 62;
+  const PARAMOTOR_GAS_RISE_HZ = 118;
+  const PARAMOTOR_GAS_DETUNE = 1.012;
+  const PARAMOTOR_GAS_BASE_FILTER_HZ = 420;
+  const PARAMOTOR_GAS_RISE_FILTER_HZ = 1500;
+  const PARAMOTOR_GAS_BASE_GAIN = 0.05;
+  const PARAMOTOR_GAS_RISE_GAIN = 0.07;
+  const PARAMOTOR_ELECTRIC_BASE_HZ = 380;
+  const PARAMOTOR_ELECTRIC_RISE_HZ = 820;
+  const PARAMOTOR_ELECTRIC_BASE_GAIN = 0.008;
+  const PARAMOTOR_ELECTRIC_RISE_GAIN = 0.014;
+
+  function paramotorRpm(ride) {
+    const airShare = clamp(ride.speed / PARAMOTOR_FULL_AIRSPEED, 0, 1);
+    const climbShare = clamp(ride.velY / PARAMOTOR_FULL_CLIMB_SPEED, 0, 1);
+    const throttleShare = Math.max(0, ride.throttle || 0);
+    return clamp(PARAMOTOR_IDLE_RPM + 0.5 * airShare + 0.2 * throttleShare + 0.2 * climbShare, 0, 1);
+  }
+
+  // 0 near the ground, rising smoothly to 1 at WIND_FULL_CLEARANCE, only while flying the powered paraglider.
+  function paraglidingWindAmount(ride) {
+    if (!ride || ride.rideType !== 'paramotor') return 0;
+    const surfaceY = Math.max(STA.WATER_Y, STA.groundHeightAt(ride.posX, ride.posZ));
+    const heightShare = clamp((ride.posY - surfaceY - WIND_MIN_CLEARANCE) / (WIND_FULL_CLEARANCE - WIND_MIN_CLEARANCE), 0, 1);
+    return heightShare * heightShare * (3 - 2 * heightShare);
+  }
+
   function selectEngineGear(speedShare, reversing, currentGear, gearbox) {
     if (reversing) return 0;
     let gear = Math.min(currentGear, gearbox.upshift.length);
@@ -246,6 +334,9 @@
     engine: null,
     siren: null,
     squeal: null,
+    wind: null,
+    paramotorGas: null,
+    paramotorElectric: null,
     sessionKeeper: null,
     muted: false,
     volume: MAX_VOLUME,
@@ -320,6 +411,15 @@
           this.engine = makeLoop('sawtooth', 48, 210);
           this.siren = makeLoop('triangle', 700, 1900);
           this.squeal = makeSquealLoop(audioCtx, noise, master);
+          this.wind = makeWindLoop(audioCtx, master);
+          this.paramotorGas = makeLoop('sawtooth', PARAMOTOR_GAS_BASE_HZ, PARAMOTOR_GAS_BASE_FILTER_HZ);
+          const gasDetuned = audioCtx.createOscillator();
+          gasDetuned.type = 'sawtooth';
+          gasDetuned.frequency.value = PARAMOTOR_GAS_BASE_HZ * PARAMOTOR_GAS_DETUNE;
+          gasDetuned.connect(this.paramotorGas.filter);
+          gasDetuned.start();
+          this.paramotorGas.detunedOsc = gasDetuned;
+          this.paramotorElectric = makeLoop('sine', PARAMOTOR_ELECTRIC_BASE_HZ, 4000);
         }
         // iOS reports "interrupted" instead of "suspended" after a phone call or after the page was hidden.
         if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
@@ -697,6 +797,42 @@
       if (squealGain > 0.0005) {
         const wobble = SQUEAL_WOBBLE_HZ * Math.sin(currentTime * SQUEAL_WOBBLE_RATE * TAU);
         rampIfChanged(this.squeal.filter.frequency, (SQUEAL_BASE_HZ + SQUEAL_RISE_HZ * slide + wobble) * dopplerFactor, currentTime, 5);
+      }
+
+      const activeRide = game.celebration ? null : STA.getActiveRide();
+      const wind = paraglidingWindAmount(activeRide);
+      const airShare = wind > 0 ? clamp(activeRide.speed / WIND_FULL_AIRSPEED, 0, 1) : 0;
+      const gust = 0.6 * Math.sin(currentTime * 0.23 * TAU) + 0.4 * Math.sin(currentTime * 0.61 * TAU + 1.3);
+      const windGain = active ? WIND_MAX_GAIN * wind * (0.7 + 0.3 * airShare) * (0.75 + 0.25 * gust) : 0;
+      rampIfChanged(this.wind.gain.gain, windGain, currentTime, 0.0005);
+      if (windGain > 0.0005) {
+        rampIfChanged(this.wind.filter.frequency, WIND_BASE_HZ + WIND_GUST_HZ * (0.5 + 0.5 * gust) + WIND_SPEED_HZ * airShare, currentTime, 4);
+      }
+
+      const flyingParamotor = activeRide && activeRide.rideType === 'paramotor' ? activeRide : null;
+      const motorRpm = flyingParamotor ? paramotorRpm(flyingParamotor) : 0;
+      let motorDistanceGain = 1;
+      if (flyingParamotor && game.camEye) {
+        motorDistanceGain = engineDistanceGain(Math.hypot(
+          game.camEye[0] - flyingParamotor.posX,
+          game.camEye[1] - (flyingParamotor.posY + PARAMOTOR_SOURCE_HEIGHT),
+          game.camEye[2] - flyingParamotor.posZ,
+        ));
+      }
+      const gasRunning = active && flyingParamotor && !flyingParamotor.electric;
+      const electricRunning = active && flyingParamotor && flyingParamotor.electric;
+      const gasGain = gasRunning ? (PARAMOTOR_GAS_BASE_GAIN + PARAMOTOR_GAS_RISE_GAIN * motorRpm) * motorDistanceGain : 0;
+      const electricGain = electricRunning ? (PARAMOTOR_ELECTRIC_BASE_GAIN + PARAMOTOR_ELECTRIC_RISE_GAIN * motorRpm) * motorDistanceGain : 0;
+      rampIfChanged(this.paramotorGas.gain.gain, gasGain, currentTime, 0.0005);
+      rampIfChanged(this.paramotorElectric.gain.gain, electricGain, currentTime, 0.0002);
+      if (gasRunning) {
+        const gasHz = PARAMOTOR_GAS_BASE_HZ + PARAMOTOR_GAS_RISE_HZ * motorRpm;
+        rampIfChanged(this.paramotorGas.osc.frequency, gasHz, currentTime, 0.1);
+        rampIfChanged(this.paramotorGas.detunedOsc.frequency, gasHz * PARAMOTOR_GAS_DETUNE, currentTime, 0.1);
+        rampIfChanged(this.paramotorGas.filter.frequency, PARAMOTOR_GAS_BASE_FILTER_HZ + PARAMOTOR_GAS_RISE_FILTER_HZ * motorRpm, currentTime, 5);
+      }
+      if (electricRunning) {
+        rampIfChanged(this.paramotorElectric.osc.frequency, PARAMOTOR_ELECTRIC_BASE_HZ + PARAMOTOR_ELECTRIC_RISE_HZ * motorRpm, currentTime, 1);
       }
 
       const actor = STA.getActor();
