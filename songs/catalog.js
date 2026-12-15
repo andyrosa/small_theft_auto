@@ -11,6 +11,7 @@
     { file: 'mirrorball-pulse.js', playPercent: 25 },
     { file: 'pixel-hero.js', playPercent: 25 },
     'red-earth-signal.js',
+    'shout-procedural-mix.js',
     'sol-de-verano.js',
     { file: 'southside-shuffle.js', playPercent: 25 },
     'still-cold-outside.js',
