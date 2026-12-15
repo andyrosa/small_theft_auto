@@ -1,6 +1,6 @@
 # Small Theft Auto
 
-Third-person 3D coastal island driving and sandbox game with delivery missions, police pursuits, automatic day/night lighting, an elevated practice raceway, beachside windsurfing, a powered paraglider, and a 16-song procedural car radio.
+Third-person 3D coastal island driving and sandbox game with delivery missions, police pursuits, automatic day/night lighting, an elevated practice raceway, beachside windsurfing, a powered paraglider, and a procedural car radio.
 
 Play: https://andyrosa.github.io/small_theft_auto/
 
