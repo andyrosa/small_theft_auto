@@ -22,7 +22,10 @@
     CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN, CAMERA_MODE_ORDER,
   } = STA;
 
-  const MUSIC_LAB_URL = 'https://andyrosa.github.io/procedural-music-lab/';
+  // Browsers do not let a web site read file:// songs, so a game opened from disk uses the Music Lab folder beside its own.
+  const MUSIC_LAB_URL = rootScope.location.protocol === 'file:'
+    ? new URL('../procedural-music-lab/index.html', document.baseURI).href
+    : 'https://andyrosa.github.io/procedural-music-lab/';
   const MIDDOT = '\u00b7';
   const HEAT_STAR = '\u2605';
   const TOUCH_STEER_KNOB_PADDING_PX = 23;
