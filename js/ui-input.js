@@ -22,6 +22,7 @@
     CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN, CAMERA_MODE_ORDER,
   } = STA;
 
+  const MUSIC_LAB_URL = 'https://andyrosa.github.io/procedural-music-lab/';
   const MIDDOT = '\u00b7';
   const HEAT_STAR = '\u2605';
   const TOUCH_STEER_KNOB_PADDING_PX = 23;
@@ -878,7 +879,9 @@
       'btn-time': () => { if ((cheats.noCrash || game.demo) && !game.celebration) toggleDayNight(); },
       'btn-music-lab': () => {
         if (cheats.noCrash && !game.celebration) {
-          rootScope.open('music-lab/index.html?catalog=../songs/catalog.js', '_blank', 'noopener');
+          const labUrl = new URL(MUSIC_LAB_URL);
+          labUrl.searchParams.set('catalog', new URL('songs/catalog.js', document.baseURI).href);
+          rootScope.open(labUrl.href, '_blank', 'noopener');
         }
       },
       'btn-sail-lab': () => {

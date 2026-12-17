@@ -5,7 +5,7 @@ Third-person 3D coastal island driving and sandbox game with delivery missions, 
 Play: https://andyrosa.github.io/small_theft_auto/
 
 - [Player Manual](manual.md)
-- [Procedural Music Lab](https://andyrosa.github.io/small_theft_auto/music-lab/?catalog=../songs/catalog.js)
+- [Procedural Music Lab](https://andyrosa.github.io/procedural-music-lab/?catalog=../small_theft_auto/songs/catalog.js)
 - [Sail Lab](https://andyrosa.github.io/small_theft_auto/sail-lab/)
 
 ### Walking

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procedural Music Lab</title>
+  <script>
+    // Song links shared while the Music Lab was published in this folder still point here.
+    const labUrl = new URL('https://andyrosa.github.io/procedural-music-lab/');
+    labUrl.search = location.search;
+    const catalog = labUrl.searchParams.get('catalog');
+    if (catalog) labUrl.searchParams.set('catalog', new URL(catalog, location.href).href);
+    location.replace(labUrl.href);
+  </script>
+</head>
+<body>
+  <p>The Music Lab is at <a href="https://andyrosa.github.io/procedural-music-lab/">andyrosa.github.io/procedural-music-lab</a>.</p>
+</body>
+</html>
