@@ -300,21 +300,11 @@
       'use strict';
       window.STA = window.STA || {};
       const noop = function () {};
-      window.STA.sound = {
-        update: noop,
-        playDoor: noop,
-        playCrash: noop,
-        playLampHit: noop,
-        playMission: noop,
-        playWasted: noop,
-        playWin: noop,
-        playSfx: noop,
-        stopEngine: noop,
-        setRadioSong: noop,
-        nextSong: noop,
-        setCarRadio: noop,
-        unlock: noop,
-      };
+      // Sail Lab is silent. A list of the game's sound functions went stale when the game renamed and added
+      // some, and the first missing one stopped this page, so every name here is a function that does nothing.
+      window.STA.sound = new Proxy({}, {
+        get: function (target, memberName) { return memberName in target ? target[memberName] : noop; },
+      });
     }());
   </script>
   <script src="../js/config.js"></script>
