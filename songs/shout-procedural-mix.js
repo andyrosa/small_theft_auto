@@ -497,7 +497,7 @@
   rootScope.AudioEngine.registerSong({
     id: 'shout-procedural-mix', title: 'Shout (Procedural Mix)', keyLabel: 'G minor',
     description: 'A percussion opening, syncopated bass and bright keys lead into a stripped-back synth break and a clean electric guitar solo.',
-    metrics: { engineHash: 'c0866413', songHash: 'df5a76a6', integratedLufs: -12.2, maxMomentaryLufs: -9.2, spectrum: [55, 75, 80, 92, 100, 100, 97, 98, 91, 83, 87, 76, 80, 79, 75, 72, 65, 60, 58, 56, 56, 52, 56, 52, 43, 45, 39, 37, 31, 21, 0] },
+    metrics: { engineHash: '058b15b8', songHash: 'df5a76a6', integratedLufs: -12.2, maxMomentaryLufs: -9.2, spectrum: [55, 75, 80, 92, 100, 100, 97, 98, 91, 83, 87, 76, 80, 79, 75, 72, 65, 60, 58, 56, 56, 52, 56, 52, 43, 45, 39, 37, 31, 21, 0] },
     reverbSend: .36,
     delaySend: .26,
     instruments,
