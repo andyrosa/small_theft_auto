@@ -10,11 +10,11 @@ Play: https://andyrosa.github.io/small_theft_auto/
 
 ### Walking
 
-![Walking on the starting sidewalk with character appearance controls](screenshots/walking-chase-police-intersection.png)
+![Walking at night in the aerial camera in Test Mode](screenshots/walking-aerial-night-test-mode.png)
 
 ### Driving
 
-![Driving a sports car in Test Mode with rearview mirror](screenshots/driving-chase-north-shore.png)
+![Driving away from the start toward the beach, with the rear-view mirror at the top](screenshots/driving-chase-start.png)
 
 ### Night Chase
 
@@ -26,11 +26,22 @@ Play: https://andyrosa.github.io/small_theft_auto/
 
 ### Powered Paraglider Flight
 
-![Flying the powered paraglider above the coast and city skyline](screenshots/flying-paramotor.png)
+![The pilot's view from the powered paraglider, flying past the palace tower downtown](screenshots/flying-paraglider-pilot-view-palace-tower.png)
 
 ### Aerial View
 
 ![Demo cutscene aerial view over the island](screenshots/demo-chase-satellite-island.png)
+
+### On a Phone
+
+On touch screens the game shows a joystick and buttons for the current ride, and keeps the other buttons in the pause menu.
+
+<p>
+  <img src="screenshots/phone-portrait-paraglider-down-view.png" width="240" alt="The paraglider's Down camera in portrait on a phone">
+  <img src="screenshots/phone-portrait-paused-test-mode.png" width="240" alt="The pause menu on a phone in Test Mode">
+</p>
+
+![Driving at night from the driver's seat on a phone held sideways](screenshots/phone-landscape-driving-pov-night.png)
 
 ## Test Mode
 
