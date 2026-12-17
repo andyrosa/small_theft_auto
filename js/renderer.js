@@ -7,7 +7,7 @@
     MAT_SURFACE, MAT_EMISSIVE,
     FOOT_TO_M, WORLD_END_X, WORLD_END_Z,
     WATER_Y, WATER_LINE_OUT, CAMERA_MIN_WATER_CLEARANCE,
-    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV,
+    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN,
     SKY_COLOR, NIGHT_SKY_COLOR, SUN_DIR, MOON_DIR, PALETTE, SKIN_COLORS, STAR_SEED,
     FAMILY_CAR_ENGINE, CLOUD_WRAP, CLOUD_FADE_MARGIN,
     STATIC_FLOATS_PER_VERTEX, TEMPLATE_FLOATS, SHORE_STATIONS,
@@ -1251,6 +1251,11 @@ void main() {
   const SATELLITE_HEIGHT_PER_SPEED = (600 * FOOT_TO_M) / FAMILY_CAR_ENGINE.topSpeed;
   const SATELLITE_MIN_HEIGHT = 80 * FOOT_TO_M;
   const SATELLITE_FOG_SCALE = 0.35;
+  // The down camera looks from the paraglider pilot's eyes at the ground below. It aims DOWN_LOOK_DIST
+  // below the eye and DOWN_LOOK_FORWARD ahead of it; that slight forward tilt keeps the heading at the
+  // top of the screen, which a view straight down cannot define.
+  const DOWN_LOOK_DIST = 10;
+  const DOWN_LOOK_FORWARD = 2.0;
   const SKY_FOG_SCALE = 0.12;
   const CHASE_FAR_DISTANCE = 2000;
   const REARVIEW_BACK_OFFSET = 2.35;
@@ -1473,11 +1478,14 @@ void main() {
     const focusY = groundY + (game.car ? 1.15 : ridingWindsurf ? 1.55 : ridingParamotor ? 2.6 : 1.38);
     const aerial = game.camMode === CAMERA_MODE_AERIAL;
     const povActive = game.camMode === CAMERA_MODE_POV && !celebrating && !roadside;
+    const downView = game.camMode === CAMERA_MODE_DOWN && ridingParamotor && !celebrating && !roadside;
+    // POV and down views both put the eye at the actor's head.
+    const eyeAtHead = povActive || downView;
 
     const camAngle = celebrating
       ? game.celebration.baseYaw + game.celebration.elapsed * CELEBRATION_ORBIT_SPEED
       : roadside ? Math.atan2(actor.posX - roadside.posX, actor.posZ - roadside.posZ)
-      : povActive && activeRide ? activeRide.yaw + game.camOrbit
+      : eyeAtHead && activeRide ? activeRide.yaw + game.camOrbit
       : game.camYaw + game.camOrbit;
     viewState.camAngle = camAngle;
 
@@ -1494,7 +1502,7 @@ void main() {
     const cosCam = Math.cos(camAngle);
 
     let pull = 1;
-    for (let stepFrac = 0.12; stepFrac <= 1.001 && !roadside && !povActive; stepFrac += 0.08) {
+    for (let stepFrac = 0.12; stepFrac <= 1.001 && !roadside && !eyeAtHead; stepFrac += 0.08) {
       if (isCameraBlocked(actor.posX - sinCam * camDist * stepFrac, focusY + camLift * stepFrac, actor.posZ - cosCam * camDist * stepFrac)) {
         pull = Math.max(0.1, stepFrac - 0.1);
         break;
@@ -1509,7 +1517,7 @@ void main() {
     let desiredY = actorUnderwater
       ? clamp(focusY + camLift * pull, groundHeightAt(desiredX, desiredZ) + CAMERA_MIN_FLOOR_CLEARANCE, WATER_Y - CAMERA_MIN_WATER_CLEARANCE)
       : Math.max(WATER_Y + CAMERA_MIN_WATER_CLEARANCE, focusY + camLift * pull);
-    if (povActive) {
+    if (eyeAtHead) {
       const headingYaw = activeRide ? activeRide.yaw : game.player.yaw;
       const eyeForward = game.car ? POV_EYE_FORWARD_CAR
         : ridingWindsurf ? POV_EYE_FORWARD_WINDSURF
@@ -1525,7 +1533,7 @@ void main() {
     }
     const snappedFromCut = !game.camEye;
     // The POV eye follows the actor's head every frame, because any lag would show the inside of the actor's model.
-    if (snappedFromCut || pull < 1 || roadside || povActive) {
+    if (snappedFromCut || pull < 1 || roadside || eyeAtHead) {
       if (!game.camEye) game.camEye = [desiredX, desiredY, desiredZ];
       else {
         game.camEye[0] = desiredX;
@@ -1548,10 +1556,13 @@ void main() {
       : ridingParamotor
         ? Math.max(CHASE_FAR_DISTANCE, game.camEye[1] * 4)
         : CHASE_FAR_DISTANCE;
-    const mainNear = povActive ? POV_NEAR_CLIP : computeCameraNear(aerial, pull, game.camEye[1]);
-    const lookTargetX = povActive ? game.camEye[0] + sinCam * POV_LOOK_DIST : actor.posX + sinCam * lookAhead;
-    const lookTargetY = povActive ? game.camEye[1] - POV_LOOK_DOWN : focusY + 0.24;
-    const lookTargetZ = povActive ? game.camEye[2] + cosCam * POV_LOOK_DIST : actor.posZ + cosCam * lookAhead;
+    const mainNear = eyeAtHead ? POV_NEAR_CLIP : computeCameraNear(aerial, pull, game.camEye[1]);
+    const lookTargetX = downView ? game.camEye[0] + sinCam * DOWN_LOOK_FORWARD
+      : povActive ? game.camEye[0] + sinCam * POV_LOOK_DIST : actor.posX + sinCam * lookAhead;
+    const lookTargetY = downView ? game.camEye[1] - DOWN_LOOK_DIST
+      : povActive ? game.camEye[1] - POV_LOOK_DOWN : focusY + 0.24;
+    const lookTargetZ = downView ? game.camEye[2] + cosCam * DOWN_LOOK_FORWARD
+      : povActive ? game.camEye[2] + cosCam * POV_LOOK_DIST : actor.posZ + cosCam * lookAhead;
     writeViewProjMatrix(
       mainVpMatrix,
       game.camEye,
@@ -1598,9 +1609,14 @@ void main() {
     const maxSideSlope = Math.tan(halfFovY) * aspect * (aerial ? 1.9 : 1.25);
     const extraDist = aerial ? camDist : 0;
     const eye = game.camEye;
+    // Looking down, the down camera sees a patch of ground around the point below it, including behind
+    // its heading, so it keeps whatever lies within that patch's corner radius, with a margin for tall
+    // objects that lean into view from outside it.
+    const downReach = (eye[1] - WATER_Y) * Math.tan(halfFovY) * Math.hypot(1, aspect) * 1.2;
     const inMainView = (obj, maxDist, pad) => {
       const deltaX = obj.posX - eye[0];
       const deltaZ = obj.posZ - eye[2];
+      if (downView) return Math.hypot(deltaX, deltaZ) <= Math.min(maxDist, downReach) + pad;
       const fwd = deltaX * sinCam + deltaZ * cosCam;
       if (fwd < -pad || fwd > maxDist + extraDist) return false;
       const side = Math.abs(deltaX * cosCam - deltaZ * sinCam);
@@ -1656,12 +1672,13 @@ void main() {
     }
     if (inView(COLA_VENDOR_POS, perf.cullDist, 6)) pushColaVendor();
     if (game.windsurf && (game.windsurf.riding || inView(game.windsurf, perf.cullDist, 8))) {
-      pushWindsurf(game.windsurf, !povActive);
+      pushWindsurf(game.windsurf, !eyeAtHead);
     }
-    if (game.paramotor && (game.paramotor.riding || inView(game.paramotor, perf.cullDist + 100, 12))) {
-      pushParamotor(game.paramotor, !povActive);
+    // The down view looks through the craft's own seat and frame, which would fill the lower half of the screen.
+    if (game.paramotor && !downView && (game.paramotor.riding || inView(game.paramotor, perf.cullDist + 100, 12))) {
+      pushParamotor(game.paramotor, !eyeAtHead);
     }
-    if (!activeRide && !povActive) {
+    if (!activeRide && !eyeAtHead) {
       pushHuman(game.player, PALETTE.mint, playerLook.gender, playerLook.skin);
     }
     pushSky(eye, inView);

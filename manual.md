@@ -65,7 +65,7 @@ A spinning gold beacon and ground ring mark the active mission objective, while 
 - Starting a job: drive into the gold pickup ring to start a timed 3-stop or 4-stop delivery route.
 - Checkpoints and payout: reaching each checkpoint ring before the countdown reaches zero advances to the next stop. Completing the final stop awards cash (at least \$300, scaled to route distance) and assigns a new mission.
 - Time expiry: letting the timer expire cancels the active run and moves the marker back to the pickup ring.
-- Persistent cash and win target: cash earned outside Test Mode persists in browser `localStorage` across reloads, restarts, and calendar days until the player reaches \$1,000. The top-left HUD displays progress toward the target (for example, `$450 / $1,000`) alongside the remaining daily play time.
+- Persistent cash and win target: cash earned outside Test Mode persists in browser `localStorage` across reloads, restarts, and calendar days until the player reaches \$1,000. The top-left HUD displays the cash on hand (for example, `$450`) alongside the remaining daily play time (for example, `12:30`).
 - Celebration scene and 7-day break: reaching \$1,000 without using Test Mode immediately records a 7-day play lock and resets saved cash to \$0, then plays a 10-second 3D celebration scene with an orbiting camera, fireworks, confetti, a victory fanfare, and a `YOU WIN` banner. Once the celebration ends, live play remains locked for 7 days while the lock panel displays the unlock date and countdown.
 
 ## Daily Play Limit and Browser Mode Checks
@@ -77,7 +77,7 @@ A spinning gold beacon and ground ring mark the active mission objective, while 
 
 ## Police Pursuit and WASTED
 
-The top-left HUD displays active heat as one to three stars alongside cash progress, remaining daily time, speed, distance to target, and frame rate.
+The top-left HUD displays active heat as one to three stars alongside cash, remaining daily time, speed, and distance to target (altitude instead while flying the powered paraglider); in Test Mode it also shows the frame rate and load.
 
 - Gaining heat: commandeering a moving traffic car or any police cruiser adds 1 heat star; colliding with a moving traffic car faster than 40 mph (18 m/s) adds 1 heat star (with a 1.7-second cooldown between reports). Heat caps at 3 stars.
 - Pursuit: up to 3 police cruisers from the city fleet activate flashing red-and-blue roof bars and pursue the player along streets using line-of-sight and road waypoints. A pursuing cruiser that gets stuck for 2.0 seconds reverses while steering to clear the obstacle.
@@ -89,6 +89,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 - Chase camera: tracks behind the actor, flips to look ahead when reversing faster than 5.0 mph (2.2 m/s), pulls inward to avoid clipping inside buildings, and stays at least 2.0 ft (0.61 m) above water level, or, while the actor is underwater, at least 2.0 ft (0.61 m) below the surface and 1.3 ft (0.4 m) above the sea floor.
 - Aerial camera: looks down at a 45-degree angle from high behind the actor. Height scales with vehicle speed (minimum 80 ft (24 m), reaching 600 ft (180 m) at 100 mph (45 m/s)), the sun, moon, and stars are hidden while clouds remain visible, and distance haze is reduced.
 - POV camera: looks out from the actor's eyes: from the player's head on foot, from inside the car cabin over the hood while driving, and from the rider's head on the windsurf board or powered paraglider. The player's own body is hidden, the view always faces the actor's heading, and the rear-view mirror stays on while driving.
+- Down camera (only while flying the powered paraglider): looks from the pilot's eyes almost straight down at the ground below, with the heading at the top of the screen, so you can see where you are flying over and where to land. As in the POV camera, the pilot's own body is hidden. Getting off the paraglider returns to the chase camera.
 - Day and night mode: on page load, the game chooses day (6:00 AM to 6:00 PM local time) or night (6:00 PM to 6:00 AM local time) from the local clock. While Test Mode is active (or during the Demo loop), press `L` or click/tap `Night` / `Day` in the top-right bar to switch between day and night. Night mode darkens the sky and ambient lighting, displays a low moon above the southeast ocean horizon with a shimmering water reflection and starfield, and highlights glowing building windows, streetlamp pools, car headlight beams, taillights, and police siren ground glow.
 - Camera orbit: dragging horizontally rotates the camera around the actor. Releasing the drag smoothly returns the camera behind the actor.
 
@@ -111,7 +112,7 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Sprint (on foot) | `Shift` |
 | Keyboard | Handbrake (in car) | `Space` |
 | Keyboard | Enter / exit / commandeer vehicle | `E` |
-| Keyboard | Cycle chase / aerial / POV view | `C` |
+| Keyboard | Cycle chase / aerial / POV view, plus down while flying the powered paraglider | `C` |
 | Keyboard | Toggle mute | `M` |
 | Keyboard | 10% louder; while muted, unmute at 10% | `Shift+M` |
 | Keyboard | Toggle day / night (in Test Mode or Demo) | `L` |
@@ -120,14 +121,14 @@ The top-left HUD displays active heat as one to three stars alongside cash progr
 | Keyboard | Next radio song (in working car) | `N` |
 | Mouse | Steer / turn | Move left / right from screen center (or move while captured) |
 | Mouse | Gas / brake (walk / back) | Move up / down from screen center (or move while captured) |
-| Mouse | Cycle chase / aerial / POV view | Left click |
+| Mouse | Cycle chase / aerial / POV view, plus down while flying the powered paraglider | Left click |
 | Mouse | Handbrake | Hold right button |
 | Mouse | Orbit camera | Middle-button drag (any button while paused) |
 | Mouse | Capture / lock cursor | Double-click canvas (`Esc` releases) |
 | Touch | Move / gas / brake / steer | Bottom-left 2D joystick |
 | Touch | Sprint / Handbrake | Bottom-right `Sprint` / `Handbrake` hold button |
 | Touch | Enter / exit / commandeer | Bottom-right `Enter` / `Exit` / `Commandeer` button |
-| Touch | Cycle view | Bottom-right `Aerial` / `POV` / `Chase` button (names the next view) |
+| Touch | Cycle view | Bottom-right `Aerial` / `POV` / `Down` / `Chase` button (names the next view) |
 | Touch | Pause / resume | Top-right `Pause` / `Resume` button |
 | Touch | Mute / restart (while paused) | Top-right `Mute` / `Restart` buttons, shown only while paused so the bar stays small during play |
 | Touch | 10% louder; while muted, unmute at 10% (same as `Shift+M`) | Top-right `Louder` button (while paused) |

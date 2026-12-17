@@ -696,7 +696,34 @@ body.locked #demo-bar {
   }
 }
 
-/* --top-hud-bottom is where the info panel and bar buttons end; ui-input.js keeps it current. */
+/* placeTouchPip() in ui-input.js picks the touch mirror's place from the screen's shape alone: below the top HUD at the left
+   on a portrait screen (the default here), the middle of the top row on a wide landscape screen (.pip-top), or hidden on a narrower landscape screen (.pip-off). */
 body.touch #rearview-pip {
-  top: calc(var(--top-hud-bottom, 66px) + 8px);
+  top: calc(var(--top-hud-bottom, 66px) + 6px);
+  left: max(10px, env(safe-area-inset-left));
+  transform: none;
+  width: 150px;
+}
+
+body.touch #rearview-pip.pip-top {
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  width: 160px;
+  transform: translateX(-50%);
+}
+
+body.touch #rearview-pip.pip-off {
+  display: none;
+}
+
+/* Touch bar buttons stay small so the top of a phone screen shows the game, not controls. */
+body.touch #top-controls {
+  gap: 4px;
+}
+
+body.touch .bar-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 8px;
 }

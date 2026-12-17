@@ -6,7 +6,7 @@
     byId, clamp, dist2D, angleDiff,
     MPH_DISPLAY_PER_MPS, WATER_Y, UNDERWATER_AIR_SECONDS,
     EXIT_MAX_SPEED, COLA_PRICE, MUFFLER_PRICE, ELECTRIC_MOTOR_PRICE,
-    DAILY_PLAY_LIMIT_MINUTES, WIN_CASH_TARGET_TEXT, WEEKLY_BLOCK_DAYS,
+    DAILY_PLAY_LIMIT_MINUTES, WEEKLY_BLOCK_DAYS,
     playLimits, formatCash, formatDailyCountdown, formatLongCountdown, formatUnlockDateTime,
     flushPlayLimits, getRemainingDailySeconds, getPlayLockState, initPlayLimits,
     sound, loadMutedState, handleSoundAction,
@@ -19,7 +19,7 @@
     startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
-    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_ORDER,
+    CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN, CAMERA_MODE_ORDER,
   } = STA;
 
   const MIDDOT = '\u00b7';
@@ -67,17 +67,28 @@
     layout.pipHeight = rect.height;
   }
 
-  // On a touch screen the rear-view mirror sits below the top HUD, whose height changes as bar buttons
-  // show, hide, and wrap, so styles.css reads the HUD's bottom edge from --top-hud-bottom.
-  function measureTopHud() {
-    const bottom = Math.ceil(topHudEl.getBoundingClientRect().bottom);
-    document.body.style.setProperty('--top-hud-bottom', `${bottom}px`);
+  // A landscape touch screen at least this wide has room for the mirror in the top row's middle, between
+  // the info panel (about 330 px from the left edge) and the bar buttons (about 240 px from the right).
+  const TOUCH_PIP_TOP_MIN_SCREEN_WIDTH = 780;
+
+  // On a touch screen the screen's shape alone sets where the rear-view mirror goes, so buying something
+  // or a button appearing never moves or removes it:
+  // - portrait: below the top HUD at the left, whose bottom edge styles.css reads from --top-hud-bottom;
+  // - landscape at least TOUCH_PIP_TOP_MIN_SCREEN_WIDTH wide ('pip-top'): in the middle of the top row;
+  // - narrower landscape ('pip-off'): hidden, because below the HUD it would sit across the road ahead.
+  function placeTouchPip() {
+    document.body.style.setProperty('--top-hud-bottom', `${Math.ceil(topHudEl.getBoundingClientRect().bottom)}px`);
+    const touch = document.body.classList.contains('touch');
+    const landscape = rootScope.innerWidth > rootScope.innerHeight;
+    const wide = rootScope.innerWidth >= TOUCH_PIP_TOP_MIN_SCREEN_WIDTH;
+    pipEl.classList.toggle('pip-top', touch && landscape && wide);
+    pipEl.classList.toggle('pip-off', touch && landscape && !wide);
   }
 
   function measureAll() {
     measureCanvas();
     measureSlot();
-    measureTopHud();
+    placeTouchPip();
     measurePip();
   }
 
@@ -241,7 +252,7 @@
     const touchChanged = els.body.classList.contains('touch') !== input.touch.enabled;
     setClass(els.body, 'demo', game.demo);
     setClass(els.body, 'touch', input.touch.enabled);
-    if (touchChanged) measurePip();
+    if (touchChanged) measureAll();
     setClass(els.body, 'wasted', wasted);
     setClass(els.body, 'celebrating', celebrating);
     setClass(els.body, 'locked', hardLocked);
@@ -375,6 +386,7 @@
   }
 
   function updateHud() {
+    leaveDownViewOffParamotor();
     const nowMs = Date.now();
     const lockState = getPlayLockState(nowMs);
     const hardLocked = updatePageState(lockState);
@@ -411,21 +423,25 @@
         : `Checkpoint ${game.stage + 1}/${mission.stops.length} ${MIDDOT} ${Math.ceil(game.timer)}s`;
       setText(els.job, `${mission.name} ${MIDDOT} ${stageDetail}`);
 
-      const cashText = `${formatCash(game.cash)} / ${WIN_CASH_TARGET_TEXT}`;
+      // The stats line shows only what changes play moment to moment, so it fits on one line on a phone;
+      // the frame rate and load are for Test Mode. In flight the altitude takes the place of the distance
+      // to the target, because two meter readings side by side are hard to tell apart.
+      const cashText = formatCash(game.cash);
       const timeText = formatDailyCountdown(getRemainingDailySeconds(nowMs));
       const speedText = activeRide
-        ? (ridingParamotor
-            ? `${Math.round(Math.abs(activeRide.speed) * MPH_DISPLAY_PER_MPS)} mph  /  Alt ${Math.round(Math.max(0, activeRide.posY))} m`
-            : `${Math.round(Math.abs(activeRide.speed) * MPH_DISPLAY_PER_MPS)} mph`)
+        ? `${Math.round(Math.abs(activeRide.speed) * MPH_DISPLAY_PER_MPS)} mph`
         : 'On foot';
+      const placeText = ridingParamotor
+        ? `Alt ${Math.round(Math.max(0, activeRide.posY))} m`
+        : `${Math.round(dist2D(actor, target))} m`;
       const airText = !activeRide && game.submergedTime > 0
         ? `  /  Air ${Math.ceil(Math.max(0, UNDERWATER_AIR_SECONDS - game.submergedTime))}s`
         : '';
       const starsText = game.heat ? `  /  ${HEAT_STAR.repeat(game.heat)}` : '';
-      const loadText = cheats.noCrash ? `  /  ${perf.displayLoad}%` : '';
+      const perfText = cheats.noCrash ? `  /  ${perf.displayFps} fps  /  ${perf.displayLoad}%` : '';
       setText(
         els.stats,
-        `${cashText}  /  ${timeText}  /  ${speedText}  /  ${Math.round(dist2D(actor, target))} m  /  ${perf.displayFps} fps${loadText}${airText}${starsText}`,
+        `${cashText}  /  ${timeText}  /  ${speedText}  /  ${placeText}${perfText}${airText}${starsText}`,
       );
     }
 
@@ -507,12 +523,31 @@
     [CAMERA_MODE_CHASE]: 'Chase',
     [CAMERA_MODE_AERIAL]: 'Aerial',
     [CAMERA_MODE_POV]: 'POV',
+    [CAMERA_MODE_DOWN]: 'Down',
   };
 
+  function isFlyingParamotor() {
+    const activeRide = getActiveRide();
+    return Boolean(activeRide && activeRide.rideType === 'paramotor');
+  }
+
+  // The down view (looking at the ground below the pilot) is offered only while flying the powered paraglider.
   function nextCameraMode() {
     const modeIdx = CAMERA_MODE_ORDER.indexOf(game.camMode);
     if (modeIdx < 0) throw new Error(`Unknown camera mode: ${game.camMode}`);
-    return CAMERA_MODE_ORDER[(modeIdx + 1) % CAMERA_MODE_ORDER.length];
+    const nextMode = CAMERA_MODE_ORDER[(modeIdx + 1) % CAMERA_MODE_ORDER.length];
+    if (nextMode === CAMERA_MODE_DOWN && !isFlyingParamotor()) {
+      return CAMERA_MODE_ORDER[(modeIdx + 2) % CAMERA_MODE_ORDER.length];
+    }
+    return nextMode;
+  }
+
+  // Leaving the paraglider while in the down view returns to the chase view.
+  function leaveDownViewOffParamotor() {
+    if (game.camMode === CAMERA_MODE_DOWN && !isFlyingParamotor()) {
+      game.camMode = CAMERA_MODE_CHASE;
+      game.camEye = null;
+    }
   }
 
   function cycleCameraMode() {

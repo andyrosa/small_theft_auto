@@ -119,7 +119,7 @@
     cachedCountdownSec = wholeSeconds;
     const minutes = Math.floor(wholeSeconds / SECONDS_PER_MINUTE);
     const seconds = wholeSeconds % SECONDS_PER_MINUTE;
-    cachedCountdownText = `${minutes}:${String(seconds).padStart(2, '0')} left`;
+    cachedCountdownText = `${minutes}:${String(seconds).padStart(2, '0')}`;
     return cachedCountdownText;
   }
 
