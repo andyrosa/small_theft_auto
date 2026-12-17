@@ -25,6 +25,7 @@ On load, the game starts in Demo mode, playing a repeating scripted chase along 
 The playable city forms a 10-by-5 city-block grid surrounded by a 43-foot (13 m) perimeter deck, a 2.4-foot (0.72 m) seawall parapet, a sloping sandy beach, shallow turquoise reef water, and deep ocean.
 
 - City district: the western 8 by 5 city blocks hold sidewalks, crosswalks, corner streetlamps, parks with trees, 6.0-foot (1.8 m) narrow alleys on alternating blocks, and taller buildings downtown in the center of the island.
+- Landmarks: downtown, a cream stone palace tower with corner turrets, an octagonal tower, a stepped dome, and a lit lantern rises about 230 feet (70 m), far above the rest of the skyline. On the south beach, the five fingertips of a giant concrete hand rise up to 20 feet (6 m) out of the sand.
 - Practice raceway: the eastern 2 by 5 city blocks contain an oval raceway with red-and-white rumble curbs, dashed center lines, a grass infield, and a checkered start/finish strip on the west straightaway. The north end rises up to a 25-foot (7.6 m) elevation and the south curve tilts at an 18-degree bank.
 - Offshore islets: five small sand-and-grass islets sit in the water beyond the main island beach.
 - World population: 30 parked cars (including the starter car across the road from the starting sidewalk), 54 moving traffic cars, 42 walking pedestrians (a mix of `Gent` and `Dame` models with `Milk` and `Chocolate` skin tones), and 8 parked police cruisers stationed around the city. Ten percent of non-starter cars spawn as sports cars on each run.

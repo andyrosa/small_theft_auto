@@ -183,6 +183,10 @@
     sirenBlueOn: hexToRgb('55aaff'),
     sirenBlueOff: hexToRgb('29467d'),
     colaRed: hexToRgb('d81f2a'),
+    salvoStone: hexToRgb('d6c5a0'),
+    salvoTrim: hexToRgb('b5a07a'),
+    salvoDome: hexToRgb('9c8a6c'),
+    handConcrete: hexToRgb('e2ded4'),
     vehicles: ['ed7187', '69dccc', 'f1ad6b', '9996d8', 'a6bad2', '79a7d1', 'e2ccd7'].map(hexToRgb),
     buildings: ['69768c', '958195', '77758d', '697f89', 'a18884', '8b8199'].map(hexToRgb),
   };

@@ -662,6 +662,203 @@
     });
   }
 
+  // The downtown landmark stands in one corner lot of this city block, in place of the ordinary building there.
+  const SALVO_COL = 4;
+  const SALVO_ROW = 2;
+  const SALVO_OFFSET_X = -11.5;
+  const SALVO_OFFSET_Z = -11.5;
+  // The giant concrete hand rises from the south beach, this far east and this far out from the seawall.
+  const BEACH_HAND_X = BLOCK_STEP * 2.5;
+  const BEACH_HAND_OUT = 10;
+
+  // A landmark's window lights follow a fixed pattern so the landmark leaves the city's random sequence untouched.
+  function isLandmarkWindowLit(index) {
+    return (Math.imul(index + 1, 2654435761 | 0) >>> 0) % 100 < 24;
+  }
+
+  function addLandmarkCollider(centerX, centerZ, width, depth, topY) {
+    colliders.push({
+      posX: centerX - width / 2,
+      posZ: centerZ - depth / 2,
+      width,
+      depth,
+      height: topY,
+      topY,
+      blocksCamera: true,
+    });
+  }
+
+  // A regular octagon prism, width across its flat faces: a middle slab plus a tapered wedge on its north and south sides.
+  function addOctagon(mesh, posX, posY, posZ, width, height, color, materialId) {
+    const sideLen = width * (Math.SQRT2 - 1);
+    const wedgeDepth = (width - sideLen) / 2;
+    const wedgeOffset = sideLen / 2 + wedgeDepth / 2;
+    addBox(mesh, posX, posY, posZ, width, height, sideLen, color, 0, false, materialId);
+    emitTaperBox(mesh, posX, posY, posZ + wedgeOffset, width, sideLen, height, height, wedgeDepth, color, 0, false, materialId);
+    emitTaperBox(mesh, posX, posY, posZ - wedgeOffset, width, sideLen, height, height, wedgeDepth, color, Math.PI, false, materialId);
+  }
+
+  // Window columns are centered on each face and kept at least edgeMargin from its corners.
+  function addFacadeWindows(mesh, centerX, centerZ, width, depth, yFrom, yTo, rowStep, colStep, winW, winH, edgeMargin, windowIndex) {
+    let index = windowIndex;
+    const colsU = Math.max(1, Math.floor((width - 2 * edgeMargin) / colStep + 1e-6) + 1);
+    const colsV = Math.max(1, Math.floor((depth - 2 * edgeMargin) / colStep + 1e-6) + 1);
+    for (let winY = yFrom; winY + winH <= yTo; winY += rowStep) {
+      for (let colIdx = 0; colIdx < colsU; colIdx++) {
+        const winU = (colIdx - (colsU - 1) / 2) * colStep;
+        for (const sideSign of [-1, 1]) {
+          const isLit = isLandmarkWindowLit(index++);
+          addWindowZ(mesh, centerX + winU, winY, centerZ + sideSign * (depth / 2 + 0.06), winW, winH, sideSign,
+            isLit ? PALETTE.lit : PALETTE.glass, isLit ? MAT_WINDOW_LIT : MAT_WINDOW_DARK);
+        }
+      }
+      for (let colIdx = 0; colIdx < colsV; colIdx++) {
+        const winV = (colIdx - (colsV - 1) / 2) * colStep;
+        for (const sideSign of [-1, 1]) {
+          const isLit = isLandmarkWindowLit(index++);
+          addWindowX(mesh, centerX + sideSign * (width / 2 + 0.06), winY, centerZ + winV, winW, winH, sideSign,
+            isLit ? PALETTE.lit : PALETTE.glass, isLit ? MAT_WINDOW_LIT : MAT_WINDOW_DARK);
+        }
+      }
+    }
+    return index;
+  }
+
+  // A cream stone palace tower in the style of early 20th-century Rio de la Plata eclectic architecture:
+  // an arcaded podium, a broad body with corner bay turrets, a set-back upper body, and an octagonal tower
+  // under a stepped dome and a lit lantern, far taller than the rest of downtown.
+  function buildPalacioSalvo(baseMesh, decalMesh, posX, posZ) {
+    const stone = PALETTE.salvoStone;
+    const trim = PALETTE.salvoTrim;
+    const dome = PALETTE.salvoDome;
+    const groundY = 0.18;
+    let windowIndex = 0;
+
+    // Podium with a ground-floor arcade.
+    const podiumW = 21;
+    const podiumTopY = groundY + 10;
+    addPlane(decalMesh, posX + 1.7, posZ + 1.8, podiumW + 2.3, podiumW + 2.3, shade(PALETTE.sidewalk, 0.77), 0.205, 0, MAT_SURFACE);
+    addBox(baseMesh, posX, groundY, posZ, podiumW, podiumTopY - groundY, podiumW, stone, 0, false, MAT_SURFACE);
+    addBox(baseMesh, posX, podiumTopY, posZ, podiumW + 0.7, 0.45, podiumW + 0.7, trim, 0, true, MAT_SURFACE);
+    addBox(baseMesh, posX, groundY + 4.2, posZ, podiumW + 0.3, 0.35, podiumW + 0.3, trim, 0, true, MAT_SURFACE);
+    windowIndex = addFacadeWindows(decalMesh, posX, posZ, podiumW, podiumW, groundY + 0.4, groundY + 3.9, 4, 3.2, 2.2, 3.3, 2.0, windowIndex);
+    windowIndex = addFacadeWindows(decalMesh, posX, posZ, podiumW, podiumW, groundY + 5.2, podiumTopY - 0.6, 2.4, 2.4, 1.3, 1.4, 1.6, windowIndex);
+
+    // Main body with four corner bay turrets that rise past its cornice.
+    const bodyW = 17;
+    const bodyBaseY = podiumTopY + 0.45;
+    const bodyTopY = bodyBaseY + 24;
+    addBox(baseMesh, posX, bodyBaseY, posZ, bodyW, bodyTopY - bodyBaseY, bodyW, stone, 0, false, MAT_SURFACE);
+    addBox(baseMesh, posX, bodyTopY, posZ, bodyW + 0.6, 0.4, bodyW + 0.6, trim, 0, true, MAT_SURFACE);
+    for (let bandY = bodyBaseY + 7.2; bandY < bodyTopY - 2; bandY += 7.2) {
+      addBox(baseMesh, posX, bandY, posZ, bodyW + 0.2, 0.22, bodyW + 0.2, trim, 0, true, MAT_SURFACE);
+    }
+    windowIndex = addFacadeWindows(decalMesh, posX, posZ, bodyW, bodyW, bodyBaseY + 0.9, bodyTopY - 0.6, 2.4, 2.25, 1.2, 1.35, 3.6, windowIndex);
+    const turretW = 3.2;
+    const turretTopY = bodyTopY + 3.2;
+    const turretOff = bodyW / 2 - turretW / 2 + 0.45;
+    for (const signX of [-1, 1]) {
+      for (const signZ of [-1, 1]) {
+        const turretX = posX + signX * turretOff;
+        const turretZ = posZ + signZ * turretOff;
+        addOctagon(baseMesh, turretX, bodyBaseY, turretZ, turretW, turretTopY - bodyBaseY, stone, MAT_SURFACE);
+        addOctagon(baseMesh, turretX, turretTopY, turretZ, turretW + 0.4, 0.35, trim, MAT_SURFACE);
+        addOctagon(baseMesh, turretX, turretTopY + 0.35, turretZ, turretW * 0.7, 0.9, dome, MAT_SURFACE);
+        addOctagon(baseMesh, turretX, turretTopY + 1.25, turretZ, turretW * 0.35, 0.8, dome, MAT_SURFACE);
+      }
+    }
+
+    // Set-back upper body.
+    const upperW = 12;
+    const upperBaseY = bodyTopY + 0.4;
+    const upperTopY = upperBaseY + 10;
+    addBox(baseMesh, posX, upperBaseY, posZ, upperW, upperTopY - upperBaseY, upperW, stone, 0, false, MAT_SURFACE);
+    addBox(baseMesh, posX, upperTopY, posZ, upperW + 0.6, 0.4, upperW + 0.6, trim, 0, true, MAT_SURFACE);
+    windowIndex = addFacadeWindows(decalMesh, posX, posZ, upperW, upperW, upperBaseY + 0.8, upperTopY - 0.5, 2.4, 2.2, 1.1, 1.35, 1.7, windowIndex);
+
+    // Octagonal tower, stepped dome, and lit lantern with a spire.
+    const towerW = 8;
+    const towerBaseY = upperTopY + 0.4;
+    const towerTopY = towerBaseY + 9;
+    addOctagon(baseMesh, posX, towerBaseY, posZ, towerW, towerTopY - towerBaseY, stone, MAT_SURFACE);
+    windowIndex = addFacadeWindows(decalMesh, posX, posZ, towerW, towerW, towerBaseY + 1.0, towerTopY - 0.8, 2.6, 1.0, 0.8, 1.6, 4.0, windowIndex);
+    addOctagon(baseMesh, posX, towerTopY, posZ, towerW + 0.7, 0.5, trim, MAT_SURFACE);
+    const belvedereW = 6;
+    const belvedereTopY = towerTopY + 0.5 + 4;
+    addOctagon(baseMesh, posX, towerTopY + 0.5, posZ, belvedereW, belvedereTopY - towerTopY - 0.5, stone, MAT_SURFACE);
+    addFacadeWindows(decalMesh, posX, posZ, belvedereW, belvedereW, towerTopY + 1.4, belvedereTopY - 0.6, 3, 1.0, 0.7, 2.0, 3.0, windowIndex);
+    let domeY = belvedereTopY;
+    for (const [stepW, stepH] of [[6.6, 0.45], [5.4, 1.3], [4.3, 1.2], [3.1, 1.0], [2.0, 0.8]]) {
+      addOctagon(baseMesh, posX, domeY, posZ, stepW, stepH, stepW > 6 ? trim : dome, MAT_SURFACE);
+      domeY += stepH;
+    }
+    addOctagon(baseMesh, posX, domeY, posZ, 1.3, 1.8, PALETTE.beacon, MAT_EMISSIVE);
+    addOctagon(baseMesh, posX, domeY + 1.8, posZ, 1.6, 0.3, trim, MAT_SURFACE);
+    const spireY = domeY + 2.1;
+    addBox(baseMesh, posX, spireY, posZ, 0.32, 4.5, 0.32, dome, 0, false, MAT_SURFACE);
+
+    addLandmarkCollider(posX, posZ, podiumW, podiumW, podiumTopY + 0.45);
+    addLandmarkCollider(posX, posZ, bodyW + 0.9, bodyW + 0.9, turretTopY + 2.05);
+    addLandmarkCollider(posX, posZ, upperW, upperW, upperTopY + 0.4);
+    addLandmarkCollider(posX, posZ, towerW, towerW, spireY + 4.5);
+  }
+
+  // A giant concrete hand whose five fingertips rise out of the beach sand, as if a swimmer were buried beneath it.
+  function buildBeachHand(baseMesh) {
+    const concrete = PALETTE.handConcrete;
+    const nail = shade(concrete, 1.08);
+    // [along the beach, out toward the sea, height above the sand, width]
+    const fingers = [
+      [-4.2, 2.0, 3.2, 1.35],
+      [-2.1, -0.4, 5.2, 1.15],
+      [0.0, -1.0, 6.0, 1.2],
+      [2.1, -0.5, 5.4, 1.12],
+      [3.9, 1.1, 3.9, 0.95],
+    ];
+    const handZ = -WORLD_PAD - BEACH_HAND_OUT;
+    for (const [alongU, outV, fingerH, fingerW] of fingers) {
+      const outDist = BEACH_HAND_OUT + outV;
+      const baseX = BEACH_HAND_X + alongU;
+      const baseZ = handZ - outV;
+      const sandY = sandHeightAt(outDist);
+      // Each finger leans out from the hand's center a little more at every joint.
+      const leanLen = Math.hypot(alongU, outV) || 1;
+      const dirX = alongU / leanLen;
+      const dirZ = -outV / leanLen;
+      const lean = 0.16;
+      const totalH = fingerH + 0.5;
+      let segY = sandY - 0.5;
+      let segX = baseX;
+      let segZ = baseZ;
+      let segW = fingerW;
+      [0.4, 0.32, 0.22].forEach((share, segIdx) => {
+        const segH = totalH * share;
+        segX = baseX + dirX * lean * segIdx;
+        segZ = baseZ + dirZ * lean * segIdx;
+        segW = fingerW * (1 - segIdx * 0.06);
+        addOctagon(baseMesh, segX, segY, segZ, segW, segH, concrete, MAT_SURFACE);
+        // A slightly wider knuckle ring marks each joint.
+        if (segIdx > 0) addOctagon(baseMesh, segX, segY - 0.14, segZ, segW * 1.07, 0.28, concrete, MAT_SURFACE);
+        segY += segH;
+      });
+      // A rounded fingertip, and a nail on the side facing away from the palm.
+      addOctagon(baseMesh, segX, segY, segZ, segW * 0.82, 0.22, concrete, MAT_SURFACE);
+      addOctagon(baseMesh, segX, segY + 0.22, segZ, segW * 0.5, 0.12, concrete, MAT_SURFACE);
+      const nailOff = segW / 2 + 0.03;
+      addBox(baseMesh, segX + dirX * nailOff, segY - 0.75, segZ + dirZ * nailOff, segW * 0.5, 0.7, 0.08, nail, Math.atan2(dirX, dirZ), false, MAT_SURFACE);
+      segY += 0.34;
+      colliders.push({
+        posX: baseX - fingerW / 2 - 0.25,
+        posZ: baseZ - fingerW / 2 - 0.25,
+        width: fingerW + 0.5,
+        depth: fingerW + 0.5,
+        height: 0,
+        topY: segY,
+        blocksCamera: false,
+      });
+    }
+  }
+
   function buildClouds(nextRand) {
     clouds.length = 0;
     for (let cloudIdx = 0; cloudIdx < 38; cloudIdx++) {
@@ -927,13 +1124,27 @@
           const narrowAlley = (col + 3 * row) % 4 === 0;
           for (const offsetX of [-11.5, 11.5]) {
             for (const offsetZ of [-11.5, 11.5]) {
-              if (rand() < 0.12) continue;
+              const isSalvoLot = col === SALVO_COL && row === SALVO_ROW && offsetX === SALVO_OFFSET_X && offsetZ === SALVO_OFFSET_Z;
+              if (rand() < 0.12) {
+                if (isSalvoLot) buildPalacioSalvo(baseMesh, decalMesh, centerX + offsetX, centerZ + offsetZ);
+                continue;
+              }
               const bldgW = 14 + rand() * 6;
               const bldgX = centerX + (narrowAlley ? Math.sign(offsetX) * (bldgW / 2 + narrowAlleyHalfWidth) : offsetX);
               const bldgD = 14 + rand() * 6;
               const bldgZ = centerZ + (narrowAlley ? Math.sign(offsetZ) * (bldgD / 2 + narrowAlleyHalfWidth) : offsetZ);
               const bldgH = 5 + rand() * 10 + (isDowntown ? rand() * 18 : rand() * 5);
               const wallColor = pick(PALETTE.buildings);
+
+              if (isSalvoLot) {
+                // Draw the random numbers the replaced building's windows would have used, so every later building, tree, and car stays where it was.
+                for (let winY = 1.45; winY < bldgH - 1; winY += 2.35) {
+                  for (let winU = -bldgW / 2 + 1.7; winU < bldgW / 2 - 1; winU += 2.7) { rand(); rand(); }
+                  for (let winV = -bldgD / 2 + 1.7; winV < bldgD / 2 - 1; winV += 2.7) { rand(); rand(); }
+                }
+                buildPalacioSalvo(baseMesh, decalMesh, centerX + offsetX, centerZ + offsetZ);
+                continue;
+              }
 
               colliders.push({
                 posX: bldgX - bldgW / 2,
@@ -987,6 +1198,7 @@
 
     buildPracticeTrack(decalMesh, topDecalMesh);
     buildColaShack(baseMesh);
+    buildBeachHand(baseMesh);
     buildClouds(rand);
     buildColliderGrid();
     assertStaticMeshMaterials(baseMesh, 'baseMesh');
