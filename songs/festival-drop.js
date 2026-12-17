@@ -17,7 +17,7 @@
     style: 'EDM / Progressive House',
     keyLabel: 'F# minor',
     synthesisSummary: 'String-score DSP kernel: piano breakdown, snare-roll build with noise riser, sidechain-pumped supersaw drop',
-    metrics: { engineHash: '058b15b8', songHash: '7bf0b7fe', integratedLufs: -11.1, maxMomentaryLufs: -8.5, spectrum: [76, 90, 96, 99, 100, 97, 94, 93, 88, 80, 76, 73, 73, 75, 71, 64, 66, 65, 63, 53, 51, 48, 42, 34, 24, 15, 12, 8, 6, 4, 2] },
+    metrics: { engineHash: 'b8962171', songHash: '7bf0b7fe', integratedLufs: -11.1, maxMomentaryLufs: -8.5, bandPower: [[98, 93, 63], [100, 93, 61], [99, 93, 63], [100, 94, 65], [95, 86, 26], [92, 84, 26], [98, 89, 17], [96, 84, 20], [96, 89, 27], [93, 87, 30], [98, 87, 27], [97, 86, 28], [99, 85, 43], [100, 82, 57], [98, 87, 64], [99, 86, 69], [99, 94, 66], [100, 93, 60], [98, 96, 62], [99, 93, 61], [99, 92, 61], [100, 93, 62], [98, 95, 62], [99, 92, 67], [93, 91, 47], [94, 91, 46], [97, 89, 48], [96, 88, 64], [99, 93, 66], [99, 95, 61], [99, 93, 62], [100, 93, 61], [99, 93, 62], [100, 93, 61], [98, 95, 63], [100, 94, 68]] },
     reverbSend: 0.36,
     delaySend: 0.24,
     instruments: {

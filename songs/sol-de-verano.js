@@ -7,7 +7,7 @@
     style: 'Latin Pop / Reggaeton',
     keyLabel: 'A minor',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): sine dembow bass, syncopated triangle chords, triangle melody, reggaeton snare-rim groove',
-    metrics: { engineHash: '058b15b8', songHash: 'd731add7', integratedLufs: -10.4, maxMomentaryLufs: -7.1, spectrum: [51, 76, 82, 94, 100, 96, 79, 70, 68, 59, 60, 59, 55, 47, 42, 55, 56, 43, 35, 27, 18, 10, 6, 4, 4, 3, 4, 2, 1, 0, 0] },
+    metrics: { engineHash: 'b8962171', songHash: 'd731add7', integratedLufs: -10.4, maxMomentaryLufs: -7.1, bandPower: [[98, 79, 54], [99, 77, 54], [97, 80, 55], [100, 78, 56], [98, 68, 55], [98, 72, 55], [99, 65, 54], [99, 75, 55], [98, 79, 54], [98, 77, 54], [98, 79, 54], [99, 78, 55], [99, 79, 55], [99, 77, 54], [97, 80, 54], [100, 78, 56], [88, 77, 24], [87, 77, 24], [88, 76, 55], [87, 79, 56], [97, 81, 54], [98, 80, 54], [97, 81, 54], [99, 80, 54], [98, 81, 55], [98, 79, 54], [98, 81, 55], [99, 80, 56]] },
     reverbSend: 0.24,
     delaySend: 0.22,
     instruments: {

@@ -25,7 +25,7 @@
     style: 'Slow Minor Blues',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, warm ringing combo-cab rhythm chords, smoky Hammond organ, icy Rhodes e-piano, filtered Karplus electric bass, modal acoustic drums',
-    metrics: { engineHash: '058b15b8', songHash: 'e5d7e923', integratedLufs: -6.8, maxMomentaryLufs: -4.5, spectrum: [44, 65, 70, 88, 98, 100, 98, 98, 93, 96, 95, 93, 89, 88, 93, 89, 87, 74, 66, 64, 58, 48, 30, 12, 6, 2, 1, 0, 1, 0, 0] },
+    metrics: { engineHash: 'b8962171', songHash: 'e5d7e923', integratedLufs: -6.8, maxMomentaryLufs: -4.5, bandPower: [[90, 98, 45], [92, 99, 42], [91, 99, 34], [95, 90, 39], [89, 100, 39], [92, 99, 41], [91, 98, 41], [96, 90, 36], [90, 99, 37], [93, 99, 41], [92, 99, 39], [94, 97, 41], [92, 98, 39], [92, 97, 39], [93, 99, 39], [96, 87, 35], [90, 100, 48], [92, 99, 39], [91, 97, 37], [96, 90, 38], [90, 98, 42], [94, 99, 40], [92, 99, 42], [95, 96, 42], [90, 99, 45], [91, 100, 40], [91, 99, 39], [95, 89, 38], [89, 100, 39], [91, 100, 41], [90, 99, 38], [96, 90, 41], [89, 100, 47], [93, 99, 41], [92, 99, 39], [95, 100, 43]] },
     reverbSend: 0.34,
     delaySend: 0.14,
     instruments: {

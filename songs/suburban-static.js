@@ -12,7 +12,7 @@
     style: 'Alt-Rock / Pop-Punk',
     keyLabel: 'D major',
     synthesisSummary: 'String-score DSP kernel: palm-muted verse eighths, open power-chord chorus over skate beat, half-time bridge, octave hook',
-    metrics: { engineHash: '058b15b8', songHash: '9e681ad5', integratedLufs: -7.1, maxMomentaryLufs: -4.7, spectrum: [68, 72, 75, 90, 100, 100, 92, 80, 77, 71, 68, 61, 60, 66, 65, 68, 70, 68, 72, 67, 63, 60, 49, 36, 25, 14, 8, 5, 4, 1, 0] },
+    metrics: { engineHash: 'b8962171', songHash: '9e681ad5', integratedLufs: -7.1, maxMomentaryLufs: -4.7, bandPower: [[96, 98, 64], [96, 99, 62], [96, 99, 64], [97, 98, 66], [96, 84, 54], [97, 90, 54], [96, 84, 54], [98, 86, 56], [96, 84, 52], [96, 90, 55], [96, 84, 52], [98, 86, 58], [96, 84, 52], [97, 90, 54], [95, 84, 52], [98, 86, 55], [96, 84, 52], [96, 90, 57], [95, 84, 54], [97, 86, 59], [97, 98, 63], [96, 99, 60], [96, 99, 64], [97, 99, 63], [97, 98, 64], [96, 99, 62], [96, 99, 63], [97, 98, 65], [96, 98, 55], [95, 97, 55], [96, 94, 54], [97, 97, 52], [95, 98, 52], [96, 97, 54], [94, 98, 63], [96, 98, 65], [95, 99, 64], [96, 100, 62], [95, 100, 64], [97, 99, 64], [96, 99, 64], [96, 100, 62], [95, 100, 64], [97, 99, 66]] },
     reverbSend: 0.16,
     delaySend: 0.08,
     instruments: {

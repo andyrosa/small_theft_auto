@@ -7,7 +7,7 @@
     style: 'Classic Country / Honky-Tonk',
     keyLabel: 'G major',
     synthesisSummary: 'Warm acoustic body-filtered Karplus-Strong country mix: upright bass, dreadnought guitar, mellowed banjo roll, pedal steel, warm twang lead, brushed snare',
-    metrics: { engineHash: '058b15b8', songHash: '106dbbb3', integratedLufs: -11.9, maxMomentaryLufs: -9.1, spectrum: [70, 68, 64, 67, 73, 83, 90, 100, 100, 89, 93, 86, 86, 90, 90, 85, 79, 70, 66, 66, 61, 62, 52, 42, 35, 28, 27, 26, 26, 27, 26] },
+    metrics: { engineHash: 'b8962171', songHash: '106dbbb3', integratedLufs: -11.9, maxMomentaryLufs: -9.1, bandPower: [[94, 95, 69], [93, 97, 69], [98, 98, 68], [97, 96, 71], [97, 95, 68], [93, 97, 68], [96, 98, 68], [97, 95, 70], [96, 97, 69], [92, 97, 69], [98, 99, 69], [96, 97, 71], [95, 97, 69], [93, 98, 69], [97, 99, 69], [97, 98, 69], [96, 97, 69], [93, 97, 70], [97, 99, 68], [96, 97, 71], [94, 99, 48], [84, 99, 51], [96, 100, 68], [96, 99, 70], [95, 98, 70], [92, 98, 70], [98, 99, 69], [96, 98, 70], [95, 98, 69], [92, 98, 69], [97, 99, 69], [97, 98, 71]] },
     reverbSend: 0.22,
     delaySend: 0.16,
     instruments: {

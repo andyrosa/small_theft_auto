@@ -7,7 +7,7 @@
     style: 'Rap / Hip-Hop',
     keyLabel: 'C minor',
     synthesisSummary: 'String-score DSP kernel: G-funk whistle glide lead, Moog bass with 808 sub, swung 16th hats, clap-snare backbeat',
-    metrics: { engineHash: '058b15b8', songHash: '3641a07c', integratedLufs: -11.1, maxMomentaryLufs: -5.2, spectrum: [56, 74, 80, 93, 100, 99, 93, 86, 78, 72, 73, 66, 61, 46, 50, 39, 38, 44, 25, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    metrics: { engineHash: 'b8962171', songHash: '3641a07c', integratedLufs: -11.1, maxMomentaryLufs: -5.2, bandPower: [[99, 73, 45], [99, 72, 40], [97, 71, 45], [98, 76, 51], [99, 66, 43], [98, 67, 39], [97, 64, 42], [98, 71, 49], [100, 70, 40], [98, 69, 41], [97, 67, 43], [98, 74, 49], [100, 72, 44], [99, 71, 41], [98, 70, 41], [98, 76, 50], [94, 72, 20], [95, 70, 20], [100, 71, 39], [98, 74, 50], [99, 72, 42], [100, 72, 40], [98, 71, 42], [98, 76, 51]] },
     reverbSend: 0.22,
     delaySend: 0.20,
     instruments: {

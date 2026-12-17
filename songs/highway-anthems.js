@@ -47,7 +47,7 @@
     style: 'Pop-Rock / Classic Rock',
     keyLabel: 'E major',
     synthesisSummary: 'String-score DSP kernel: sustained bent/vibrato lead + 4x12 cab EQ, accented palm-mute verse chugs, ringing I-V-vi-IV chorus chords, picked Karplus bass, modal rock kit',
-    metrics: { engineHash: '058b15b8', songHash: 'bc4af5a8', integratedLufs: -10.1, maxMomentaryLufs: -7.5, spectrum: [48, 52, 54, 58, 69, 85, 97, 100, 95, 89, 89, 83, 78, 80, 86, 80, 81, 79, 80, 78, 80, 77, 71, 54, 39, 32, 31, 28, 27, 24, 21] },
+    metrics: { engineHash: 'b8962171', songHash: 'bc4af5a8', integratedLufs: -10.1, maxMomentaryLufs: -7.5, bandPower: [[84, 99, 69], [86, 100, 68], [86, 100, 69], [87, 99, 71], [82, 82, 62], [82, 91, 62], [82, 82, 63], [80, 90, 64], [82, 82, 63], [82, 91, 63], [82, 82, 61], [83, 91, 68], [82, 82, 62], [82, 91, 62], [82, 82, 63], [83, 91, 68], [86, 99, 71], [86, 99, 69], [86, 99, 67], [86, 99, 69], [86, 99, 67], [87, 100, 69], [86, 100, 67], [87, 99, 71], [78, 95, 56], [70, 92, 55], [86, 99, 67], [87, 98, 71], [86, 99, 70], [86, 99, 68], [86, 100, 66], [87, 99, 69], [85, 99, 67], [86, 99, 68], [86, 100, 67], [88, 99, 72]] },
     reverbSend: 0.22,
     delaySend: 0.08,
     instruments: {

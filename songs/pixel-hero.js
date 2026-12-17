@@ -7,7 +7,7 @@
     style: '16-Bit Chiptune',
     keyLabel: 'C major',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): square lead and 16th arpeggios, octave-bouncing triangle bass, crisp chiptune drums',
-    metrics: { engineHash: '058b15b8', songHash: '96cc7f8d', integratedLufs: -10.0, maxMomentaryLufs: -8.4, spectrum: [51, 53, 55, 62, 71, 83, 95, 100, 99, 92, 93, 94, 71, 65, 62, 72, 78, 73, 58, 52, 45, 52, 48, 39, 35, 25, 23, 21, 22, 22, 21] },
+    metrics: { engineHash: 'b8962171', songHash: '96cc7f8d', integratedLufs: -10.0, maxMomentaryLufs: -8.4, bandPower: [[96, 97, 70], [98, 96, 70], [99, 95, 70], [100, 94, 71], [97, 92, 68], [98, 91, 68], [100, 90, 68], [99, 88, 69], [97, 92, 69], [98, 91, 69], [99, 90, 69], [99, 88, 70], [97, 97, 70], [98, 96, 70], [99, 95, 70], [100, 95, 72], [98, 97, 71], [98, 96, 70], [99, 95, 70], [100, 93, 70], [97, 97, 70], [98, 96, 70], [99, 95, 70], [100, 94, 71], [97, 95, 61], [99, 95, 60], [98, 95, 60], [98, 95, 64], [99, 95, 71], [99, 94, 70], [99, 94, 70], [99, 95, 73], [97, 97, 70], [98, 97, 70], [99, 96, 70], [100, 95, 70], [98, 97, 70], [98, 96, 70], [99, 96, 70], [99, 95, 72]] },
     reverbSend: 0.10,
     delaySend: 0.14,
     instruments: {

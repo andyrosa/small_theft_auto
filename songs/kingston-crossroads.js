@@ -24,7 +24,7 @@
     style: 'Roots-Rock Reggae',
     keyLabel: 'B minor',
     synthesisSummary: 'Roots-rock reggae with modal acoustic kick, snare, hardwood rimshot, and resonant dub toms alongside organ, skank guitar, warm bass, and clean lead',
-    metrics: { engineHash: '058b15b8', songHash: '332f11d8', integratedLufs: -8.4, maxMomentaryLufs: -3.6, spectrum: [48, 62, 67, 84, 94, 100, 98, 92, 92, 77, 65, 54, 51, 54, 48, 43, 57, 49, 54, 45, 45, 35, 16, 10, 4, 0, 0, 0, 0, 0, 0] },
+    metrics: { engineHash: 'b8962171', songHash: '332f11d8', integratedLufs: -8.4, maxMomentaryLufs: -3.6, bandPower: [[98, 80, 41], [97, 77, 39], [98, 81, 38], [99, 79, 41], [99, 65, 33], [97, 60, 34], [99, 60, 32], [100, 61, 39], [99, 80, 36], [98, 76, 37], [98, 80, 37], [99, 79, 39], [98, 82, 40], [98, 77, 37], [98, 81, 39], [99, 79, 41], [96, 82, 38], [95, 78, 37], [96, 82, 39], [94, 83, 42], [99, 82, 43], [97, 78, 39], [98, 81, 38], [99, 80, 41]] },
     reverbSend: 0.25,
     delaySend: 0.24,
     instruments: {

@@ -17,7 +17,7 @@
     style: 'Chicago Blues Shuffle',
     keyLabel: 'E7',
     synthesisSummary: 'String-score DSP kernel: 116 BPM 12-bar E7 shuffle, combo-cab electric rhythm guitar, stretched sustained-bend lead guitar with blooming vibrato, soft-clipped Karplus electric bass, warm Hammond organ, mellowed piano, modal acoustic drums',
-    metrics: { engineHash: '058b15b8', songHash: 'bed26378', integratedLufs: -8.0, maxMomentaryLufs: -5.3, spectrum: [48, 52, 54, 57, 70, 86, 91, 94, 100, 98, 94, 97, 94, 93, 94, 92, 83, 76, 72, 69, 70, 61, 42, 25, 17, 16, 12, 10, 10, 6, 3] },
+    metrics: { engineHash: 'b8962171', songHash: 'bed26378', integratedLufs: -8.0, maxMomentaryLufs: -5.3, bandPower: [[89, 91, 49], [88, 92, 44], [89, 92, 46], [90, 90, 45], [87, 92, 45], [85, 92, 47], [89, 92, 44], [86, 92, 44], [86, 91, 48], [83, 92, 46], [91, 92, 45], [88, 92, 48], [75, 98, 43], [73, 96, 36], [76, 97, 35], [76, 95, 38], [86, 99, 52], [85, 97, 45], [89, 96, 45], [86, 91, 46], [84, 99, 46], [83, 98, 46], [90, 95, 43], [87, 99, 46], [88, 98, 50], [87, 100, 45], [89, 92, 45], [89, 90, 45], [86, 99, 45], [83, 99, 46], [89, 92, 44], [86, 92, 46], [84, 99, 53], [82, 100, 46], [88, 99, 44], [87, 100, 47]] },
     reverbSend: 0.24,
     delaySend: 0.08,
     instruments: {
