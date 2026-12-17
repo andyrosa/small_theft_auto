@@ -2811,15 +2811,6 @@
     };
   }
 
-  function syncWindsurfForDaylight() {
-    if (game.night) {
-      if (game.windsurf && game.windsurf.riding) dismountWindsurf(game.windsurf);
-      game.windsurf = null;
-    } else if (!game.windsurf) {
-      game.windsurf = createWindsurf();
-    }
-  }
-
   function dismountWindsurf(board) {
     board.riding = false;
     board.neutralizing = false;
@@ -2968,7 +2959,7 @@
       game.windSpeedMph = WIND_MIN_MPH + Math.random() * (WIND_MAX_MPH - WIND_MIN_MPH);
     }
     game.windSpeedTargetMph = game.windSpeedMph;
-    game.windsurf = game.night ? null : createWindsurf();
+    game.windsurf = createWindsurf();
     game.paramotor = {
       rideType: 'paramotor',
       posX: PARAMOTOR_SPAWN_X,
@@ -3276,7 +3267,6 @@
     buyMuffler,
     canBuyElectricMotor,
     buyElectricMotor,
-    syncWindsurfForDaylight,
     updateWindsurf,
     updateSimulation,
   });

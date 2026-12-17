@@ -16,7 +16,7 @@
     isHeld, applyStickDeadzone, mouseSteer, mouseThrottle,
     clearDriveMouse, syncMouseActor, clearTouchStick, endCameraDrag, clearAllInput, enableTouchUi,
     findAvailableInteraction, canBuyMuffler, buyMuffler, canBuyElectricMotor, buyElectricMotor, turnCheatOff, trackCheatKey, recordCheatTap,
-    startDemo, resetGame, exitDemo, returnToDemo, syncWindsurfForDaylight, updateSimulation,
+    startDemo, resetGame, exitDemo, returnToDemo, updateSimulation,
     buildIslandMeshes, groundHeightAt,
     perf, viewState, isRearviewActive, initRenderer, renderFrame,
     CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN, CAMERA_MODE_ORDER,
@@ -562,7 +562,6 @@
 
   function toggleDayNight() {
     game.night = !game.night;
-    syncWindsurfForDaylight();
   }
 
   function onDemoKey(keyEvent) {
