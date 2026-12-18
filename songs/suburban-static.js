@@ -52,8 +52,8 @@
           inst: 'rhythm',
           vel: 0.14,
           play:
-            (D5 + ':1+2 ').repeat(8).trim() + ' | ' + (A5 + ':1+2 ').repeat(8).trim() + ' | ' +
-            (B5 + ':1+2 ').repeat(8).trim() + ' | ' + (G5 + ':1+2 ').repeat(8).trim(),
+            (D5 + ':1+2+ ').repeat(8).trim() + ' | ' + (A5 + ':1+2+ ').repeat(8).trim() + ' | ' +
+            (B5 + ':1+2+ ').repeat(8).trim() + ' | ' + (G5 + ':1+2+ ').repeat(8).trim(),
         },
         gtrOpen: {
           inst: 'rhythm',

@@ -21,14 +21,14 @@
 
   function makeMutedChugBar(chordText) {
     return [
-      chordText + ':1+2@0.20',
-      chordText + ':1+2@0.11',
-      chordText + ':1+2@0.12',
-      chordText + ':1+2@0.19',
-      chordText + ':1+2@0.11',
-      chordText + ':1+2@0.12',
-      chordText + ':1+2@0.19',
-      chordText + ':1+2@0.13',
+      chordText + ':1+2+@0.20',
+      chordText + ':1+2+@0.11',
+      chordText + ':1+2+@0.12',
+      chordText + ':1+2+@0.19',
+      chordText + ':1+2+@0.11',
+      chordText + ':1+2+@0.12',
+      chordText + ':1+2+@0.19',
+      chordText + ':1+2+@0.13',
     ].join(' ');
   }
 
