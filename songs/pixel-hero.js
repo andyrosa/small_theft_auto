@@ -7,7 +7,6 @@
     style: '16-Bit Chiptune',
     keyLabel: 'C major',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): square lead and 16th arpeggios, octave-bouncing triangle bass, crisp chiptune drums',
-    metrics: { engineHash: 'faf9387f', songHash: '5e0481f6', integratedLufs: -10.0, maxMomentaryLufs: -8.4, bandPower: [[96, 96, 69], [98, 96, 69], [98, 95, 69], [100, 94, 71], [97, 92, 67], [98, 91, 67], [99, 89, 68], [99, 88, 68], [97, 92, 68], [98, 91, 68], [99, 89, 68], [99, 88, 68], [97, 96, 69], [98, 96, 69], [98, 95, 69], [100, 94, 71], [97, 96, 69], [98, 96, 69], [98, 95, 69], [100, 93, 68], [97, 96, 69], [98, 96, 69], [98, 95, 69], [100, 93, 70], [96, 95, 61], [99, 94, 60], [97, 94, 60], [97, 94, 64], [99, 95, 70], [99, 93, 69], [98, 94, 69], [98, 95, 73], [97, 97, 69], [98, 96, 69], [98, 96, 69], [100, 95, 69], [97, 96, 69], [97, 96, 69], [98, 95, 69], [99, 94, 71]] },
     reverbSend: 0.10,
     delaySend: 0.14,
     instruments: {

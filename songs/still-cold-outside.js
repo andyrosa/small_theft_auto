@@ -24,7 +24,6 @@
     style: 'Slow Minor Blues',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, clean ringing rhythm chords, smoky Hammond organ, concert piano, fingered electric bass, modal acoustic drums',
-    metrics: { engineHash: 'faf9387f', songHash: '6be57c0f', integratedLufs: -7.7, maxMomentaryLufs: -4.5, bandPower: [[92, 90, 44], [95, 90, 45], [93, 95, 46], [99, 81, 37], [91, 91, 44], [93, 94, 46], [94, 91, 43], [99, 80, 34], [96, 91, 45], [96, 91, 44], [96, 93, 43], [96, 89, 43], [93, 89, 44], [95, 92, 43], [94, 92, 44], [100, 75, 31], [91, 89, 47], [94, 93, 49], [94, 90, 38], [99, 81, 35], [96, 88, 45], [96, 92, 46], [96, 92, 44], [97, 89, 45], [93, 90, 48], [95, 92, 48], [93, 95, 47], [99, 81, 35], [91, 89, 44], [94, 92, 48], [93, 93, 44], [97, 81, 38], [96, 91, 51], [96, 92, 48], [96, 93, 43], [97, 92, 50]] },
     reverbSend: 0.34,
     delaySend: 0.14,
     instruments: {

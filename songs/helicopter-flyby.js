@@ -128,7 +128,6 @@
     keyLabel: 'Atmos',
     loop: false,
     synthesisSummary: 'One-shot stereo-panning helicopter rotor blade-slap, sub-thump, chopped turbine wash, and tail-rotor flutter sweeping once from left to right',
-    metrics: { engineHash: 'faf9387f', songHash: '8a8eb16a', integratedLufs: -16.0, maxMomentaryLufs: -11.9, bandPower: [[79, 46, 0], [90, 61, 11], [95, 68, 19], [100, 70, 25], [100, 69, 26], [95, 59, 20], [89, 51, 8], [77, 37, 0]] },
     reverbSend: 0.16,
     delaySend: 0.0,
     instruments: {

@@ -17,7 +17,6 @@
     style: 'EDM / Progressive House',
     keyLabel: 'F# minor',
     synthesisSummary: 'String-score DSP kernel: piano breakdown, snare-roll build with noise riser, sidechain-pumped supersaw drop',
-    metrics: { engineHash: 'faf9387f', songHash: 'bbea7053', integratedLufs: -11.2, maxMomentaryLufs: -8.5, bandPower: [[98, 94, 58], [100, 92, 56], [99, 93, 57], [100, 94, 63], [94, 90, 22], [90, 85, 15], [97, 85, 24], [95, 89, 18], [96, 86, 28], [92, 84, 25], [98, 87, 29], [96, 89, 27], [99, 81, 42], [100, 84, 56], [99, 83, 64], [100, 79, 68], [99, 94, 61], [100, 92, 56], [98, 96, 58], [99, 94, 57], [99, 92, 57], [100, 93, 58], [98, 95, 57], [99, 92, 64], [92, 89, 38], [92, 87, 37], [96, 89, 39], [95, 89, 62], [99, 93, 62], [99, 95, 56], [98, 93, 57], [100, 93, 56], [99, 94, 58], [100, 93, 55], [98, 96, 59], [100, 93, 66]] },
     reverbSend: 0.36,
     delaySend: 0.24,
     instruments: {

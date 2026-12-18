@@ -12,7 +12,6 @@
     style: 'Alt-Rock / Pop-Punk',
     keyLabel: 'D major',
     synthesisSummary: 'String-score DSP kernel: palm-muted verse eighths, open power-chord chorus over skate beat, half-time bridge, octave hook',
-    metrics: { engineHash: 'faf9387f', songHash: 'cbee9990', integratedLufs: -7.0, maxMomentaryLufs: -5.3, bandPower: [[98, 99, 60], [97, 99, 58], [97, 99, 58], [98, 99, 60], [99, 91, 54], [97, 94, 54], [98, 89, 55], [98, 94, 56], [99, 90, 52], [97, 94, 56], [98, 90, 52], [98, 94, 57], [99, 90, 52], [98, 95, 54], [97, 90, 53], [98, 94, 55], [100, 90, 52], [98, 94, 56], [98, 90, 55], [98, 93, 59], [99, 99, 59], [97, 99, 56], [96, 100, 59], [98, 99, 55], [98, 99, 60], [97, 99, 59], [96, 99, 59], [98, 99, 59], [94, 95, 53], [94, 96, 52], [89, 97, 53], [92, 97, 52], [91, 96, 51], [93, 96, 51], [97, 99, 57], [97, 98, 61], [99, 98, 59], [97, 100, 58], [97, 99, 58], [98, 99, 57], [98, 99, 60], [97, 99, 58], [97, 100, 58], [99, 99, 60]] },
     reverbSend: 0.16,
     delaySend: 0.08,
     instruments: {

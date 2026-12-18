@@ -7,7 +7,6 @@
     style: 'Classic Country / Honky-Tonk',
     keyLabel: 'G major',
     synthesisSummary: 'Country mix: electric bass, acoustic guitar, mellowed banjo roll, pedal steel, clean electric lead, brushed snare',
-    metrics: { engineHash: 'faf9387f', songHash: 'c54396cb', integratedLufs: -11.9, maxMomentaryLufs: -9.1, bandPower: [[99, 86, 65], [98, 86, 65], [98, 87, 64], [99, 87, 66], [100, 85, 63], [98, 86, 64], [97, 86, 64], [99, 86, 65], [100, 89, 64], [98, 89, 64], [98, 89, 65], [99, 88, 66], [99, 90, 65], [98, 90, 65], [98, 89, 65], [99, 90, 65], [100, 90, 65], [98, 89, 65], [97, 90, 65], [98, 90, 65], [93, 90, 57], [92, 92, 58], [99, 91, 64], [99, 87, 65], [99, 90, 65], [98, 91, 66], [97, 90, 65], [99, 90, 65], [100, 90, 65], [98, 90, 65], [97, 91, 65], [99, 91, 66]] },
     reverbSend: 0.22,
     delaySend: 0.16,
     instruments: {

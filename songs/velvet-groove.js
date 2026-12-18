@@ -7,7 +7,6 @@
     style: '70s Funk',
     keyLabel: 'E Dorian',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): slap electric bass, electric guitar stabs, brass hits, tight 16th hats',
-    metrics: { engineHash: 'faf9387f', songHash: '8074325e', integratedLufs: -11.3, maxMomentaryLufs: -9.3, bandPower: [[99, 82, 56], [97, 83, 56], [100, 82, 56], [97, 84, 59], [100, 78, 56], [97, 77, 55], [100, 77, 56], [97, 77, 58], [100, 83, 56], [97, 83, 57], [99, 83, 56], [97, 84, 58], [100, 83, 56], [97, 85, 56], [100, 83, 56], [97, 83, 56], [100, 83, 56], [97, 84, 56], [100, 82, 56], [97, 83, 57], [83, 82, 35], [84, 82, 36], [95, 84, 55], [95, 82, 58], [100, 82, 56], [97, 84, 57], [100, 83, 56], [97, 84, 56], [99, 83, 56], [97, 84, 55], [100, 83, 55], [97, 84, 59]] },
     reverbSend: 0.16,
     delaySend: 0.12,
     instruments: {

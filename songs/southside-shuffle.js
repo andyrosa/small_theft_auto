@@ -16,7 +16,6 @@
     style: 'Chicago Blues Shuffle',
     keyLabel: 'E7',
     synthesisSummary: 'String-score DSP kernel: 116 BPM 12-bar E7 shuffle, clean electric rhythm guitar, stretched sustained-bend lead guitar with blooming vibrato, fingered electric bass, warm Hammond organ, concert piano, modal acoustic drums',
-    metrics: { engineHash: 'faf9387f', songHash: 'd7ca4a89', integratedLufs: -8.5, maxMomentaryLufs: -5.6, bandPower: [[96, 85, 48], [92, 87, 43], [96, 85, 45], [94, 84, 43], [92, 87, 44], [97, 86, 45], [96, 84, 41], [97, 83, 42], [91, 88, 46], [96, 86, 43], [100, 86, 42], [100, 83, 47], [85, 94, 53], [85, 95, 46], [89, 95, 47], [82, 94, 49], [92, 96, 54], [97, 95, 49], [95, 94, 50], [97, 82, 44], [89, 96, 51], [95, 97, 52], [98, 92, 45], [99, 95, 52], [94, 94, 55], [92, 97, 53], [96, 85, 45], [95, 84, 43], [91, 95, 52], [96, 95, 50], [95, 85, 42], [96, 84, 45], [89, 95, 56], [95, 96, 53], [98, 99, 53], [99, 95, 51]] },
     reverbSend: 0.24,
     delaySend: 0.08,
     instruments: {
@@ -24,7 +23,7 @@
       rhythmGuitar: { preset: 'electric-rhythm', pan: -0.34, busGain: 1.72 },
       leadGuitar: { preset: 'electric-lead', pan: 0.24, busGain: 0.155 },
       organ: { preset: 'tonewheel-organ', pan: -0.14, busGain: 0.432 },
-      piano: { preset: 'bank-concert-piano', pan: 0.36, busGain: 0.584 },
+      piano: { preset: 'bank-concert-piano', source: { quality: 'medium' }, pan: 0.36, busGain: 0.584 },
       kick: { preset: 'modal-kick' },
       snare: { preset: 'modal-snare' },
       tom: { preset: 'modal-tom', pan: 0.22 },

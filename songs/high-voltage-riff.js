@@ -13,7 +13,6 @@
     style: 'Hard Rock',
     keyLabel: 'A Mixolydian',
     synthesisSummary: 'String-score DSP kernel: crunchy open power-chord riff with tight rests, blues-pentatonic lead, straight 4/4 kit',
-    metrics: { engineHash: 'faf9387f', songHash: '078ebec5', integratedLufs: -7.6, maxMomentaryLufs: -5.6, bandPower: [[98, 97, 57], [98, 99, 57], [98, 99, 59], [97, 99, 61], [99, 88, 54], [98, 89, 55], [100, 88, 52], [97, 91, 59], [99, 97, 57], [98, 99, 57], [98, 98, 57], [96, 100, 62], [99, 97, 57], [98, 99, 57], [98, 98, 57], [96, 99, 59], [98, 98, 56], [98, 99, 58], [98, 98, 57], [96, 99, 61], [87, 98, 49], [88, 97, 51], [99, 97, 53], [97, 97, 60], [98, 97, 57], [98, 99, 58], [98, 99, 58], [96, 100, 59], [99, 98, 57], [97, 99, 58], [98, 98, 57], [97, 99, 62]] },
     reverbSend: 0.14,
     delaySend: 0.04,
     instruments: {

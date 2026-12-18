@@ -7,7 +7,6 @@
     style: 'Latin Pop / Reggaeton',
     keyLabel: 'A minor',
     synthesisSummary: 'String-score DSP kernel (Compact arrangement): sine dembow bass, syncopated acoustic guitar chords, piano melody, reggaeton snare-rim groove',
-    metrics: { engineHash: 'faf9387f', songHash: 'c8c1043a', integratedLufs: -10.6, maxMomentaryLufs: -7.1, bandPower: [[99, 79, 54], [99, 77, 54], [98, 79, 55], [100, 78, 55], [99, 68, 54], [99, 74, 54], [99, 70, 54], [99, 77, 54], [99, 80, 53], [98, 78, 54], [99, 79, 55], [100, 76, 54], [99, 79, 54], [99, 78, 54], [98, 80, 54], [100, 77, 55], [87, 74, 47], [86, 74, 47], [88, 74, 55], [87, 75, 56], [99, 81, 53], [99, 81, 55], [98, 81, 54], [99, 80, 53], [99, 81, 54], [98, 80, 54], [98, 80, 55], [99, 80, 54]] },
     reverbSend: 0.24,
     delaySend: 0.22,
     instruments: {
