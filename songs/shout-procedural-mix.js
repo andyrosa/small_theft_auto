@@ -1,64 +1,31 @@
 (function (rootScope) {
   'use strict';
 
-  // Frequencies in Hz, relative amplitudes and decay times in seconds.
-  // The closely spaced modes produce beating as the metal rings.
-  function struck(pan, level, contact, modes) {
-    return {
-      pan, busGain: level,
-      source: {
-        type: 'modal', startHz: 1000,
-        modes: modes.map(([hz, gain, decay]) => ({ ratio: hz / 1000, gain, decay })),
-        exciterMix: contact, exciterSec: .012, exciterBright: .68,
-      },
-      env: { attack: .001, holdRatio: .92, sustainRatio: 1, release: .055 },
-    };
-  }
-
-  const introInstruments = {
-    shaker: {
-      pan: -.41, busGain: .29,
-      source: { type: 'noise' },
-      chain: [
-        { type: 'filter', filterType: 'highpass', freq: 6400, qFactor: -2 },
-        { type: 'filter', filterType: 'peaking', freq: 10700, qFactor: 2.3, gainDb: 3 },
-        { type: 'filter', filterType: 'lowpass', freq: 14100, qFactor: -2 },
-      ],
-      layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 6000, qFactor: .65 },
-        gain: .29, endGain: .014, decay: .061 },
-      env: { attack: .009, holdRatio: .18, sustainRatio: .31, release: .25 },
-    },
-    triangle: struck(.35, .282, .26, [
-      [2046,.047,.24], [3885,.38,.139], [3889,.054,.20],
-      [6715,.245,.315], [6720,-.066,.23], [8385,.19,.36],
-      [10705,.18,.135], [10722,.048,.04], [11720,.035,.08],
-      [13695,.032,.10], [14715,.077,.13],
-    ]),
-    shortTriangle: struck(.35, .279, .24, [
-      [2046,.052,.14], [3885,.40,.124], [3889,.054,.16],
-      [6714,.32,.15], [6718,-.11,.18], [8383,.24,.14],
-      [10703,.22,.11], [10720,.055,.05], [11718,.033,.09],
-      [13697,.034,.12], [14718,.086,.15],
-    ]),
-    mutedTriangle: struck(.32, .295, .32, [
-      [2046,.04,.055], [3884,.43,.072], [6714,.31,.083],
-      [8383,.35,.048], [10707,.31,.052], [10832,.13,.024],
-      [14711,.18,.041],
-    ]),
-    highBell: struck(.30, .307, .16, [
-      [448,.044,.095], [1177,.067,.033], [1597,.17,.163],
-      [1836,.079,.063], [3032,.62,.175], [3029,.075,.20],
-      [5241,.076,.152], [6534,.078,.09], [8003,.054,.073],
-      [8043,.137,.031], [8341,.29,.052], [8402,.083,.044],
-      [9958,.082,.051], [10686,.044,.052],
-    ]),
-    lowBell: struck(-.14, .45, .24, [
-      [560,.313,.33], [557,.084,.058], [975,.098,.053],
-      [1505,.072,.092], [2674,.13,.12], [2746,.14,.14],
-      [4230,.328,.139], [4236,.22,.05], [5677,.091,.055],
-      [6156,.125,.032], [6501,.204,.147], [6513,.119,.057],
-      [7098,.067,.083], [7971,.057,.053],
-    ]),
+  const instruments = {
+    shaker: { preset: 'loose-shaker', pan: -0.41 },
+    triangle: { preset: 'triangle-open', pan: 0.35 },
+    shortTriangle: { preset: 'triangle-short', pan: 0.35 },
+    mutedTriangle: { preset: 'triangle-muted', pan: 0.32 },
+    highBell: { preset: 'agogo-high', pan: 0.3 },
+    lowBell: { preset: 'agogo-low', pan: -0.14 },
+    kick: { preset: 'punch-kick' },
+    snare: { preset: 'room-snare', pan: 0.04 },
+    hat: { preset: 'modal-hat', pan: -0.16 },
+    bassG: { preset: 'drone-bass-g' },
+    bassEb: { preset: 'drone-bass-e-flat' },
+    bassC: { preset: 'drone-bass-c' },
+    reed: { preset: 'reed-pad', pan: -0.46 },
+    glass: { preset: 'glass-pad', pan: 0.43 },
+    pulseBass: { preset: 'pulse-bass' },
+    octave: { preset: 'octave-bass' },
+    strings: { preset: 'string-pad', pan: -0.38 },
+    keys: { preset: 'muted-keys', pan: 0.34 },
+    lead: { preset: 'electric-lead-direct', busGain: 0.675 },
+    brass: { preset: 'soft-horn', pan: -0.16 },
+    chime: { preset: 'fm-chime', pan: -0.31 },
+    agogo4: { preset: 'agogo-pitched', pan: -0.32 },
+    tom: { preset: 'pitched-tom' },
+    crash: { preset: 'metal-crash', pan: 0.42 },
   };
 
   // Percussion transcription at 12,252 ticks per quarter note. Keep the note-offs
@@ -85,102 +52,14 @@
   hit('lowBell', 27, 102, 3032);
   hit('lowBell', 28, 105, 12099);
 
-  const filter = (filterType, freq, qFactor, gainDb) => ({ type: 'filter', filterType, freq, qFactor, gainDb });
-  const env = (attack, holdRatio, release, sustainRatio = 1) => ({ attack, holdRatio, release, sustainRatio });
-  function ringing(modes, contact, pan) {
-    return {
-      pan, source: {
-        type: 'modal', startHz: 1000, exciterMix: contact, exciterSec: .009, exciterBright: .61,
-        modes: modes.map(([hz, gain, decay]) => ({ ratio: hz / 1000, gain, decay })),
-      },
-      env: env(.001, .85, .065),
-    };
-  }
-  const instruments = {
-    ...introInstruments,
-    kick: {
-      source: { type: 'osc', wave: 'sine', startHz: 146, endHz: 49, pitchDecay: .041 },
-      layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 2350, qFactor: 1.1 },
-        gain: .54, endGain: .003, decay: .065 },
-      bus: 'dry', env: env(.004, .60, .046, .78),
-    },
-    kickSkin: ringing([
-      [132,.45,.026], [197,.23,.065], [334,.12,.041],
-      [514,.09,.027], [926,.056,.031], [1820,.053,.033],
-    ], .42, -.06),
-    snare: {
-      source: { type: 'noise' }, pan: .04,
-      chain: [filter('highpass', 590, -1), filter('lowpass', 4900, -3),
-        filter('peaking', 2110, 2.35, 4), filter('peaking', 3520, 4, 2)],
-      env: env(.001, .67, .099, .84),
-    },
-    shell: ringing([
-      [202,.33,.108], [213,.18,.058], [343,.16,.055], [503,.28,.092],
-      [657,.17,.081], [778,.31,.15], [791,.17,.119], [921,.23,.097],
-      [1092,.21,.079], [1562,.125,.08], [2080,.23,.064], [2219,.15,.093],
-    ], .26, -.07),
-    room: {
-      source: { type: 'noise' }, pan: -.23,
-      chain: [filter('bandpass', 1730, .62), filter('peaking', 825, 2.6, 6)],
-      env: env(.032, .40, .16, .88),
-    },
-    lowRoom: ringing([[107,.55,.135],[118,.40,.124],[226,.14,.06],[333,.10,.077]], .018, .08),
-    hat: {
-      ...ringing([
-        [2405,.09,.024], [3202,.12,.042], [3450,.17,.05], [4335,.20,.049],
-        [4831,.28,.056], [5110,.22,.052], [6173,.38,.056],
-        [6192,.09,.043], [7498,.16,.049], [8475,.10,.035],
-      ], .44, -.16),
-      layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 6250, qFactor: .85 },
-        gain: .91, endGain: .045, decay: .126 },
-    },
-  };
-
   const kit = [];
   function drum(inst, at, vel, durSec, graceOffset = 0) {
     kit.push({ inst, at, vel, durSec, graceOffset });
   }
-  for (const step of [0,2,6,8]) {
-    drum('kick', step, .188, .124);
-    drum('kickSkin', step, .255, .125);
-  }
-  for (const step of [4,12]) {
-    drum('snare', step, .455, .201);
-    drum('shell', step, .45, .243);
-    drum('room', step, .245, .194, .031);
-    drum('room', step + 1, .247, .104, .002);
-    drum('lowRoom', step + 1, .213, .199);
-  }
+  for (const step of [0,2,6,8]) drum('kick', step, .188, .124);
+  for (const step of [4,12]) drum('snare', step, .455, .201);
   for (const step of [2,6,10,14]) drum('hat', step, .176, .097, .002);
 
-  // Sustained, slightly out-of-tune oscillators create a slow beating bass.
-  // Each root has a different balance between the octave and upper partials.
-  const spectra = {
-    G:  [0,.045,.82,.23,.52,.12,.26,.12,.18,.06,.47,.04,.27,.04,.095,.13,.08],
-    Eb: [0,.042,.78,.28,.61,.56,.26,.17,.18,.06,.23,.04,.15,.05,.07,.13,.056],
-    C:  [0,.038,.81,.29,.29,.53,.34,.09,.24,.06,.31,.06,.17,.03,.07,.085,.04],
-  };
-  for (const key of Object.keys(spectra)) {
-    instruments['bass' + key] = {
-      bus: 'dry', source: { type: 'periodic', harmonics: spectra[key], detuneCents: [-8] },
-      env: env(.019,.995,.27), chain: [filter('lowpass', 1220, -3)],
-    };
-  }
-  instruments.reed = {
-    pan: -.46,
-    source: { type: 'periodic', harmonics: [0,.77,.71,-.31,.22,.25,.25,.12,-.071,.064,.07,.04,.05],
-      detuneCents: [-15,-3], mainMix: .56 },
-    env: env(.092,.988,.31),
-    vib: { rate: .86, depthRatio: .0031, ramp: .57 },
-    chain: [filter('lowpass', 1390, -1), filter('peaking', 487, 2.8, 2)],
-  };
-  instruments.glass = {
-    pan: .43,
-    source: { type: 'periodic', harmonics: [0,.7,.32,.15,-.12,.08,.04,-.04,.03], detuneCents: [-10, -3], mainMix: .54 },
-    env: env(.28,.986,.43),
-    vib: { rate: .57, depthRatio: .0027, ramp: .71 },
-    chain: [filter('lowpass', 1660, -2)],
-  };
   const chords = [];
   function sustain(inst, at, note, vel, dur) {
     chords.push({ inst, at, note, vel, dur });
@@ -209,38 +88,6 @@
 
   // The verse bass has a bright octave and a short low pulse just after
   // the first backbeat. Keep the kick on the same four hits as the chorus.
-  instruments.pulseBass = {
-    bus: 'dry',
-    source: { type: 'periodic', detuneCents: [-8],
-      harmonics: [0,.36,.80,.65,.46,.22,.34,.07,.09,.055,.085,.04,.045] },
-    env: env(.005,.44,.19,.70),
-    chain: [filter('lowpass', 1140, -2)],
-    layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 1640, qFactor: .8 },
-      gain: .19, endGain: .001, decay: .042 },
-  };
-  instruments.octave = {
-    bus: 'dry',
-    source: { type: 'periodic', detuneCents: [-10,-3], mainMix: .64,
-      harmonics: [0,.88,.39,.32,.045,.13,.048,.035] },
-    env: env(.026,.86,.22,.89),
-    chain: [filter('lowpass', 880, -1)],
-  };
-  instruments.strings = {
-    pan: -.38,
-    source: { type: 'periodic', detuneCents: [-14,1], mainMix: .52,
-      harmonics: [0,.72,.31,.19,-.13,.09,.06,-.042,.025,.02] },
-    env: env(.17,.91,.45,.79),
-    vib: { rate: 4.1, depthRatio: .0019, ramp: .35 },
-    chain: [filter('lowpass', 1950, -2)],
-  };
-  instruments.keys = {
-    pan: .34,
-    source: { type: 'fm', modRatio: 2.006, modIndexPeak: .75, modDecay: .094 },
-    env: env(.007,.49,.23,.73),
-    layer: { type: 'tone', wave: 'sine', startHz: 2070, endHz: 1060, gain: .08, decay: .031 },
-    chain: [filter('lowpass', 3100, -2)],
-  };
-
   const verse = [];
   function play(inst, at, note, vel, dur, graceOffset = 0) {
     verse.push({ inst, at, note, vel, dur, graceOffset });
@@ -291,52 +138,6 @@
   const percussion = events.map(event => ({
     ...event, vel: event.vel * (event.inst === 'shaker' ? .66 : .83),
   }));
-
-  // The second half uses the same two-bar bell pattern throughout.
-  instruments.lead = { preset: 'electric-lead-direct', busGain: .675 };
-  instruments.brass = {
-    // One soft horn. Let the second harmonic carry the figure above the chords.
-    pan: -.16, bus: 'wet',
-    source: { type: 'periodic', harmonics: [0,.76,.91,.41,.19,.082,.042,.021,.008] },
-    layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 1460, qFactor: .85 },
-      gain: .18, endGain: .016, decay: .108 },
-    vib: { rate: 5.08, depthRatio: .0024, ramp: .54 },
-    env: env(.046,.84,.19,.82),
-    chain: [filter('highpass', 125, -2), filter('lowpass', 2150, -3)],
-  };
-  instruments.chime = {
-    pan: -.31, bus: 'delay',
-    source: { type: 'fm', modRatio: 2.994, modIndexPeak: 1.32, modDecay: .155 },
-    env: env(.003,.24,.42,.81),
-    chain: [filter('highpass', 290, -2), filter('lowpass', 3750, -2)],
-  };
-  // Split resonances of the metallic answering hits in the breakdown.
-  instruments.agogo4 = {
-    source: { type: 'modal', exciterMix: .22, exciterSec: .007, exciterBright: .78,
-      modes: [
-        { ratio: .512, gain: .16, decay: .081 },
-        { ratio: 1.022, gain: .43, decay: .116 },
-        { ratio: 1.102, gain: .19, decay: .067 },
-        { ratio: 1.181, gain: .26, decay: .09 },
-        { ratio: 1.652, gain: .10, decay: .05 },
-      ] },
-    env: env(.002,.84,.081), pan: -.32, bus: 'delay',
-  };
-  instruments.tom = {
-    source: { type: 'osc', wave: 'sine', pitchStartMult: 1.43, pitchDecay: .043,
-      bodyWave: 'sine', bodyRatio: 1.59, bodyMix: .32 },
-    layer: { type: 'noise', filter: { filterType: 'bandpass', freq: 1660, qFactor: 1.4 },
-      gain: .63, endGain: .002, decay: .058 },
-    env: env(.002,.18,.315,.76),
-  };
-  instruments.crash = {
-    source: { type: 'metal', ratios: [2,2.717,3.12,4.113,5.33,6.91,7.42,8.52,10.44],
-      multiplier: 418, clusterGain: .094 },
-    layer: { type: 'noise', filter: { filterType: 'highpass', freq: 4960, qFactor: -1 },
-      gain: .82, endGain: .064, decay: .95 },
-    chain: [filter('highpass', 3190, -1), filter('lowpass', 13300, -2)],
-    pan: .42, env: env(.004,.047,1.59,.9),
-  };
 
   // Eight-bar backing for each return to G. Shorter low notes leave
   // a pocket after beat three for the tune and the two bells.

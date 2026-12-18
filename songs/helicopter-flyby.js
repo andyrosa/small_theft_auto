@@ -133,6 +133,7 @@
     delaySend: 0.0,
     instruments: {
       rotorThump: {
+        isSoundEffect: true,
         source: {
           type: 'osc',
           wave: 'triangle',
@@ -152,6 +153,7 @@
         bus: 'dry',
       },
       rotorBladeSlap: {
+        isSoundEffect: true,
         source: { type: 'noise', loop: true, gain: 0.95 },
         chain: [
           { type: 'filter', filterType: 'bandpass', freq: 340, freqEnd: 175, qFactor: 1.6 },
@@ -162,6 +164,7 @@
         bus: 'wet',
       },
       rotorCloseAir: {
+        isSoundEffect: true,
         source: { type: 'noise', loop: true, gain: 0.75 },
         chain: [
           { type: 'filter', filterType: 'bandpass', freq: 880, freqEnd: 460, qFactor: 1.4 },
@@ -171,6 +174,7 @@
         bus: 'wet',
       },
       turbineBed: {
+        isSoundEffect: true,
         source: { type: 'noise', loop: true, gain: 0.85 },
         trem: { rate: ROTOR_HZ, depth: 0.36, baseGain: 0.64, wave: 'sine', ramp: 0 },
         chain: [
@@ -181,6 +185,7 @@
         bus: 'wet',
       },
       tailRotor: {
+        isSoundEffect: true,
         source: {
           type: 'osc',
           wave: 'sawtooth',
