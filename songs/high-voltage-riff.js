@@ -13,18 +13,18 @@
     style: 'Hard Rock',
     keyLabel: 'A Mixolydian',
     synthesisSummary: 'String-score DSP kernel: crunchy open power-chord riff with tight rests, blues-pentatonic lead, straight 4/4 kit',
-    metrics: { engineHash: 'faf9387f', songHash: '55244945', integratedLufs: -7.2, maxMomentaryLufs: -4.6, bandPower: [[97, 98, 61], [97, 100, 60], [98, 97, 61], [97, 99, 63], [98, 88, 56], [98, 90, 57], [99, 88, 55], [99, 90, 59], [97, 98, 60], [96, 100, 59], [98, 97, 60], [97, 99, 63], [97, 98, 61], [97, 100, 59], [98, 97, 60], [97, 99, 60], [98, 98, 60], [96, 100, 60], [98, 97, 60], [96, 99, 63], [89, 96, 52], [90, 97, 51], [98, 96, 55], [99, 97, 59], [98, 97, 60], [97, 98, 60], [97, 97, 60], [97, 98, 60], [98, 97, 60], [96, 98, 61], [97, 97, 60], [97, 98, 62]] },
+    metrics: { engineHash: 'faf9387f', songHash: '078ebec5', integratedLufs: -7.6, maxMomentaryLufs: -5.6, bandPower: [[98, 97, 57], [98, 99, 57], [98, 99, 59], [97, 99, 61], [99, 88, 54], [98, 89, 55], [100, 88, 52], [97, 91, 59], [99, 97, 57], [98, 99, 57], [98, 98, 57], [96, 100, 62], [99, 97, 57], [98, 99, 57], [98, 98, 57], [96, 99, 59], [98, 98, 56], [98, 99, 58], [98, 98, 57], [96, 99, 61], [87, 98, 49], [88, 97, 51], [99, 97, 53], [97, 97, 60], [98, 97, 57], [98, 99, 58], [98, 99, 58], [96, 100, 59], [99, 98, 57], [97, 99, 58], [98, 98, 57], [97, 99, 62]] },
     reverbSend: 0.14,
     delaySend: 0.04,
     instruments: {
-      bass: { preset: 'dark-synth-bass' },
-      rhythm: { preset: 'overdriven-rhythm', pan: -0.35 },
-      lead: { preset: 'overdriven-lead', bus: 'wet', pan: 0.35 },
-      kick: { preset: 'synth-kick' },
+      bass: { preset: 'electric-bass-pick', busGain: 1.35 },
+      rhythm: { preset: 'electric-lead', bus: 'wet', pan: -0.35, busGain: 0.181 },
+      lead: { preset: 'electric-lead', bus: 'wet', pan: 0.35, busGain: 0.084 },
+      kick: { preset: 'modal-kick', busGain: 1.22 },
       snare: { preset: 'modal-snare', busGain: 1.36 },
-      hat: { preset: 'closed-hat', pan: 0.15, busGain: 1.11 },
+      hat: { preset: 'modal-hat', bus: 'dry', pan: 0.15, busGain: 0.21 },
       tom: { preset: 'modal-tom', busGain: 1.28 },
-      crash: { preset: 'noise-crash', pan: -0.3 },
+      crash: { preset: 'metal-crash', pan: -0.3, busGain: 2.31 },
     },
     score: {
       bpm: 116,
@@ -33,17 +33,17 @@
       patterns: {
         bassMain: {
           inst: 'bass',
-          vel: 0.25,
+          vel: 0.5,
           play:
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 | ' +
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 | ' +
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 | ' +
             'D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2',
         },
-        bassBridgeSparse: { inst: 'bass', vel: 0.25, play: 'D2:1.5+8 C2:1.5+8 | G1:1.5+8 E2:1.5+8' },
+        bassBridgeSparse: { inst: 'bass', vel: 0.5, play: 'D2:1.5+8 C2:1.5+8 | G1:1.5+8 E2:1.5+8' },
         bassBridgeFull: {
           inst: 'bass',
-          vel: 0.25,
+          vel: 0.5,
           play:
             'D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 | ' +
             'G1:1.5+2 G1:1.5+2 G1:1.5+2 G1:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2',
@@ -85,11 +85,11 @@
           vel: 0.18,
           gate: 0.92,
           play:
-            'A5:3+6 C6:2 D6:2 E6:3+6 | A6:3+4 G6:2 E6:2 D6:3+4 C6:3+4 | ' +
-            'A6:3+4 C7:2 D7:2 E7:3+4 D7:3+4 | C7:2 A6:2 G6:2 A6:2 G6:4 E6:3+4',
+            '[A3,A4]:3+6 [C4,C5]:2 [D4,D5]:2 [E4,E5]:3+6 | [A4,A5]:3+4 [G4,G5]:2 [E4,E5]:2 [D4,D5]:3+4 [C4,C5]:3+4 | ' +
+            '[A4,A5]:3+4 [C5,C6]:2 [D5,D6]:2 [E5,E6]:3+4 [D5,D6]:3+4 | [C5,C6]:2 [A4,A5]:2 [G4,G5]:2 [A4,A5]:2 [G4,G5]:4 [E4,E5]:3+4',
         },
         licksBridge: { inst: 'lead', vel: 0.18, gate: 0.92, play: 'D5:4+8 C5:4+8 | G5:4+8 B5:6+8' },
-        hats8: { inst: 'hat', vel: 0.095, softVel: 0.065, play: 'x.o.x.o.x.o.x.o.' },
+        hats8: { inst: 'hat', vel: 0.19, softVel: 0.13, play: 'x.o.x.o.x.o.x.o.' },
         drumsRock: {
           tracks: [
             { inst: 'kick', vel: 0.48, play: 'x.......x.......' },

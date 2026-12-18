@@ -21,14 +21,14 @@
 
   function makeMutedChugBar(chordText) {
     return [
-      chordText + ':0.95+2@0.20',
-      chordText + ':0.5+2@0.11',
-      chordText + ':0.55+2@0.12',
-      chordText + ':0.95+2@0.19',
-      chordText + ':0.5+2@0.11',
-      chordText + ':0.55+2@0.12',
-      chordText + ':0.95+2@0.19',
-      chordText + ':0.55+2@0.13',
+      chordText + ':1+2@0.20',
+      chordText + ':1+2@0.11',
+      chordText + ':1+2@0.12',
+      chordText + ':1+2@0.19',
+      chordText + ':1+2@0.11',
+      chordText + ':1+2@0.12',
+      chordText + ':1+2@0.19',
+      chordText + ':1+2@0.13',
     ].join(' ');
   }
 
@@ -46,20 +46,19 @@
     title: 'Highway Anthems',
     style: 'Pop-Rock / Classic Rock',
     keyLabel: 'E major',
-    synthesisSummary: 'String-score DSP kernel: sustained bent/vibrato lead + 4x12 cab EQ, accented palm-mute verse chugs, ringing I-V-vi-IV chorus chords, picked Karplus bass, modal rock kit',
-    metrics: { engineHash: 'faf9387f', songHash: '2a27286b', integratedLufs: -8.6, maxMomentaryLufs: -6.1, bandPower: [[88, 99, 61], [91, 99, 60], [94, 100, 61], [89, 100, 63], [78, 83, 55], [80, 92, 56], [78, 83, 56], [87, 89, 57], [78, 83, 56], [80, 91, 56], [78, 83, 54], [88, 90, 61], [78, 83, 56], [80, 92, 55], [78, 83, 56], [88, 90, 62], [89, 100, 64], [91, 99, 60], [94, 100, 59], [88, 99, 61], [89, 100, 60], [92, 99, 60], [94, 100, 60], [89, 100, 64], [83, 97, 48], [74, 96, 48], [89, 99, 59], [89, 99, 64], [89, 99, 63], [92, 100, 60], [94, 100, 58], [88, 100, 61], [89, 100, 59], [92, 100, 60], [94, 100, 59], [88, 100, 64]] },
+    synthesisSummary: 'String-score DSP kernel: sustained bent/vibrato lead + 4x12 cab EQ, accented palm-mute verse chugs, ringing I-V-vi-IV chorus chords, picked electric bass, modal rock kit',
+    metrics: { engineHash: 'faf9387f', songHash: '91dd7a53', integratedLufs: -9.1, maxMomentaryLufs: -7.1, bandPower: [[86, 98, 60], [87, 98, 58], [88, 98, 60], [88, 98, 61], [83, 91, 57], [83, 93, 57], [82, 91, 58], [83, 94, 59], [83, 90, 57], [83, 93, 57], [83, 90, 56], [84, 94, 63], [83, 91, 57], [84, 93, 57], [83, 90, 58], [85, 93, 63], [86, 99, 63], [88, 98, 59], [88, 99, 58], [87, 97, 57], [86, 98, 59], [87, 98, 58], [88, 97, 58], [87, 97, 62], [80, 94, 46], [78, 96, 45], [88, 98, 56], [88, 97, 63], [87, 98, 62], [87, 98, 58], [87, 98, 57], [86, 98, 58], [86, 100, 58], [87, 98, 58], [88, 98, 58], [88, 98, 63]] },
     reverbSend: 0.22,
     delaySend: 0.08,
     instruments: {
-      bass: { preset: 'plucked-bass', busGain: 0.107 },
-      rhythmMuted: { preset: 'palm-muted-rhythm', pan: -0.3, busGain: 0.183 },
-      rhythmOpen: { preset: 'overdriven-rhythm', pan: -0.25, busGain: 0.219 },
-      lead: { preset: 'overdriven-lead', pan: 0.26, busGain: 0.176 },
+      bass: { preset: 'electric-bass-pick', busGain: 0.312 },
+      rhythm: { preset: 'electric-lead', bus: 'wet', pan: -0.25, busGain: 0.137 },
+      lead: { preset: 'electric-lead', pan: 0.26, busGain: 0.078 },
       kick: { preset: 'modal-kick', busGain: 0.877 },
       snare: { preset: 'modal-snare' },
-      hat: { preset: 'closed-hat', pan: 0.25 },
+      hat: { preset: 'modal-hat', bus: 'dry', pan: 0.25, busGain: 0.215 },
       tom: { preset: 'modal-tom', busGain: 0.892 },
-      crash: { preset: 'noise-crash', pan: 0.3 },
+      crash: { preset: 'metal-crash', pan: 0.3, busGain: 3.05 },
     },
     score: {
       bpm: 128,
@@ -83,20 +82,20 @@
           play: [makeBassBar('C#2'), makeBassBar('A1'), makeBassBar('B1'), makeBassBar('B1')].join(' | '),
         },
         gtrVerse: {
-          inst: 'rhythmMuted',
+          inst: 'rhythm',
           strum: 0.006,
           vel: 0.14,
           play: [makeMutedChugBar(E5), makeMutedChugBar(A5), makeMutedChugBar(E5), makeMutedChugBar(B5)].join(' | '),
         },
         gtrChorus: {
-          inst: 'rhythmOpen',
+          inst: 'rhythm',
           strum: 0.012,
           vel: 0.17,
           play: [makeChorusChordBar(E5), makeChorusChordBar(B5), makeChorusChordBar(CS5), makeChorusChordBar(A5)].join(' | '),
         },
-        gtrBridgeWhole: { inst: 'rhythmOpen', strum: 0.014, vel: 0.17, play: CS5 + ':15+16 | ' + A5 + ':15+16 | ' + B5 + ':15+16 | ' + B5 + ':15+16' },
+        gtrBridgeWhole: { inst: 'rhythm', strum: 0.014, vel: 0.17, play: CS5 + ':15+16 | ' + A5 + ':15+16 | ' + B5 + ':15+16 | ' + B5 + ':15+16' },
         gtrBridgeChorus: {
-          inst: 'rhythmOpen',
+          inst: 'rhythm',
           strum: 0.012,
           vel: 0.17,
           play: [makeChorusChordBar(CS5), makeChorusChordBar(A5), makeChorusChordBar(B5), makeChorusChordBar(B5)].join(' | '),
@@ -145,14 +144,14 @@
           tracks: [
             { inst: 'kick', vel: 0.58, play: 'x.......x.x.....' },
             { inst: 'snare', vel: 0.44, play: '....x.......x...' },
-            { inst: 'hat', vel: 0.10, play: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'hat', vel: 0.2, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         drumsChorus: {
           tracks: [
             { inst: 'kick', vel: 0.60, play: 'x.....x.x.....x.' },
             { inst: 'snare', vel: 0.45, play: '....x.......x...' },
-            { inst: 'hat', vel: 0.09, durSec: 0.13, play: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'hat', vel: 0.18, durSec: 0.13, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         rockFill: {

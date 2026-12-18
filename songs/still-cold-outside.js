@@ -1,7 +1,6 @@
 (function (rootScope) {
   'use strict';
 
-  const ORGAN_HARM = [0, 1.0, 0.9, 0.72, 0.34, 0, 0.18, 0, 0.08];
   const BM7 = '[B2,F#3,A3,D4]';
   const EM7 = '[E2,B2,D3,G3,B3]';
   const GMAJ7 = '[G2,D3,F#3,B3]';
@@ -24,21 +23,21 @@
     title: 'Still Cold Outside',
     style: 'Slow Minor Blues',
     keyLabel: 'B minor',
-    synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, warm ringing combo-cab rhythm chords, smoky Hammond organ, icy Rhodes e-piano, filtered Karplus electric bass, modal acoustic drums',
-    metrics: { engineHash: 'faf9387f', songHash: '0a0dcbb5', integratedLufs: -6.8, maxMomentaryLufs: -4.5, bandPower: [[90, 98, 45], [92, 99, 42], [91, 99, 34], [95, 90, 39], [89, 100, 39], [92, 99, 41], [91, 98, 41], [96, 90, 36], [90, 99, 37], [93, 99, 41], [92, 99, 39], [94, 97, 41], [92, 98, 39], [92, 97, 39], [93, 99, 39], [96, 87, 35], [90, 100, 48], [92, 99, 39], [91, 97, 37], [96, 90, 38], [90, 98, 42], [94, 99, 40], [92, 99, 42], [95, 96, 42], [90, 99, 45], [91, 100, 40], [91, 99, 39], [95, 89, 38], [89, 100, 39], [91, 100, 41], [90, 99, 38], [96, 90, 41], [89, 100, 47], [93, 99, 41], [92, 99, 39], [95, 100, 43]] },
+    synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, clean ringing rhythm chords, smoky Hammond organ, concert piano, fingered electric bass, modal acoustic drums',
+    metrics: { engineHash: 'faf9387f', songHash: '6be57c0f', integratedLufs: -7.7, maxMomentaryLufs: -4.5, bandPower: [[92, 90, 44], [95, 90, 45], [93, 95, 46], [99, 81, 37], [91, 91, 44], [93, 94, 46], [94, 91, 43], [99, 80, 34], [96, 91, 45], [96, 91, 44], [96, 93, 43], [96, 89, 43], [93, 89, 44], [95, 92, 43], [94, 92, 44], [100, 75, 31], [91, 89, 47], [94, 93, 49], [94, 90, 38], [99, 81, 35], [96, 88, 45], [96, 92, 46], [96, 92, 44], [97, 89, 45], [93, 90, 48], [95, 92, 48], [93, 95, 47], [99, 81, 35], [91, 89, 44], [94, 92, 48], [93, 93, 44], [97, 81, 38], [96, 91, 51], [96, 92, 48], [96, 93, 43], [97, 92, 50]] },
     reverbSend: 0.34,
     delaySend: 0.14,
     instruments: {
-      bass: { preset: 'plucked-bass' },
-      rhythmGuitar: { preset: 'crunch-rhythm', pan: -0.34 },
-      leadGuitar: { preset: 'singing-lead', pan: 0.18 },
+      bass: { preset: 'electric-bass', busGain: 3.41 },
+      rhythmGuitar: { preset: 'electric-rhythm', pan: -0.34, busGain: 1.38 },
+      leadGuitar: { preset: 'electric-lead', pan: 0.18, busGain: 0.198 },
       organ: { preset: 'tonewheel-organ', pan: -0.2 },
-      epiano: { preset: 'soft-electric-piano', pan: 0.36 },
+      piano: { preset: 'bank-concert-piano', pan: 0.36, busGain: 0.84 },
       kick: { preset: 'modal-kick' },
       snare: { preset: 'modal-snare' },
       tom: { preset: 'modal-tom', pan: 0.22 },
       ride: { preset: 'metal-ride', pan: 0.28 },
-      crash: { preset: 'long-crash', pan: -0.26 },
+      crash: { preset: 'metal-crash', pan: -0.26, busGain: 2.8 },
     },
     score: {
       bpm: 70,
@@ -111,10 +110,10 @@
             GMAJ7_ORG + ':15+16', FS7_ORG + ':15+16', BM7_ORG + ':15+16', FS7_ORG + ':15+16',
           ].join(' | '),
         },
-        epiano12: {
-          inst: 'epiano',
+        piano12: {
+          inst: 'piano',
           strum: 0.012,
-          vel: 0.068,
+          vel: 0.27,
           play: [
             '.8 [D4,F#4,A4]:5+8', '.10 [A4,D5]:4+6', '.8 [D4,F#4,A4]:5+8', '.10 [F#4,A4,C#5]:4+6',
             '.8 [G4,B4,D5]:5+8', '.10 [B4,E5]:4+6', '.8 [D4,F#4,A4]:5+8', '.10 [F#4,A4]:4+6',
@@ -123,6 +122,7 @@
         },
         leadIntro: {
           inst: 'leadGuitar',
+          vibrato: 26,
           vel: 0.20,
           gate: 0.96,
           play:
@@ -141,6 +141,7 @@
         },
         leadVerse: {
           inst: 'leadGuitar',
+          vibrato: 26,
           vel: 0.19,
           gate: 0.96,
           play:
@@ -159,6 +160,7 @@
         },
         leadFinal: {
           inst: 'leadGuitar',
+          vibrato: 26,
           vel: 0.22,
           gate: 0.96,
           play:
@@ -181,7 +183,7 @@
           name: 'hookIntro',
           bars: 12,
           tracks: [
-            'drumsSlow', 'bass12', 'rhythmChords12', 'organPad12', 'epiano12', 'leadIntro',
+            'drumsSlow', 'bass12', 'rhythmChords12', 'organPad12', 'piano12', 'leadIntro',
             { pattern: 'crashHit', fromBar: 0, toBar: 1 },
             { pattern: 'turnFill', fromBar: 11, toBar: 12 },
           ],
@@ -196,7 +198,7 @@
             { pattern: 'rhythmSparse4', fromBar: 0, toBar: 4 },
             { pattern: 'rhythmChords12', fromBar: 4, toBar: 12 },
             { pattern: 'organPad12', fromBar: 4, toBar: 12 },
-            'epiano12', 'leadVerse',
+            'piano12', 'leadVerse',
             { pattern: 'crashHit', fromBar: 4, toBar: 5 },
             { pattern: 'turnFill', fromBar: 11, toBar: 12 },
           ],
@@ -205,7 +207,7 @@
           name: 'chorusFinal',
           bars: 12,
           tracks: [
-            'drumsSlow', 'bass12', 'rhythmChords12', 'organPad12', 'epiano12', 'leadFinal',
+            'drumsSlow', 'bass12', 'rhythmChords12', 'organPad12', 'piano12', 'leadFinal',
             { pattern: 'crashHit', fromBar: 0, toBar: 1 },
             { pattern: 'crashHit', fromBar: 8, toBar: 9 },
             { pattern: 'turnFill', fromBar: 11, toBar: 12 },

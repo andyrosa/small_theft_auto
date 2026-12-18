@@ -11,8 +11,8 @@
     title: 'Red Earth Signal',
     style: 'Acoustic World / Art-Rock',
     keyLabel: 'D Dorian',
-    synthesisSummary: 'Acoustic physical modeling: modal surdo, talking drum, frame drum, woodblock, and rosewood marimba paired with body-filtered Karplus-Strong bass, kora, and strummed acoustic strings',
-    metrics: { engineHash: 'faf9387f', songHash: 'bb5219e8', integratedLufs: -9.5, maxMomentaryLufs: -5.6, bandPower: [[98, 59, 25], [97, 54, 21], [98, 57, 21], [97, 57, 18], [98, 58, 24], [98, 54, 21], [98, 58, 22], [97, 57, 19], [98, 72, 27], [98, 72, 24], [97, 71, 30], [97, 73, 27], [99, 72, 28], [97, 73, 25], [98, 71, 30], [98, 72, 28], [100, 77, 33], [98, 77, 33], [98, 76, 32], [98, 75, 31], [99, 77, 33], [98, 77, 33], [98, 76, 33], [100, 74, 31], [98, 59, 10], [98, 60, 13], [97, 60, 12], [97, 60, 12], [93, 31, 0], [92, 51, 12], [93, 31, 0], [94, 51, 11]] },
+    synthesisSummary: 'Acoustic physical modeling: modal surdo, talking drum, frame drum, woodblock, and rosewood marimba paired with electric bass, kora, and strummed acoustic guitar',
+    metrics: { engineHash: 'faf9387f', songHash: 'd64136a8', integratedLufs: -10.0, maxMomentaryLufs: -6.5, bandPower: [[95, 54, 31], [96, 55, 25], [98, 55, 27], [96, 58, 25], [95, 60, 29], [96, 60, 26], [97, 59, 26], [96, 60, 25], [96, 74, 33], [96, 72, 34], [97, 69, 35], [96, 71, 33], [96, 72, 34], [96, 75, 33], [97, 71, 36], [96, 74, 34], [97, 78, 43], [99, 74, 43], [100, 72, 42], [98, 73, 40], [96, 76, 43], [99, 75, 43], [100, 72, 42], [98, 74, 41], [96, 58, 31], [96, 59, 29], [98, 57, 29], [96, 56, 28], [80, 28, 0], [80, 48, 20], [80, 28, 0], [81, 45, 18]] },
     reverbSend: 0.28,
     delaySend: 0.12,
     instruments: {
@@ -21,10 +21,10 @@
       frameRim: { preset: 'frame-drum' },
       woodblock: { preset: 'wood-block', pan: -0.42 },
       shaker: { preset: 'soft-shaker', pan: 0.38 },
-      stickBass: { preset: 'stick-bass' },
+      bass: { preset: 'electric-bass', busGain: 2.9 },
       marimba: { preset: 'marimba', pan: -0.24 },
-      kora: { preset: 'kora', pan: 0.24 },
-      acousticChord: { preset: 'folk-guitar', pan: -0.16 },
+      kora: { preset: 'kora', pan: 0.24, busGain: 3.61 },
+      acousticChord: { preset: 'acoustic-guitar', pan: -0.16, busGain: 3.91 },
     },
     score: {
       bpm: 104,
@@ -38,7 +38,7 @@
           ],
         },
         introDrone: {
-          inst: 'stickBass',
+          inst: 'bass',
           vel: 0.18,
           play: 'D2:14+16 | D2:14+16',
         },
@@ -68,22 +68,22 @@
           ],
         },
         stickOstinato: {
-          inst: 'stickBass',
+          inst: 'bass',
           vel: 0.30,
           play:
-            'D2:2.4+3@0.34 G2>A2~0.08:1.8+3@0.27 D2:2.3+4@0.31 C2:1.6+2@0.25 A1:2.4+4@0.29 | ' +
-            'C2>D2~0.07:2.4+3@0.34 A2:1.8+3@0.27 F2>G2~0.08:2.3+4@0.31 F2:1.6+2@0.25 E2:2.4+4@0.28 | ' +
-            'G1:2.4+3@0.34 C2>D2~0.08:1.8+3@0.27 G2:2.3+4@0.31 F2:1.6+2@0.25 D2:2.4+4@0.29 | ' +
-            'C2:2.4+3@0.33 F2>G2~0.08:1.8+3@0.27 E2:2.3+4@0.30 C2>D2~0.10:3.2+6@0.34',
+            'D2:2.4+3@0.34 G2/A2:1.8+3@0.27 D2:2.3+4@0.31 C2:1.6+2@0.25 A1:2.4+4@0.29 | ' +
+            'C2/D2:2.4+3@0.34 A2:1.8+3@0.27 F2/G2:2.3+4@0.31 F2:1.6+2@0.25 E2:2.4+4@0.28 | ' +
+            'G1:2.4+3@0.34 C2/D2:1.8+3@0.27 G2:2.3+4@0.31 F2:1.6+2@0.25 D2:2.4+4@0.29 | ' +
+            'C2:2.4+3@0.33 F2/G2:1.8+3@0.27 E2:2.3+4@0.30 C2/D2:3.2+6@0.34',
         },
         stickClimax: {
-          inst: 'stickBass',
+          inst: 'bass',
           vel: 0.32,
           play:
-            'D2:2.4+3@0.36 G2>A2~0.08:1.8+3@0.28 D2:2.3+4@0.32 C2:1.6+2@0.26 A1:2.4+4@0.30 | ' +
-            'G1:2.4+3@0.36 C2>D2~0.08:1.8+3@0.28 G2:2.3+4@0.32 F2:1.6+2@0.26 D2:2.4+4@0.30 | ' +
-            'F1:2.4+3@0.36 B1>C2~0.08:1.8+3@0.28 F2:2.3+4@0.32 E2:1.6+2@0.26 C2:2.4+4@0.30 | ' +
-            'C2:2.4+3@0.35 F2>G2~0.08:1.8+3@0.28 E2:2.3+4@0.31 C2>D2~0.10:3.2+6@0.36',
+            'D2:2.4+3@0.36 G2/A2:1.8+3@0.28 D2:2.3+4@0.32 C2:1.6+2@0.26 A1:2.4+4@0.30 | ' +
+            'G1:2.4+3@0.36 C2/D2:1.8+3@0.28 G2:2.3+4@0.32 F2:1.6+2@0.26 D2:2.4+4@0.30 | ' +
+            'F1:2.4+3@0.36 B1/C2:1.8+3@0.28 F2:2.3+4@0.32 E2:1.6+2@0.26 C2:2.4+4@0.30 | ' +
+            'C2:2.4+3@0.35 F2/G2:1.8+3@0.28 E2:2.3+4@0.31 C2/D2:3.2+6@0.36',
         },
         marimbaPulse: {
           inst: 'marimba',
@@ -96,7 +96,7 @@
         },
         koraVerse: {
           inst: 'kora',
-          vel: 0.18,
+          vel: 0.36,
           gate: 0.94,
           play:
             '.4 A4:4 G4:2 F4:4+6 | .6 E4:4 D4:6 | ' +
@@ -104,7 +104,7 @@
         },
         koraBuild: {
           inst: 'kora',
-          vel: 0.22,
+          vel: 0.44,
           gate: 0.94,
           play:
             'D5:4 C5:2 A4:4 G4:4+6 | F4:4 G4:4 A4:6+8 | ' +
@@ -112,7 +112,7 @@
         },
         koraClimax: {
           inst: 'kora',
-          vel: 0.24,
+          vel: 0.48,
           gate: 0.94,
           play:
             'D5:4 F5:2 E5:4 D5:4 A4:2 | B4:4 D5:4 G5:4 E5:4 | ' +
@@ -120,7 +120,7 @@
         },
         koraOutro: {
           inst: 'kora',
-          vel: 0.15,
+          vel: 0.3,
           gate: 0.94,
           play:
             '.16 | .4 A4:6 G4:4+6 | .16 | .6 D4:8+10',
@@ -128,7 +128,7 @@
         chordsClimax: {
           inst: 'acousticChord',
           strum: 0.022,
-          vel: 0.11,
+          vel: 0.33,
           play:
             DM9 + ':6+6 ' + DM9 + ':3+4 ' + DM9 + ':4+6 | ' +
             G13 + ':6+6 ' + G13 + ':3+4 ' + G13 + ':4+6 | ' +
@@ -138,7 +138,7 @@
         chordsOutro: {
           inst: 'acousticChord',
           strum: 0.024,
-          vel: 0.11,
+          vel: 0.33,
           play: DM9 + ':14+16 | ' + CSUS2 + ':14+16 | ' + DM9 + ':14+16 | ' + DM9 + ':14+16',
         },
       },

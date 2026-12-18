@@ -1,7 +1,6 @@
 (function (rootScope) {
   'use strict';
 
-  const ORGAN_HARM = [0, 1.0, 0.85, 0.65, 0.35, 0, 0.22, 0, 0.14];
   const BASS_MAIN =
     'B1:3+4 D2:2 F#2:2 B2:3+4 A2:2 F#2:2 | ' +
     'E2:3+4 G#2:2 B2:2 G#2:3+4 E2:2 D2:2 | ' +
@@ -24,37 +23,36 @@
     style: 'Roots-Rock Reggae',
     keyLabel: 'B minor',
     synthesisSummary: 'Roots-rock reggae with modal acoustic kick, snare, hardwood rimshot, and resonant dub toms alongside organ, skank guitar, warm bass, and clean lead',
-    metrics: { engineHash: 'faf9387f', songHash: '560c8c2b', integratedLufs: -8.4, maxMomentaryLufs: -3.6, bandPower: [[98, 80, 41], [97, 77, 39], [98, 81, 38], [99, 79, 41], [99, 65, 33], [97, 60, 34], [99, 60, 32], [100, 61, 39], [99, 80, 36], [98, 76, 37], [98, 80, 37], [99, 79, 39], [98, 82, 40], [98, 77, 37], [98, 81, 39], [99, 79, 41], [96, 82, 38], [95, 78, 37], [96, 82, 39], [94, 83, 42], [99, 82, 43], [97, 78, 39], [98, 81, 38], [99, 80, 41]] },
+    metrics: { engineHash: 'faf9387f', songHash: '4c0762c3', integratedLufs: -8.6, maxMomentaryLufs: -5.9, bandPower: [[97, 78, 37], [96, 79, 35], [98, 78, 32], [99, 77, 36], [97, 65, 29], [97, 63, 28], [99, 62, 25], [100, 63, 32], [97, 77, 33], [96, 78, 33], [99, 77, 32], [99, 76, 35], [97, 78, 37], [97, 79, 33], [98, 78, 32], [100, 77, 37], [92, 79, 32], [90, 80, 32], [90, 79, 34], [91, 79, 39], [97, 79, 40], [97, 79, 34], [98, 79, 33], [99, 78, 37]] },
     reverbSend: 0.25,
     delaySend: 0.24,
     instruments: {
-      subBass: { preset: 'sub-808' },
-      warmBass: { preset: 'dark-synth-bass' },
-      skank: { preset: 'bright-pluck', pan: 0.34 },
-      organ: { preset: 'plain-organ', pan: -0.34 },
-      epiano: { preset: 'electric-piano', pan: -0.24 },
-      leadGuitar: { preset: 'mellow-guitar', pan: 0.1 },
-      bluesFill: { preset: 'overdriven-lead', pan: 0.28 },
+      bass: { preset: 'electric-bass', busGain: 2.61 },
+      skank: { preset: 'electric-rhythm', pan: 0.34, busGain: 0.286 },
+      organ: { preset: 'tonewheel-organ', pan: -0.34, busGain: 0.381 },
+      piano: { preset: 'bank-concert-piano', pan: -0.24, busGain: 0.885 },
+      leadGuitar: { preset: 'electric-lead-direct', bus: 'wet', pan: 0.1, busGain: 0.525 },
+      bluesFill: { preset: 'electric-lead', pan: 0.28, busGain: 0.144 },
       horn: { preset: 'fm-horn', pan: -0.26 },
       kick: { preset: 'dub-kick' },
       snare: { preset: 'dub-snare' },
       rim: { preset: 'rim-click', pan: -0.16 },
-      hat: { preset: 'closed-hat', pan: 0.24 },
+      hat: { preset: 'modal-hat', bus: 'dry', pan: 0.24, busGain: 0.214 },
       shaker: { preset: 'shaker', pan: -0.3 },
       tom: { preset: 'dub-tom', pan: 0.25 },
-      crash: { preset: 'noise-crash', pan: -0.26 },
+      crash: { preset: 'metal-crash', pan: -0.26, busGain: 2.7 },
     },
     score: {
       bpm: 92,
       swing: 0.10,
       jitterSeconds: 0.006,
       patterns: {
-        bassMain: { tracks: [{ inst: 'subBass', vel: 0.34, play: BASS_MAIN }, { inst: 'warmBass', vel: 0.22, gate: 0.9, play: BASS_MAIN }] },
-        bassBridge: { tracks: [{ inst: 'subBass', vel: 0.34, play: BASS_BRIDGE }, { inst: 'warmBass', vel: 0.22, gate: 0.9, play: BASS_BRIDGE }] },
+        bassMain: { inst: 'bass', vel: 0.44, gate: 0.9, play: BASS_MAIN },
+        bassBridge: { inst: 'bass', vel: 0.44, gate: 0.9, play: BASS_BRIDGE },
         skankMain: {
           inst: 'skank',
           strum: 0.006,
-          vel: 0.135,
+          vel: 0.27,
           play:
             '.4 [B4,D5,F#5,A5]:0.88+8 [B4,D5,F#5,A5]:0.88+4 | ' +
             '.4 [G#4,B4,D5,E5]:0.88+8 [G#4,B4,D5,E5]:0.88+4 | ' +
@@ -64,17 +62,17 @@
         skankChorus: {
           inst: 'skank',
           strum: 0.006,
-          vel: 0.135,
+          vel: 0.27,
           play:
-            '.4 [B4,D5,F#5,A5]:0.88+8 [B4,D5,F#5,A5]:0.88+1 [B4,D5,F#5,A5]:0.45+3@0.075 | ' +
-            '.4 [G#4,B4,D5,E5]:0.88+8 [G#4,B4,D5,E5]:0.88+1 [G#4,B4,D5,E5]:0.45+3@0.075 | ' +
-            '.4 [G4,B4,D5,F#5]:0.88+8 [G4,B4,D5,F#5]:0.88+1 [G4,B4,D5,F#5]:0.45+3@0.075 | ' +
-            '.4 [F#4,A4,C#5,E5]:0.88+8 [F#4,A4,C#5,E5]:0.88+1 [F#4,A4,C#5,E5]:0.45+3@0.075',
+            '.4 [B4,D5,F#5,A5]:0.88+8 [B4,D5,F#5,A5]:0.88+1 [B4,D5,F#5,A5]:0.45+3@0.15 | ' +
+            '.4 [G#4,B4,D5,E5]:0.88+8 [G#4,B4,D5,E5]:0.88+1 [G#4,B4,D5,E5]:0.45+3@0.15 | ' +
+            '.4 [G4,B4,D5,F#5]:0.88+8 [G4,B4,D5,F#5]:0.88+1 [G4,B4,D5,F#5]:0.45+3@0.15 | ' +
+            '.4 [F#4,A4,C#5,E5]:0.88+8 [F#4,A4,C#5,E5]:0.88+1 [F#4,A4,C#5,E5]:0.45+3@0.15',
         },
         skankBridge: {
           inst: 'skank',
           strum: 0.006,
-          vel: 0.135,
+          vel: 0.27,
           play:
             '.4 [G4,B4,D5,E5]:0.88+8 [G4,B4,D5,E5]:0.88+4 | ' +
             '.4 [F#4,A4,C#5,E5]:0.88+8 [F#4,A4,C#5,E5]:0.88+4 | ' +
@@ -99,14 +97,14 @@
             '.3 [G3,B3,D4,F#4]:0.65+1 [G3,B3,D4,F#4]:0.65+2@0.044 [G3,B3,D4,F#4]:0.65+1 [G3,B3,D4,F#4]:0.65+4 [G3,B3,D4,F#4]:0.65+1 [G3,B3,D4,F#4]:0.65+2@0.044 [G3,B3,D4,F#4]:0.65+1 [G3,B3,D4,F#4]:0.65+1 | ' +
             '.3 [F#3,Bb3,C#4,E4]:0.65+1 [F#3,Bb3,C#4,E4]:0.65+2@0.044 [F#3,Bb3,C#4,E4]:0.65+1 [F#3,Bb3,C#4,E4]:0.65+4 [F#3,Bb3,C#4,E4]:0.65+1 [F#3,Bb3,C#4,E4]:0.65+2@0.044 [F#3,Bb3,C#4,E4]:0.65+1 [F#3,Bb3,C#4,E4]:0.65+1',
         },
-        epianoMain: { inst: 'epiano', vel: 0.036, play: '[B3,D4,F#4,A4]:5+16 | [G#3,B3,D4,E4]:5+16 | [G3,B3,D4,F#4]:5+16 | [F#3,A3,C#4,E4]:5+16' },
-        epianoBridge: { inst: 'epiano', vel: 0.036, play: '[G3,B3,D4,E4]:5+16 | [F#3,A3,C#4,E4]:5+16 | [G3,B3,D4,F#4]:5+16 | [F#3,Bb3,C#4,E4]:5+16' },
+        pianoMain: { inst: 'piano', vel: 0.18, play: '[B3,D4,F#4,A4]:5+16 | [G#3,B3,D4,E4]:5+16 | [G3,B3,D4,F#4]:5+16 | [F#3,A3,C#4,E4]:5+16' },
+        pianoBridge: { inst: 'piano', vel: 0.18, play: '[G3,B3,D4,E4]:5+16 | [F#3,A3,C#4,E4]:5+16 | [G3,B3,D4,F#4]:5+16 | [F#3,Bb3,C#4,E4]:5+16' },
         drumsOneDrop: {
           tracks: [
             { inst: 'kick', vel: 0.56, play: '........x.......' },
             { inst: 'rim', vel: 0.34, play: '........x.......' },
             { inst: 'snare', vel: 0.24, play: '........x.......' },
-            { inst: 'hat', vel: 0.042, accentVel: 0.068, softVel: 0.062, softDurSec: 0.17, play: 'x.X.x.X.x.X.x.o.' },
+            { inst: 'hat', vel: 0.084, accentVel: 0.14, softVel: 0.12, softDurSec: 0.17, play: 'x.X.x.X.x.X.x.o.' },
             { inst: 'shaker', vel: 0.038, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
@@ -132,12 +130,12 @@
         horns: { inst: 'horn', vel: 0.095, play: '[B4,F#4]:3+16 | [E5,B4]:3+16 | [D5,A4]:3+16 | [C#5,G#4]:3+16' },
       },
       sections: [
-        { name: 'hookIntro', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'epianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
+        { name: 'hookIntro', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'pianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
         { name: 'verseA', bars: 4, tracks: ['bassMain', 'skankMain', 'drumsOneDrop', 'leadVerse', { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
         { name: 'verseB', bars: 4, tracks: ['bassMain', 'skankMain', 'bubbleMain', 'drumsOneDrop', 'leadVerse', 'guitarFills', { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
-        { name: 'chorusA', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'epianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
-        { name: 'bridge', bars: 4, tracks: ['bassBridge', 'skankBridge', 'bubbleBridge', 'epianoBridge', { pattern: 'drumsOneDrop', fromBar: 2, toBar: 4 }, 'leadBridge', 'guitarFills', { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
-        { name: 'chorusFinal', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'epianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'leadFinalSub', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
+        { name: 'chorusA', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'pianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
+        { name: 'bridge', bars: 4, tracks: ['bassBridge', 'skankBridge', 'bubbleBridge', 'pianoBridge', { pattern: 'drumsOneDrop', fromBar: 2, toBar: 4 }, 'leadBridge', 'guitarFills', { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
+        { name: 'chorusFinal', bars: 4, tracks: ['bassMain', 'skankChorus', 'bubbleMain', 'pianoMain', 'drumsOneDrop', 'chorusKickAdd', 'leadHook', 'leadFinalSub', 'guitarFills', 'horns', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'dubFill', fromBar: 3, toBar: 4 }] },
       ],
     },
   });

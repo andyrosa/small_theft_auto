@@ -7,13 +7,13 @@
     style: 'Rap / Hip-Hop',
     keyLabel: 'C minor',
     synthesisSummary: 'String-score DSP kernel: G-funk whistle glide lead, Moog bass with 808 sub, swung 16th hats, clap-snare backbeat',
-    metrics: { engineHash: 'faf9387f', songHash: 'e7fdd4e8', integratedLufs: -11.0, maxMomentaryLufs: -5.3, bandPower: [[99, 72, 46], [99, 71, 40], [98, 71, 46], [98, 76, 52], [99, 66, 45], [99, 66, 41], [97, 64, 42], [98, 71, 50], [100, 70, 41], [98, 69, 41], [97, 66, 44], [98, 74, 50], [100, 73, 45], [99, 71, 42], [98, 70, 42], [98, 76, 50], [94, 72, 20], [95, 69, 20], [100, 71, 40], [98, 75, 51], [99, 72, 43], [100, 71, 41], [98, 70, 43], [98, 76, 51]] },
+    metrics: { engineHash: 'faf9387f', songHash: '0fcf25b5', integratedLufs: -11.1, maxMomentaryLufs: -5.4, bandPower: [[99, 81, 47], [99, 81, 42], [98, 82, 47], [99, 82, 53], [100, 74, 46], [99, 74, 42], [98, 75, 44], [99, 76, 51], [100, 80, 43], [99, 79, 42], [98, 80, 45], [99, 81, 51], [100, 81, 45], [100, 81, 43], [98, 81, 44], [99, 82, 52], [94, 82, 23], [95, 81, 23], [100, 82, 41], [98, 81, 52], [99, 81, 44], [100, 81, 42], [98, 81, 44], [98, 83, 52]] },
     reverbSend: 0.22,
     delaySend: 0.20,
     instruments: {
       sub808: { preset: 'sub-808' },
       moogBass: { preset: 'synth-bass' },
-      rhodes: { preset: 'electric-piano', pan: -0.18 },
+      piano: { preset: 'bank-concert-piano', pan: -0.18, busGain: 1.63 },
       whistle: { preset: 'whistle', pan: 0.2 },
       kick: { preset: 'synth-kick' },
       snare: { preset: 'synth-snare' },
@@ -62,24 +62,24 @@
             },
           ],
         },
-        rhodesFull: {
-          inst: 'rhodes',
+        pianoFull: {
+          inst: 'piano',
           strum: 0.01,
-          vel: 0.09,
+          vel: 0.27,
           play:
             '[D#3,G3,Bb3,D4]:6+10 [D#3,G3,Bb3,D4]:4+6 | [D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | ' +
             '[D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | [F3,B3,D4,Bb4]:6+10 [F3,B3,D4,Bb4]:4+6',
         },
-        rhodesVerse: {
-          inst: 'rhodes',
+        pianoVerse: {
+          inst: 'piano',
           strum: 0.01,
-          vel: 0.09,
+          vel: 0.27,
           play: '[D#3,G3,Bb3,D4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [F3,B3,D4,Bb4]:6+16',
         },
-        rhodesBridge: {
-          inst: 'rhodes',
+        pianoBridge: {
+          inst: 'piano',
           strum: 0.01,
-          vel: 0.09,
+          vel: 0.27,
           play:
             '[D3,G3,Bb3,D4]:6+10 [D3,G3,Bb3,D4]:4+6 | [D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | ' +
             '[D3,F3,G#3,C4]:6+10 [D3,F3,G#3,C4]:4+6 | [F3,B3,D4,Bb4]:6+10 [F3,B3,D4,Bb4]:4+6',
@@ -112,12 +112,12 @@
         },
       },
       sections: [
-        { name: 'hookIntro', bars: 4, tracks: ['bassMain', 'rhodesFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
-        { name: 'verseA', bars: 4, tracks: ['bassMain', 'rhodesVerse', 'drumsVerse', 'hats16', 'glideVerse', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
-        { name: 'verseB', bars: 4, tracks: ['bassMain', 'rhodesFull', 'drumsVerse', 'hats16', 'glideVerse', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
-        { name: 'chorusA', bars: 4, tracks: ['bassMain', 'rhodesFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
-        { name: 'bridge', bars: 4, tracks: [{ pattern: 'bassBridgeSparse', fromBar: 0, toBar: 2 }, { pattern: 'bassBridgeFull', fromBar: 2, toBar: 4 }, 'rhodesBridge', { pattern: 'drumsVerse', fromBar: 2, toBar: 4 }, 'hats16', 'glideBridge', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
-        { name: 'chorusFinal', bars: 4, tracks: ['bassMain', 'rhodesFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'hookIntro', bars: 4, tracks: ['bassMain', 'pianoFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'verseA', bars: 4, tracks: ['bassMain', 'pianoVerse', 'drumsVerse', 'hats16', 'glideVerse', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'verseB', bars: 4, tracks: ['bassMain', 'pianoFull', 'drumsVerse', 'hats16', 'glideVerse', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'chorusA', bars: 4, tracks: ['bassMain', 'pianoFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'bridge', bars: 4, tracks: [{ pattern: 'bassBridgeSparse', fromBar: 0, toBar: 2 }, { pattern: 'bassBridgeFull', fromBar: 2, toBar: 4 }, 'pianoBridge', { pattern: 'drumsVerse', fromBar: 2, toBar: 4 }, 'hats16', 'glideBridge', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
+        { name: 'chorusFinal', bars: 4, tracks: ['bassMain', 'pianoFull', 'drumsVerse', 'chorusKickAdd', 'hats16', 'glideMain', { pattern: 'rapFill', fromBar: 3, toBar: 4 }] },
       ],
     },
   });

@@ -12,19 +12,18 @@
     style: 'Alt-Rock / Pop-Punk',
     keyLabel: 'D major',
     synthesisSummary: 'String-score DSP kernel: palm-muted verse eighths, open power-chord chorus over skate beat, half-time bridge, octave hook',
-    metrics: { engineHash: 'faf9387f', songHash: '6ff3421e', integratedLufs: -7.2, maxMomentaryLufs: -4.8, bandPower: [[97, 98, 64], [95, 99, 64], [97, 99, 63], [97, 99, 65], [96, 85, 53], [97, 91, 54], [96, 84, 53], [98, 90, 55], [96, 85, 51], [97, 90, 55], [96, 85, 52], [98, 90, 56], [96, 85, 51], [97, 91, 54], [96, 85, 51], [98, 90, 54], [97, 85, 51], [97, 91, 56], [96, 84, 53], [98, 90, 58], [97, 98, 64], [96, 99, 64], [97, 99, 63], [96, 99, 64], [97, 98, 64], [95, 99, 65], [97, 99, 63], [96, 99, 65], [98, 93, 53], [96, 98, 52], [96, 98, 52], [96, 97, 53], [98, 94, 51], [97, 98, 52], [95, 98, 63], [97, 99, 66], [96, 100, 63], [96, 100, 64], [96, 100, 63], [97, 99, 64], [96, 100, 63], [97, 100, 64], [96, 100, 63], [98, 100, 65]] },
+    metrics: { engineHash: 'faf9387f', songHash: 'cbee9990', integratedLufs: -7.0, maxMomentaryLufs: -5.3, bandPower: [[98, 99, 60], [97, 99, 58], [97, 99, 58], [98, 99, 60], [99, 91, 54], [97, 94, 54], [98, 89, 55], [98, 94, 56], [99, 90, 52], [97, 94, 56], [98, 90, 52], [98, 94, 57], [99, 90, 52], [98, 95, 54], [97, 90, 53], [98, 94, 55], [100, 90, 52], [98, 94, 56], [98, 90, 55], [98, 93, 59], [99, 99, 59], [97, 99, 56], [96, 100, 59], [98, 99, 55], [98, 99, 60], [97, 99, 59], [96, 99, 59], [98, 99, 59], [94, 95, 53], [94, 96, 52], [89, 97, 53], [92, 97, 52], [91, 96, 51], [93, 96, 51], [97, 99, 57], [97, 98, 61], [99, 98, 59], [97, 100, 58], [97, 99, 58], [98, 99, 57], [98, 99, 60], [97, 99, 58], [97, 100, 58], [99, 99, 60]] },
     reverbSend: 0.16,
     delaySend: 0.08,
     instruments: {
-      bass: { preset: 'dark-synth-bass' },
-      rhythmMuted: { preset: 'palm-muted-rhythm', pan: -0.32 },
-      rhythmOpen: { preset: 'overdriven-rhythm', pan: -0.24 },
-      lead: { preset: 'overdriven-lead', pan: 0.3, busGain: 0.319 },
-      kick: { preset: 'synth-kick', busGain: 0.807 },
+      bass: { preset: 'electric-bass-pick', busGain: 1.53 },
+      rhythm: { preset: 'electric-lead', bus: 'wet', pan: -0.24, busGain: 0.182 },
+      lead: { preset: 'electric-lead', pan: 0.3, busGain: 0.118 },
+      kick: { preset: 'modal-kick', busGain: 1.03 },
       snare: { preset: 'modal-snare', busGain: 1.27 },
-      hat: { preset: 'closed-hat', bus: 'wet', pan: 0.25, busGain: 1.26 },
+      hat: { preset: 'modal-hat', pan: 0.25, busGain: 0.252 },
       tom: { preset: 'modal-tom', busGain: 1.23 },
-      crash: { preset: 'noise-crash', pan: 0.3 },
+      crash: { preset: 'metal-crash', pan: 0.3, busGain: 2.41 },
     },
     score: {
       bpm: 158,
@@ -33,17 +32,17 @@
       patterns: {
         bassMain: {
           inst: 'bass',
-          vel: 0.24,
+          vel: 0.48,
           play:
             'D2:1.65+2 D2:1.65+2 D2:1.65+2 D2:1.65+2 D2:1.65+2 D2:1.65+2 D2:1.65+2 D2:1.65+2 | ' +
             'A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 | ' +
             'B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 | ' +
             'G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2',
         },
-        bassBridgeHalf: { inst: 'bass', vel: 0.24, play: 'B1:7+8 B1:7+8 | G1:7+8 G1:7+8 | D2:7+8 D2:7+8 | A1:7+8 A1:7+8' },
+        bassBridgeHalf: { inst: 'bass', vel: 0.48, play: 'B1:7+8 B1:7+8 | G1:7+8 G1:7+8 | D2:7+8 D2:7+8 | A1:7+8 A1:7+8' },
         bassBridge8: {
           inst: 'bass',
-          vel: 0.24,
+          vel: 0.48,
           play:
             'B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 B1:1.65+2 | ' +
             'G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 G1:1.65+2 | ' +
@@ -51,22 +50,22 @@
             'A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2 A1:1.65+2',
         },
         gtrMuted: {
-          inst: 'rhythmMuted',
+          inst: 'rhythm',
           vel: 0.14,
           play:
-            (D5 + ':0.55+2 ').repeat(8).trim() + ' | ' + (A5 + ':0.55+2 ').repeat(8).trim() + ' | ' +
-            (B5 + ':0.55+2 ').repeat(8).trim() + ' | ' + (G5 + ':0.55+2 ').repeat(8).trim(),
+            (D5 + ':1+2 ').repeat(8).trim() + ' | ' + (A5 + ':1+2 ').repeat(8).trim() + ' | ' +
+            (B5 + ':1+2 ').repeat(8).trim() + ' | ' + (G5 + ':1+2 ').repeat(8).trim(),
         },
         gtrOpen: {
-          inst: 'rhythmOpen',
+          inst: 'rhythm',
           vel: 0.16,
           play:
             (D5 + ':1.8+2 ').repeat(8).trim() + ' | ' + (A5 + ':1.8+2 ').repeat(8).trim() + ' | ' +
             (B5 + ':1.8+2 ').repeat(8).trim() + ' | ' + (G5 + ':1.8+2 ').repeat(8).trim(),
         },
-        gtrBridgeWhole: { inst: 'rhythmOpen', strum: 0.01, vel: 0.14, play: B5 + ':15+16 | ' + G5 + ':15+16 | ' + D5 + ':15+16 | ' + A5 + ':15+16' },
+        gtrBridgeWhole: { inst: 'rhythm', strum: 0.01, vel: 0.14, play: B5 + ':15+16 | ' + G5 + ':15+16 | ' + D5 + ':15+16 | ' + A5 + ':15+16' },
         gtrBridgeOpen: {
-          inst: 'rhythmOpen',
+          inst: 'rhythm',
           vel: 0.16,
           play:
             (B5 + ':1.8+2 ').repeat(8).trim() + ' | ' + (G5 + ':1.8+2 ').repeat(8).trim() + ' | ' +
@@ -80,21 +79,21 @@
           tracks: [
             { inst: 'kick', vel: 0.44, play: 'x...x...x...x...' },
             { inst: 'snare', vel: 0.26, durSec: 0.12, play: '..x...x...x...x.' },
-            { inst: 'hat', vel: 0.06, play: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'hat', vel: 0.12, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         drumsPunk: {
           tracks: [
             { inst: 'kick', vel: 0.44, play: 'x.....x.x.....x.' },
             { inst: 'snare', vel: 0.29, play: '....x.......x...' },
-            { inst: 'hat', vel: 0.07, play: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'hat', vel: 0.14, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         drumsHalf: {
           tracks: [
             { inst: 'kick', vel: 0.44, play: 'x.........x.....' },
             { inst: 'snare', vel: 0.30, durSec: 0.20, play: '........x.......' },
-            { inst: 'hat', vel: 0.06, play: 'x...x...x...x...' },
+            { inst: 'hat', vel: 0.12, play: 'x...x...x...x...' },
           ],
         },
         buildRoll: {

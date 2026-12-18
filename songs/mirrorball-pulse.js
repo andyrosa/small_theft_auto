@@ -28,11 +28,11 @@
 
   function makePianoBar(chordText) {
     return [
-      chordText + ':1.8+3@0.12',
-      chordText + ':1.5+3@0.09',
-      chordText + ':1.8+4@0.11',
-      chordText + ':1.4+2@0.08',
-      chordText + ':1.7+4@0.11',
+      chordText + ':1.8+3@0.36',
+      chordText + ':1.5+3@0.27',
+      chordText + ':1.8+4@0.33',
+      chordText + ':1.4+2@0.24',
+      chordText + ':1.7+4@0.33',
     ].join(' ');
   }
 
@@ -58,22 +58,22 @@
     title: 'Mirrorball Pulse',
     style: 'Dance-Pop / Disco-Pop',
     keyLabel: 'B minor',
-    synthesisSummary: 'String-score DSP kernel: four-on-the-floor kick, octave disco bass, Chic-style funk rhythm guitar, acoustic Karplus piano stabs, clean Stratocaster lead',
-    metrics: { engineHash: 'faf9387f', songHash: '3ce74591', integratedLufs: -10.9, maxMomentaryLufs: -8.8, bandPower: [[97, 87, 57], [100, 86, 56], [99, 88, 53], [99, 86, 61], [98, 83, 51], [99, 80, 53], [100, 82, 53], [100, 79, 59], [98, 86, 54], [99, 83, 56], [100, 84, 53], [99, 82, 61], [98, 88, 56], [100, 86, 54], [99, 87, 56], [99, 86, 56], [98, 89, 55], [100, 86, 54], [99, 87, 53], [98, 86, 62], [88, 81, 52], [87, 82, 52], [100, 81, 56], [99, 80, 62], [98, 89, 58], [100, 86, 55], [99, 88, 54], [99, 86, 55], [98, 88, 54], [99, 86, 56], [99, 87, 54], [99, 86, 62]] },
+    synthesisSummary: 'String-score DSP kernel: four-on-the-floor kick, octave electric bass, Chic-style funk rhythm guitar, concert piano stabs, clean electric lead guitar',
+    metrics: { engineHash: 'faf9387f', songHash: 'a73c1a79', integratedLufs: -10.8, maxMomentaryLufs: -9.0, bandPower: [[96, 89, 52], [98, 88, 51], [97, 89, 49], [100, 88, 55], [97, 80, 49], [97, 80, 51], [98, 81, 52], [100, 79, 55], [97, 87, 46], [98, 85, 51], [98, 86, 48], [100, 85, 55], [97, 90, 51], [97, 87, 49], [97, 89, 51], [100, 88, 50], [97, 90, 50], [97, 88, 49], [98, 89, 49], [99, 88, 55], [84, 86, 40], [87, 86, 41], [98, 87, 52], [100, 87, 56], [97, 89, 51], [98, 88, 49], [97, 90, 50], [99, 87, 50], [97, 89, 49], [97, 88, 51], [97, 90, 50], [100, 88, 56]] },
     reverbSend: 0.26,
     delaySend: 0.18,
     instruments: {
-      funkGuitar: { preset: 'bright-pluck', bus: 'pump', pan: 0.22 },
-      bass: { preset: 'synth-bass' },
-      piano: { preset: 'electric-piano', pan: -0.18, busGain: 0.848 },
-      lead: { preset: 'mellow-guitar', bus: 'delay', pan: -0.12, busGain: 1.9 },
+      funkGuitar: { preset: 'electric-rhythm', bus: 'pump', pan: 0.22, busGain: 0.617 },
+      bass: { preset: 'electric-bass', busGain: 2.25 },
+      piano: { preset: 'bank-concert-piano', pan: -0.18, busGain: 0.868 },
+      lead: { preset: 'electric-lead-direct', pan: -0.12, busGain: 1.08 },
       bell: { preset: 'fm-chime', bus: 'wet', pan: 0.2, busGain: 1.34 },
-      kick: { preset: 'synth-kick' },
-      snare: { preset: 'synth-snare' },
+      kick: { preset: 'modal-kick', busGain: 1.23 },
+      snare: { preset: 'modal-snare', busGain: 1.22 },
       clap: { preset: 'clap', pan: 0.1 },
       openHat: { preset: 'open-hat', pan: 0.22 },
       shaker: { preset: 'shaker', bus: 'dry', pan: -0.25, busGain: 0.881 },
-      crash: { preset: 'noise-crash', pan: -0.3 },
+      crash: { preset: 'metal-crash', pan: -0.3, busGain: 2.31 },
     },
     score: {
       bpm: 120,
@@ -102,16 +102,16 @@
             'E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+1 B1:0.8+1@0.15 | ' +
             'F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+1 C#2:0.8+1@0.15',
         },
-        pianoFull: { inst: 'piano', strum: 0.008, vel: 0.10, play: PIANO_MAIN },
+        pianoFull: { inst: 'piano', strum: 0.008, vel: 0.30, play: PIANO_MAIN },
         pianoVerse: {
           inst: 'piano',
           strum: 0.008,
-          vel: 0.10,
+          vel: 0.30,
           play:
-            '[B3,D4,F#4,A4]:1.8+10@0.11 [B3,D4,F#4,A4]:1.6+6@0.09 | [G3,B3,D4,F#4]:1.8+10@0.11 [G3,B3,D4,F#4]:1.6+6@0.09 | ' +
-            '[E3,B3,D4,F#4]:1.8+10@0.11 [E3,B3,D4,F#4]:1.6+6@0.09 | [F#3,A3,C#4,E4]:1.8+10@0.11 [F#3,A3,C#4,E4]:1.6+6@0.09',
+            '[B3,D4,F#4,A4]:1.8+10@0.33 [B3,D4,F#4,A4]:1.6+6@0.27 | [G3,B3,D4,F#4]:1.8+10@0.33 [G3,B3,D4,F#4]:1.6+6@0.27 | ' +
+            '[E3,B3,D4,F#4]:1.8+10@0.33 [E3,B3,D4,F#4]:1.6+6@0.27 | [F#3,A3,C#4,E4]:1.8+10@0.33 [F#3,A3,C#4,E4]:1.6+6@0.27',
         },
-        pianoBridge: { inst: 'piano', strum: 0.008, vel: 0.10, play: PIANO_BRIDGE },
+        pianoBridge: { inst: 'piano', strum: 0.008, vel: 0.30, play: PIANO_BRIDGE },
         leadMain: {
           inst: 'lead',
           vel: 0.22,

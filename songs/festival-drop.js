@@ -17,7 +17,7 @@
     style: 'EDM / Progressive House',
     keyLabel: 'F# minor',
     synthesisSummary: 'String-score DSP kernel: piano breakdown, snare-roll build with noise riser, sidechain-pumped supersaw drop',
-    metrics: { engineHash: 'faf9387f', songHash: '2bc5bf1b', integratedLufs: -11.1, maxMomentaryLufs: -8.5, bandPower: [[98, 94, 59], [100, 92, 56], [99, 93, 57], [100, 94, 63], [95, 87, 24], [92, 83, 26], [97, 86, 19], [96, 86, 20], [96, 86, 28], [93, 83, 30], [98, 86, 27], [96, 84, 28], [99, 81, 43], [100, 84, 57], [99, 83, 64], [100, 79, 68], [99, 94, 63], [100, 92, 56], [98, 96, 58], [99, 94, 57], [99, 92, 57], [100, 93, 58], [98, 95, 57], [99, 92, 64], [93, 88, 37], [94, 85, 37], [96, 89, 38], [96, 89, 63], [99, 93, 63], [99, 95, 56], [98, 93, 57], [100, 93, 56], [99, 94, 58], [100, 93, 55], [98, 96, 59], [100, 93, 66]] },
+    metrics: { engineHash: 'faf9387f', songHash: 'bbea7053', integratedLufs: -11.2, maxMomentaryLufs: -8.5, bandPower: [[98, 94, 58], [100, 92, 56], [99, 93, 57], [100, 94, 63], [94, 90, 22], [90, 85, 15], [97, 85, 24], [95, 89, 18], [96, 86, 28], [92, 84, 25], [98, 87, 29], [96, 89, 27], [99, 81, 42], [100, 84, 56], [99, 83, 64], [100, 79, 68], [99, 94, 61], [100, 92, 56], [98, 96, 58], [99, 94, 57], [99, 92, 57], [100, 93, 58], [98, 95, 57], [99, 92, 64], [92, 89, 38], [92, 87, 37], [96, 89, 39], [95, 89, 62], [99, 93, 62], [99, 95, 56], [98, 93, 57], [100, 93, 56], [99, 94, 58], [100, 93, 55], [98, 96, 59], [100, 93, 66]] },
     reverbSend: 0.36,
     delaySend: 0.24,
     instruments: {
@@ -25,8 +25,8 @@
       softPad: { preset: 'string-pad', busGain: 1.57 },
       bass: { preset: 'synth-bass' },
       subPadBass: { preset: 'dark-synth-bass', bus: 'wet' },
-      piano: { preset: 'electric-piano', pan: -0.15, busGain: 0.921 },
-      pluck: { preset: 'bright-pluck', bus: 'delay', pan: -0.15 },
+      piano: { preset: 'bank-concert-piano', pan: -0.15, busGain: 0.742 },
+      guitar: { preset: 'electric-lead-direct', pan: -0.15, busGain: 0.464 },
       lead: { preset: 'supersaw', bus: 'delay', pan: -0.1 },
       bell: { preset: 'fm-chime', pan: 0.2, busGain: 1.41 },
       riser: { preset: 'noise-riser' },
@@ -34,7 +34,7 @@
       snare: { preset: 'synth-snare' },
       clap: { preset: 'clap' },
       hat: { preset: 'open-hat', pan: 0.24 },
-      crash: { preset: 'noise-crash', pan: 0.3 },
+      crash: { preset: 'metal-crash', pan: 0.3, busGain: 3.24 },
     },
     score: {
       bpm: 128,
@@ -59,7 +59,7 @@
         pianoMain: {
           inst: 'piano',
           strum: 0.008,
-          vel: 0.05,
+          vel: 0.25,
           play:
             FSM + ':5+6 ' + FSM + ':5+4 ' + FSM + ':5+6 | ' + DM + ':5+6 ' + DM + ':5+4 ' + DM + ':5+6 | ' +
             AM + ':5+6 ' + AM + ':5+4 ' + AM + ':5+6 | ' + EM + ':5+6 ' + EM + ':5+4 ' + EM + ':5+6',
@@ -67,14 +67,14 @@
         pianoBridge: {
           inst: 'piano',
           strum: 0.008,
-          vel: 0.05,
+          vel: 0.25,
           play:
             BM + ':5+6 ' + BM + ':5+4 ' + BM + ':5+6 | ' + DM + ':5+6 ' + DM + ':5+4 ' + DM + ':5+6 | ' +
             CSM + ':5+6 ' + CSM + ':5+4 ' + CSM + ':5+6 | ' + CS7 + ':5+6 ' + CS7 + ':5+4 ' + CS7 + ':5+6',
         },
         leadDrop: { inst: 'lead', vel: 0.115, gate: 0.94, play: 'A5:3 C#6:3 E6:4 C#6:2 B5:4 | A5:3 C#6:3 D6:4 C#6:2 A5:4 | C#6:3 E6:3 F#6:4 E6:2 C#6:4 | B5:4 G#5:4 A5:4 B5:4' },
         bellFinal: { inst: 'bell', vel: 0.05, gate: 0.9, play: 'A6:3 C#7:3 E7:4 C#7:2 B6:4 | A6:3 C#7:3 D7:4 C#7:2 A6:4 | C#7:3 E7:3 F#7:4 E7:2 C#7:4 | B6:4 G#6:4 A6:4 B6:4' },
-        pluckVerse: { inst: 'pluck', vel: 0.10, play: 'F#5:4+8 A5:4+8 | D5:4+8 F#5:4+8 | A5:4+8 C#6:4+8 | B5:4+8 G#5:4+8' },
+        guitarVerse: { inst: 'guitar', vel: 0.10, play: 'F#5:4+8 A5:4+8 | D5:4+8 F#5:4+8 | A5:4+8 C#6:4+8 | B5:4+8 G#5:4+8' },
         leadBridge: { inst: 'lead', vel: 0.07, play: 'D6:6+8 C#6:6+8 | A5:6+8 D6:6+8 | C#6:6+8 E6:6+8 | F6:6+8 G#6:6+8' },
         drumsDrop: {
           tracks: [
@@ -103,8 +103,8 @@
       },
       sections: [
         { name: 'hookIntro', bars: 4, tracks: ['dropPadMain', 'bassDrop', 'drumsDrop', 'leadDrop', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'edmFill', fromBar: 3, toBar: 4 }] },
-        { name: 'verseA', bars: 8, tracks: ['softPadMain', 'bassSubMain', 'pianoMain', 'pluckVerse', { pattern: 'drumsVerseLight', fromBar: 4, toBar: 8 }] },
-        { name: 'verseB', bars: 4, tracks: ['softPadMain', 'bassDrop', 'buildRoll', 'riser4Bar', 'pluckVerse'] },
+        { name: 'verseA', bars: 8, tracks: ['softPadMain', 'bassSubMain', 'pianoMain', 'guitarVerse', { pattern: 'drumsVerseLight', fromBar: 4, toBar: 8 }] },
+        { name: 'verseB', bars: 4, tracks: ['softPadMain', 'bassDrop', 'buildRoll', 'riser4Bar', 'guitarVerse'] },
         { name: 'chorusA', bars: 8, tracks: ['dropPadMain', 'bassDrop', 'drumsDrop', 'leadDrop', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'edmFill', fromBar: 7, toBar: 8 }] },
         { name: 'bridge', bars: 4, tracks: ['softPadBridge', 'bassSubBridge', 'pianoBridge', 'leadBridge', { pattern: 'riser2Bar', fromBar: 2, toBar: 4 }, { pattern: 'edmFill', fromBar: 3, toBar: 4 }] },
         { name: 'chorusFinal', bars: 8, tracks: ['dropPadMain', 'bassDrop', 'drumsDrop', 'leadDrop', 'bellFinal', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'edmFill', fromBar: 7, toBar: 8 }] },
