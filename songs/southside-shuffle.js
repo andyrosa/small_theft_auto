@@ -17,7 +17,7 @@
     style: 'Chicago Blues Shuffle',
     keyLabel: 'E7',
     synthesisSummary: 'String-score DSP kernel: 116 BPM 12-bar E7 shuffle, combo-cab electric rhythm guitar, stretched sustained-bend lead guitar with blooming vibrato, soft-clipped Karplus electric bass, warm Hammond organ, mellowed piano, modal acoustic drums',
-    metrics: { engineHash: 'b8962171', songHash: 'bed26378', integratedLufs: -8.0, maxMomentaryLufs: -5.3, bandPower: [[89, 91, 49], [88, 92, 44], [89, 92, 46], [90, 90, 45], [87, 92, 45], [85, 92, 47], [89, 92, 44], [86, 92, 44], [86, 91, 48], [83, 92, 46], [91, 92, 45], [88, 92, 48], [75, 98, 43], [73, 96, 36], [76, 97, 35], [76, 95, 38], [86, 99, 52], [85, 97, 45], [89, 96, 45], [86, 91, 46], [84, 99, 46], [83, 98, 46], [90, 95, 43], [87, 99, 46], [88, 98, 50], [87, 100, 45], [89, 92, 45], [89, 90, 45], [86, 99, 45], [83, 99, 46], [89, 92, 44], [86, 92, 46], [84, 99, 53], [82, 100, 46], [88, 99, 44], [87, 100, 47]] },
+    metrics: { engineHash: 'faf9387f', songHash: '12cadc16', integratedLufs: -7.9, maxMomentaryLufs: -5.3, bandPower: [[89, 91, 49], [88, 92, 42], [89, 92, 45], [90, 90, 43], [87, 91, 43], [88, 91, 45], [89, 92, 42], [88, 91, 42], [86, 90, 47], [86, 90, 44], [92, 91, 44], [90, 91, 47], [76, 98, 43], [76, 96, 35], [76, 97, 35], [79, 95, 38], [86, 100, 51], [87, 99, 42], [88, 97, 44], [88, 91, 45], [84, 100, 44], [85, 98, 45], [91, 95, 41], [89, 100, 44], [87, 99, 49], [87, 100, 42], [88, 92, 45], [90, 90, 44], [86, 99, 42], [86, 99, 44], [88, 91, 42], [88, 91, 45], [84, 99, 52], [84, 100, 44], [89, 100, 44], [89, 99, 45]] },
     reverbSend: 0.24,
     delaySend: 0.08,
     instruments: {
@@ -40,30 +40,30 @@
       patterns: {
         drumsShuffle: {
           tracks: [
-            { inst: 'kick', vel: 0.48, softVel: 0.28, grid: 'x.......x....... | x.......x.....o.' },
-            { inst: 'snare', vel: 0.30, ghostVel: 0.075, ghostDurSec: 0.09, grid: '....x.g.....x.g. | ....x.g.....x.g.' },
-            { inst: 'ride', vel: 0.095, durSec: 0.28, softVel: 0.065, softDurSec: 0.16, grid: 'x...x.o.x...x.o. | x...x.o.x...x.o.' },
+            { inst: 'kick', vel: 0.48, softVel: 0.28, play: 'x.......x....... | x.......x.....o.' },
+            { inst: 'snare', vel: 0.30, ghostVel: 0.075, ghostDurSec: 0.09, play: '....x.g.....x.g. | ....x.g.....x.g.' },
+            { inst: 'ride', vel: 0.095, durSec: 0.28, softVel: 0.065, softDurSec: 0.16, play: 'x...x.o.x...x.o. | x...x.o.x...x.o.' },
           ],
         },
         drumsStopTime: {
           tracks: [
-            { inst: 'kick', vel: 0.48, grid: 'x...............' },
-            { inst: 'snare', vel: 0.30, grid: 'x...............' },
-            { inst: 'ride', vel: 0.095, durSec: 0.28, grid: 'x...............' },
+            { inst: 'kick', vel: 0.48, play: 'x...............' },
+            { inst: 'snare', vel: 0.30, play: 'x...............' },
+            { inst: 'ride', vel: 0.095, durSec: 0.28, play: 'x...............' },
           ],
         },
         turnFill: {
           tracks: [
-            { inst: 'snare', vel: 0.28, durSec: 0.15, softVel: 0.24, softDurSec: 0.13, grid: '............x.o.' },
-            { inst: 'tom', vel: 0.26, durSec: 0.18, grid: '..............x.' },
-            { inst: 'kick', vel: 0.38, durSec: 0.18, grid: '...............x' },
+            { inst: 'snare', vel: 0.28, durSec: 0.15, softVel: 0.24, softDurSec: 0.13, play: '............x.o.' },
+            { inst: 'tom', vel: 0.26, durSec: 0.18, play: '..............x.' },
+            { inst: 'kick', vel: 0.38, durSec: 0.18, play: '...............x' },
           ],
         },
-        crashHit: { inst: 'crash', vel: 0.12, grid: 'x...............' },
+        crashHit: { inst: 'crash', vel: 0.12, play: 'x...............' },
         bassWalk12: {
           inst: 'bass',
           vel: 0.34,
-          notes:
+          play:
             'E2:3.4+4@0.42 G#2:3.4+4 B2:3.4+4 C#3:3.4+2 C#3:1.5+2@0.24 | ' +
             'A2:3.4+4@0.42 C#3:3.4+4 E3:3.4+4 F#3:3.4+2 F#3:1.5+2@0.24 | ' +
             'E2:3.4+4@0.42 G#2:3.4+4 B2:3.4+4 C#3:3.4+2 C#3:1.5+2@0.24 | ' +
@@ -80,23 +80,23 @@
         bassStop4: {
           inst: 'bass',
           vel: 0.42,
-          notes: 'E2:3.4+16 | A2:3.4+16 | E2:3.4+16 | D3:3.4+16',
+          play: 'E2:3.4+16 | A2:3.4+16 | E2:3.4+16 | D3:3.4+16',
         },
         boogie12: {
           inst: 'rhythmGuitar',
           strum: 0.006,
-          notes: [BOOGIE_E, BOOGIE_A, BOOGIE_E, BOOGIE_E, BOOGIE_A, BOOGIE_A, BOOGIE_E, BOOGIE_E, BOOGIE_B, BOOGIE_A, TURN_10, TURN_11].join(' | '),
+          play: [BOOGIE_E, BOOGIE_A, BOOGIE_E, BOOGIE_E, BOOGIE_A, BOOGIE_A, BOOGIE_E, BOOGIE_E, BOOGIE_B, BOOGIE_A, TURN_10, TURN_11].join(' | '),
         },
         boogieStop4: {
           inst: 'rhythmGuitar',
           strum: 0.006,
           vel: 0.125,
-          notes: '[E2,B2]:2+16 | [A2,E3]:2+16 | [E2,B2]:2+16 | [E2,B2]:2+16',
+          play: '[E2,B2]:2+16 | [A2,E3]:2+16 | [E2,B2]:2+16 | [E2,B2]:2+16',
         },
         pianoComp12: {
           inst: 'piano',
           strum: 0.005,
-          notes: [
+          play: [
             'G3/G#3:2.2+4@0.075 ' + E7 + ':1.8+2@0.068 ' + E7 + ':1.1+6@0.044 ' + E7 + ':1.8+2@0.068 ' + E7 + ':1.1+2@0.044',
             'C4/C#4:2.2+4@0.075 ' + A7 + ':1.8+2@0.068 ' + A7 + ':1.1+6@0.044 ' + A7 + ':1.8+2@0.068 ' + A7 + ':1.1+2@0.044',
             'G3/G#3:2.2+4@0.075 ' + E7 + ':1.8+2@0.068 ' + E7 + ':1.1+6@0.044 ' + E7 + ':1.8+2@0.068 ' + E7 + ':1.1+2@0.044',
@@ -115,13 +115,13 @@
           inst: 'piano',
           strum: 0.005,
           vel: 0.068,
-          notes: E7 + ':1.8+16 | ' + A7 + ':1.8+16 | ' + E7 + ':1.8+16 | ' + E7 + ':1.8+16',
+          play: E7 + ':1.8+16 | ' + A7 + ':1.8+16 | ' + E7 + ':1.8+16 | ' + E7 + ':1.8+16',
         },
         organHead: {
           inst: 'organ',
           vel: 0.19,
           gate: 0.94,
-          notes:
+          play:
             'G4/G#4:4 .2 B4:2 D5/E5:4 .2 D5:2 | ' +
             'C5/C#5:4 .2 B4:2 A4:4 .2 G4:2 | ' +
             'G4/G#4:6 .2 E4:6 .2 | ' +
@@ -139,7 +139,7 @@
           inst: 'leadGuitar',
           vel: 0.21,
           gate: 0.96,
-          notes:
+          play:
             '.4 G4>A4~0.20:2 B4:2 D5>E5~0.28:8 | ' +
             '.4 C5>C#5~0.24:6 A4:6 | ' +
             '.4 G4>G#4~0.22:4 B4>D5~0.28:8 | ' +
@@ -156,7 +156,7 @@
           inst: 'organ',
           vel: 0.16,
           gate: 0.94,
-          notes:
+          play:
             '.14 E4:2 | .14 E4:2 | .16 | .16 | .16 | .16 | ' +
             '.12 G4/G#4:4 | .2 B4:4 .2 D5/E5:6 .2 | ' +
             '.16 | .16 | .6 G4/G#4:4 .2 E4:4 | .16',
@@ -165,7 +165,7 @@
           inst: 'leadGuitar',
           vel: 0.21,
           gate: 0.96,
-          notes:
+          play:
             'D5>E5~0.30:6 .2 G5>A5~0.34:8 | ' +
             'G5>G#5~0.26:6 E5:4 C5>C#5~0.24:6 | .16 | .16 | ' +
             'G5>A5~0.34:10 .2 E5:4 | ' +
@@ -179,7 +179,7 @@
           inst: 'organ',
           vel: 0.19,
           gate: 0.94,
-          notes:
+          play:
             '.16 | .16 | ' +
             'D5/E5:4 .2 D5:2 B4:4 .2 G4/G#4:2 | ' +
             '.4 B4:4 .2 D5/E5:6 | ' +

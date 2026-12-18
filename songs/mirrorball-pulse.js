@@ -59,7 +59,7 @@
     style: 'Dance-Pop / Disco-Pop',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: four-on-the-floor kick, octave disco bass, Chic-style funk rhythm guitar, acoustic Karplus piano stabs, clean Stratocaster lead',
-    metrics: { engineHash: 'b8962171', songHash: '8a018e40', integratedLufs: -11.1, maxMomentaryLufs: -9.4, bandPower: [[97, 83, 59], [99, 82, 59], [99, 86, 57], [99, 85, 62], [98, 76, 54], [99, 79, 55], [100, 76, 56], [99, 78, 60], [98, 81, 54], [99, 82, 57], [100, 81, 55], [99, 83, 61], [98, 84, 58], [100, 83, 57], [99, 86, 59], [99, 84, 58], [98, 84, 58], [99, 83, 57], [99, 86, 57], [98, 84, 63], [85, 83, 53], [86, 83, 50], [99, 82, 56], [99, 83, 62], [98, 85, 60], [99, 84, 57], [99, 86, 58], [98, 85, 58], [98, 84, 56], [99, 83, 58], [99, 86, 58], [99, 85, 63]] },
+    metrics: { engineHash: 'faf9387f', songHash: '3ce74591', integratedLufs: -10.9, maxMomentaryLufs: -8.8, bandPower: [[97, 87, 57], [100, 86, 56], [99, 88, 53], [99, 86, 61], [98, 83, 51], [99, 80, 53], [100, 82, 53], [100, 79, 59], [98, 86, 54], [99, 83, 56], [100, 84, 53], [99, 82, 61], [98, 88, 56], [100, 86, 54], [99, 87, 56], [99, 86, 56], [98, 89, 55], [100, 86, 54], [99, 87, 53], [98, 86, 62], [88, 81, 52], [87, 82, 52], [100, 81, 56], [99, 80, 62], [98, 89, 58], [100, 86, 55], [99, 88, 54], [99, 86, 55], [98, 88, 54], [99, 86, 56], [99, 87, 54], [99, 86, 62]] },
     reverbSend: 0.26,
     delaySend: 0.18,
     instruments: {
@@ -80,43 +80,43 @@
       swing: 0,
       jitterSeconds: 0.003,
       patterns: {
-        funkMain: { inst: 'funkGuitar', strum: 0.009, vel: 0.11, notes: FUNK_MAIN },
-        funkSoft: { inst: 'funkGuitar', strum: 0.009, vel: 0.09, notes: FUNK_SOFT },
-        funkBridge: { inst: 'funkGuitar', strum: 0.009, vel: 0.11, notes: FUNK_BRIDGE },
+        funkMain: { inst: 'funkGuitar', strum: 0.009, vel: 0.11, play: FUNK_MAIN },
+        funkSoft: { inst: 'funkGuitar', strum: 0.009, vel: 0.09, play: FUNK_SOFT },
+        funkBridge: { inst: 'funkGuitar', strum: 0.009, vel: 0.11, play: FUNK_BRIDGE },
         bassFull: {
           inst: 'bass',
           vel: 0.24,
-          notes:
+          play:
             'B1:1.4+2 B2:1.4+2 B1:1.4+2 B2:1.4+2 B1:1.4+2 B2:1.4+2 B1:1.4+2 B2:1.4+1 F#2:0.8+1@0.15 | ' +
             'G1:1.4+2 G2:1.4+2 G1:1.4+2 G2:1.4+2 G1:1.4+2 G2:1.4+2 G1:1.4+2 G2:1.4+1 D2:0.8+1@0.15 | ' +
             'E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+1 B1:0.8+1@0.15 | ' +
             'F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+1 C#2:0.8+1@0.15',
         },
-        bassBridgeSparse: { inst: 'bass', vel: 0.24, notes: 'D2:1.4+8 D2:1.4+8 | A1:1.4+8 A1:1.4+8 | E1:1.4+8 E1:1.4+8 | F#1:1.4+8 F#1:1.4+8' },
+        bassBridgeSparse: { inst: 'bass', vel: 0.24, play: 'D2:1.4+8 D2:1.4+8 | A1:1.4+8 A1:1.4+8 | E1:1.4+8 E1:1.4+8 | F#1:1.4+8 F#1:1.4+8' },
         bassBridgeFull: {
           inst: 'bass',
           vel: 0.24,
-          notes:
+          play:
             'D2:1.4+2 D3:1.4+2 D2:1.4+2 D3:1.4+2 D2:1.4+2 D3:1.4+2 D2:1.4+2 D3:1.4+1 A2:0.8+1@0.15 | ' +
             'A1:1.4+2 A2:1.4+2 A1:1.4+2 A2:1.4+2 A1:1.4+2 A2:1.4+2 A1:1.4+2 A2:1.4+1 E2:0.8+1@0.15 | ' +
             'E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+2 E1:1.4+2 E2:1.4+1 B1:0.8+1@0.15 | ' +
             'F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+2 F#1:1.4+2 F#2:1.4+1 C#2:0.8+1@0.15',
         },
-        pianoFull: { inst: 'piano', strum: 0.008, vel: 0.10, notes: PIANO_MAIN },
+        pianoFull: { inst: 'piano', strum: 0.008, vel: 0.10, play: PIANO_MAIN },
         pianoVerse: {
           inst: 'piano',
           strum: 0.008,
           vel: 0.10,
-          notes:
+          play:
             '[B3,D4,F#4,A4]:1.8+10@0.11 [B3,D4,F#4,A4]:1.6+6@0.09 | [G3,B3,D4,F#4]:1.8+10@0.11 [G3,B3,D4,F#4]:1.6+6@0.09 | ' +
             '[E3,B3,D4,F#4]:1.8+10@0.11 [E3,B3,D4,F#4]:1.6+6@0.09 | [F#3,A3,C#4,E4]:1.8+10@0.11 [F#3,A3,C#4,E4]:1.6+6@0.09',
         },
-        pianoBridge: { inst: 'piano', strum: 0.008, vel: 0.10, notes: PIANO_BRIDGE },
+        pianoBridge: { inst: 'piano', strum: 0.008, vel: 0.10, play: PIANO_BRIDGE },
         leadMain: {
           inst: 'lead',
           vel: 0.22,
           gate: 0.92,
-          notes:
+          play:
             'F#4:3@0.24 A4:3@0.21 B4:4@0.25 A4:2@0.19 F#4:4@0.22 | ' +
             'G4:3@0.24 F#4:3@0.21 D4:4@0.20 F#4:4+6@0.24 | ' +
             'E4:3@0.23 G4:3@0.21 B4:4@0.25 A4:2@0.20 G4:4@0.22 | ' +
@@ -126,32 +126,32 @@
           inst: 'lead',
           vel: 0.20,
           gate: 0.92,
-          notes: 'D4:3+6@0.20 F#4:4+10@0.22 | E4:3+6@0.20 G4:4+10@0.22 | D4:3+6@0.20 F#4:4+10@0.22 | C#4:4+8@0.20 E4:4+8@0.22',
+          play: 'D4:3+6@0.20 F#4:4+10@0.22 | E4:3+6@0.20 G4:4+10@0.22 | D4:3+6@0.20 F#4:4+10@0.22 | C#4:4+8@0.20 E4:4+8@0.22',
         },
         leadBridge: {
           inst: 'lead',
           vel: 0.22,
           gate: 0.92,
-          notes: 'A4:6+8@0.23 B4:6+8@0.24 | C#5:6+8@0.24 B4:6+8@0.22 | B4:6+8@0.23 D5:6+8@0.25 | C#5:6+8@0.24 E5:6+8@0.25',
+          play: 'A4:6+8@0.23 B4:6+8@0.24 | C#5:6+8@0.24 B4:6+8@0.22 | B4:6+8@0.23 D5:6+8@0.25 | C#5:6+8@0.24 E5:6+8@0.25',
         },
-        bellFinal: { inst: 'bell', vel: 0.04, gate: 0.94, notes: 'F#6:3 A6:3 B6:4 A6:2 F#6:4 | G6:3 F#6:3 D6:4 F#6:4+6 | E6:3 G6:3 B6:4 A6:2 G6:4 | F#6:4 E6:4 D6:4 E6:4' },
+        bellFinal: { inst: 'bell', vel: 0.04, gate: 0.94, play: 'F#6:3 A6:3 B6:4 A6:2 F#6:4 | G6:3 F#6:3 D6:4 F#6:4+6 | E6:3 G6:3 B6:4 A6:2 G6:4 | F#6:4 E6:4 D6:4 E6:4' },
         drumsDisco: {
           tracks: [
-            { inst: 'kick', vel: 0.46, duck: { bus: 'pump', depth: 0.65, release: 0.375 }, grid: 'x...x...x...x...' },
-            { inst: 'snare', vel: 0.22, grid: '....x.......x...' },
-            { inst: 'clap', vel: 0.14, grid: '....x.......x...' },
-            { inst: 'openHat', vel: 0.10, grid: '..x...x...x...x.' },
-            { inst: 'shaker', vel: 0.035, grid: '.x.x.x.x.x.x.x.x' },
+            { inst: 'kick', vel: 0.46, duck: { bus: 'pump', depth: 0.65, release: 0.375 }, play: 'x...x...x...x...' },
+            { inst: 'snare', vel: 0.22, play: '....x.......x...' },
+            { inst: 'clap', vel: 0.14, play: '....x.......x...' },
+            { inst: 'openHat', vel: 0.10, play: '..x...x...x...x.' },
+            { inst: 'shaker', vel: 0.035, play: '.x.x.x.x.x.x.x.x' },
           ],
         },
         hatsShakerOnly: {
           tracks: [
-            { inst: 'openHat', vel: 0.10, grid: '..x...x...x...x.' },
-            { inst: 'shaker', vel: 0.035, grid: '.x.x.x.x.x.x.x.x' },
+            { inst: 'openHat', vel: 0.10, play: '..x...x...x...x.' },
+            { inst: 'shaker', vel: 0.035, play: '.x.x.x.x.x.x.x.x' },
           ],
         },
-        funkFill: { inst: 'snare', vel: 0.23, softVel: 0.15, accentVel: 0.28, grid: '............ooxX' },
-        crashHit: { inst: 'crash', vel: 0.08, grid: 'x...............' },
+        funkFill: { inst: 'snare', vel: 0.23, softVel: 0.15, accentVel: 0.28, play: '............ooxX' },
+        crashHit: { inst: 'crash', vel: 0.08, play: 'x...............' },
       },
       sections: [
         { name: 'hookIntro', bars: 4, tracks: ['funkMain', 'bassFull', 'pianoFull', 'drumsDisco', 'leadMain', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'funkFill', fromBar: 3, toBar: 4 }] },

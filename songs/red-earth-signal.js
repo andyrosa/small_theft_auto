@@ -12,7 +12,7 @@
     style: 'Acoustic World / Art-Rock',
     keyLabel: 'D Dorian',
     synthesisSummary: 'Acoustic physical modeling: modal surdo, talking drum, frame drum, woodblock, and rosewood marimba paired with body-filtered Karplus-Strong bass, kora, and strummed acoustic strings',
-    metrics: { engineHash: 'b8962171', songHash: '0018bdb7', integratedLufs: -9.5, maxMomentaryLufs: -5.6, bandPower: [[98, 59, 25], [97, 54, 21], [98, 57, 21], [97, 57, 18], [98, 58, 24], [98, 54, 21], [98, 58, 22], [97, 57, 19], [98, 72, 27], [98, 72, 24], [97, 71, 30], [97, 73, 27], [99, 72, 28], [97, 73, 25], [98, 71, 30], [98, 72, 28], [100, 77, 33], [98, 77, 33], [98, 76, 32], [98, 75, 31], [99, 77, 33], [98, 77, 33], [98, 76, 33], [100, 74, 31], [98, 59, 10], [98, 60, 13], [97, 60, 12], [97, 60, 12], [93, 31, 0], [92, 51, 12], [93, 31, 0], [94, 51, 11]] },
+    metrics: { engineHash: 'faf9387f', songHash: 'bb5219e8', integratedLufs: -9.5, maxMomentaryLufs: -5.6, bandPower: [[98, 59, 25], [97, 54, 21], [98, 57, 21], [97, 57, 18], [98, 58, 24], [98, 54, 21], [98, 58, 22], [97, 57, 19], [98, 72, 27], [98, 72, 24], [97, 71, 30], [97, 73, 27], [99, 72, 28], [97, 73, 25], [98, 71, 30], [98, 72, 28], [100, 77, 33], [98, 77, 33], [98, 76, 32], [98, 75, 31], [99, 77, 33], [98, 77, 33], [98, 76, 33], [100, 74, 31], [98, 59, 10], [98, 60, 13], [97, 60, 12], [97, 60, 12], [93, 31, 0], [92, 51, 12], [93, 31, 0], [94, 51, 11]] },
     reverbSend: 0.28,
     delaySend: 0.12,
     instruments: {
@@ -33,44 +33,44 @@
       patterns: {
         introPerc: {
           tracks: [
-            { inst: 'surdo', vel: 0.32, softVel: 0.20, grid: 'x.....o...x.....' },
-            { inst: 'shaker', vel: 0.04, softVel: 0.02, grid: '..o...o...o...o.' },
+            { inst: 'surdo', vel: 0.32, softVel: 0.20, play: 'x.....o...x.....' },
+            { inst: 'shaker', vel: 0.04, softVel: 0.02, play: '..o...o...o...o.' },
           ],
         },
         introDrone: {
           inst: 'stickBass',
           vel: 0.18,
-          notes: 'D2:14+16 | D2:14+16',
+          play: 'D2:14+16 | D2:14+16',
         },
         versePerc: {
           tracks: [
-            { inst: 'surdo', vel: 0.46, softVel: 0.28, grid: 'x.....o...x..o..' },
-            { inst: 'shaker', vel: 0.06, softVel: 0.03, grid: 'o.x.o.x.o.x.o.x.' },
-            { inst: 'woodblock', vel: 0.14, softVel: 0.08, grid: '...x......o..x..' },
+            { inst: 'surdo', vel: 0.46, softVel: 0.28, play: 'x.....o...x..o..' },
+            { inst: 'shaker', vel: 0.06, softVel: 0.03, play: 'o.x.o.x.o.x.o.x.' },
+            { inst: 'woodblock', vel: 0.14, softVel: 0.08, play: '...x......o..x..' },
           ],
         },
         buildPerc: {
           tracks: [
-            { inst: 'surdo', vel: 0.56, softVel: 0.34, grid: 'x.....o...x..o..' },
-            { inst: 'talkingDrum', vel: 0.36, softVel: 0.22, grid: '..o..x....o..x..' },
-            { inst: 'frameRim', vel: 0.38, grid: '........X.......' },
-            { inst: 'shaker', vel: 0.08, softVel: 0.04, grid: 'o.x.o.x.o.x.o.x.' },
-            { inst: 'woodblock', vel: 0.16, softVel: 0.09, grid: '...x......o..x..' },
+            { inst: 'surdo', vel: 0.56, softVel: 0.34, play: 'x.....o...x..o..' },
+            { inst: 'talkingDrum', vel: 0.36, softVel: 0.22, play: '..o..x....o..x..' },
+            { inst: 'frameRim', vel: 0.38, play: '........X.......' },
+            { inst: 'shaker', vel: 0.08, softVel: 0.04, play: 'o.x.o.x.o.x.o.x.' },
+            { inst: 'woodblock', vel: 0.16, softVel: 0.09, play: '...x......o..x..' },
           ],
         },
         climaxPerc: {
           tracks: [
-            { inst: 'surdo', vel: 0.54, softVel: 0.33, grid: 'X.....x...X..x..' },
-            { inst: 'talkingDrum', vel: 0.34, softVel: 0.20, grid: '..o..x..o.x..x..' },
-            { inst: 'frameRim', vel: 0.42, softVel: 0.27, grid: '....x.......X...' },
-            { inst: 'shaker', vel: 0.09, softVel: 0.04, grid: 'x.x.x.x.x.x.x.x.' },
-            { inst: 'woodblock', vel: 0.16, softVel: 0.09, grid: '...x..o...x..o..' },
+            { inst: 'surdo', vel: 0.54, softVel: 0.33, play: 'X.....x...X..x..' },
+            { inst: 'talkingDrum', vel: 0.34, softVel: 0.20, play: '..o..x..o.x..x..' },
+            { inst: 'frameRim', vel: 0.42, softVel: 0.27, play: '....x.......X...' },
+            { inst: 'shaker', vel: 0.09, softVel: 0.04, play: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'woodblock', vel: 0.16, softVel: 0.09, play: '...x..o...x..o..' },
           ],
         },
         stickOstinato: {
           inst: 'stickBass',
           vel: 0.30,
-          notes:
+          play:
             'D2:2.4+3@0.34 G2>A2~0.08:1.8+3@0.27 D2:2.3+4@0.31 C2:1.6+2@0.25 A1:2.4+4@0.29 | ' +
             'C2>D2~0.07:2.4+3@0.34 A2:1.8+3@0.27 F2>G2~0.08:2.3+4@0.31 F2:1.6+2@0.25 E2:2.4+4@0.28 | ' +
             'G1:2.4+3@0.34 C2>D2~0.08:1.8+3@0.27 G2:2.3+4@0.31 F2:1.6+2@0.25 D2:2.4+4@0.29 | ' +
@@ -79,7 +79,7 @@
         stickClimax: {
           inst: 'stickBass',
           vel: 0.32,
-          notes:
+          play:
             'D2:2.4+3@0.36 G2>A2~0.08:1.8+3@0.28 D2:2.3+4@0.32 C2:1.6+2@0.26 A1:2.4+4@0.30 | ' +
             'G1:2.4+3@0.36 C2>D2~0.08:1.8+3@0.28 G2:2.3+4@0.32 F2:1.6+2@0.26 D2:2.4+4@0.30 | ' +
             'F1:2.4+3@0.36 B1>C2~0.08:1.8+3@0.28 F2:2.3+4@0.32 E2:1.6+2@0.26 C2:2.4+4@0.30 | ' +
@@ -88,7 +88,7 @@
         marimbaPulse: {
           inst: 'marimba',
           vel: 0.19,
-          notes:
+          play:
             'D4:2+3 F4:2+3 A4:2+4 G4:2+6 | ' +
             'D4:2+3 E4:2+3 G4:2+4 F4:2+6 | ' +
             'G3:2+3 B3:2+3 D4:2+4 C4:2+6 | ' +
@@ -98,7 +98,7 @@
           inst: 'kora',
           vel: 0.18,
           gate: 0.94,
-          notes:
+          play:
             '.4 A4:4 G4:2 F4:4+6 | .6 E4:4 D4:6 | ' +
             '.4 C5:4 B4:2 A4:4+6 | .8 G4:4 A4:4',
         },
@@ -106,7 +106,7 @@
           inst: 'kora',
           vel: 0.22,
           gate: 0.94,
-          notes:
+          play:
             'D5:4 C5:2 A4:4 G4:4+6 | F4:4 G4:4 A4:6+8 | ' +
             'B4:4 A4:2 G4:4 E4:4+6 | D4:6 F4:2 A4:6+8',
         },
@@ -114,7 +114,7 @@
           inst: 'kora',
           vel: 0.24,
           gate: 0.94,
-          notes:
+          play:
             'D5:4 F5:2 E5:4 D5:4 A4:2 | B4:4 D5:4 G5:4 E5:4 | ' +
             'A5:4 G5:2 F5:4 E5:4 C5:2 | C5:4 D5:4 E5:6+8',
         },
@@ -122,14 +122,14 @@
           inst: 'kora',
           vel: 0.15,
           gate: 0.94,
-          notes:
+          play:
             '.16 | .4 A4:6 G4:4+6 | .16 | .6 D4:8+10',
         },
         chordsClimax: {
           inst: 'acousticChord',
           strum: 0.022,
           vel: 0.11,
-          notes:
+          play:
             DM9 + ':6+6 ' + DM9 + ':3+4 ' + DM9 + ':4+6 | ' +
             G13 + ':6+6 ' + G13 + ':3+4 ' + G13 + ':4+6 | ' +
             FMAJ7 + ':6+6 ' + FMAJ7 + ':3+4 ' + FMAJ7 + ':4+6 | ' +
@@ -139,7 +139,7 @@
           inst: 'acousticChord',
           strum: 0.024,
           vel: 0.11,
-          notes: DM9 + ':14+16 | ' + CSUS2 + ':14+16 | ' + DM9 + ':14+16 | ' + DM9 + ':14+16',
+          play: DM9 + ':14+16 | ' + CSUS2 + ':14+16 | ' + DM9 + ':14+16 | ' + DM9 + ':14+16',
         },
       },
       sections: [

@@ -47,7 +47,7 @@
     style: 'Pop-Rock / Classic Rock',
     keyLabel: 'E major',
     synthesisSummary: 'String-score DSP kernel: sustained bent/vibrato lead + 4x12 cab EQ, accented palm-mute verse chugs, ringing I-V-vi-IV chorus chords, picked Karplus bass, modal rock kit',
-    metrics: { engineHash: 'b8962171', songHash: 'bc4af5a8', integratedLufs: -10.1, maxMomentaryLufs: -7.5, bandPower: [[84, 99, 69], [86, 100, 68], [86, 100, 69], [87, 99, 71], [82, 82, 62], [82, 91, 62], [82, 82, 63], [80, 90, 64], [82, 82, 63], [82, 91, 63], [82, 82, 61], [83, 91, 68], [82, 82, 62], [82, 91, 62], [82, 82, 63], [83, 91, 68], [86, 99, 71], [86, 99, 69], [86, 99, 67], [86, 99, 69], [86, 99, 67], [87, 100, 69], [86, 100, 67], [87, 99, 71], [78, 95, 56], [70, 92, 55], [86, 99, 67], [87, 98, 71], [86, 99, 70], [86, 99, 68], [86, 100, 66], [87, 99, 69], [85, 99, 67], [86, 99, 68], [86, 100, 67], [88, 99, 72]] },
+    metrics: { engineHash: 'faf9387f', songHash: '2a27286b', integratedLufs: -8.6, maxMomentaryLufs: -6.1, bandPower: [[88, 99, 61], [91, 99, 60], [94, 100, 61], [89, 100, 63], [78, 83, 55], [80, 92, 56], [78, 83, 56], [87, 89, 57], [78, 83, 56], [80, 91, 56], [78, 83, 54], [88, 90, 61], [78, 83, 56], [80, 92, 55], [78, 83, 56], [88, 90, 62], [89, 100, 64], [91, 99, 60], [94, 100, 59], [88, 99, 61], [89, 100, 60], [92, 99, 60], [94, 100, 60], [89, 100, 64], [83, 97, 48], [74, 96, 48], [89, 99, 59], [89, 99, 64], [89, 99, 63], [92, 100, 60], [94, 100, 58], [88, 100, 61], [89, 100, 59], [92, 100, 60], [94, 100, 59], [88, 100, 64]] },
     reverbSend: 0.22,
     delaySend: 0.08,
     instruments: {
@@ -69,44 +69,44 @@
         bassChorus: {
           inst: 'bass',
           vel: 0.24,
-          notes: [makeBassBar('E2'), makeBassBar('B1'), makeBassBar('C#2'), makeBassBar('A1')].join(' | '),
+          play: [makeBassBar('E2'), makeBassBar('B1'), makeBassBar('C#2'), makeBassBar('A1')].join(' | '),
         },
         bassVerse: {
           inst: 'bass',
           vel: 0.24,
-          notes: [makeBassBar('E2'), makeBassBar('A1'), makeBassBar('E2'), makeBassBar('B1')].join(' | '),
+          play: [makeBassBar('E2'), makeBassBar('A1'), makeBassBar('E2'), makeBassBar('B1')].join(' | '),
         },
-        bassBridgeWhole: { inst: 'bass', vel: 0.25, notes: 'C#2:14+16 | A1:14+16 | B1:14+16 | B1:14+16' },
+        bassBridgeWhole: { inst: 'bass', vel: 0.25, play: 'C#2:14+16 | A1:14+16 | B1:14+16 | B1:14+16' },
         bassBridge8: {
           inst: 'bass',
           vel: 0.24,
-          notes: [makeBassBar('C#2'), makeBassBar('A1'), makeBassBar('B1'), makeBassBar('B1')].join(' | '),
+          play: [makeBassBar('C#2'), makeBassBar('A1'), makeBassBar('B1'), makeBassBar('B1')].join(' | '),
         },
         gtrVerse: {
           inst: 'rhythmMuted',
           strum: 0.006,
           vel: 0.14,
-          notes: [makeMutedChugBar(E5), makeMutedChugBar(A5), makeMutedChugBar(E5), makeMutedChugBar(B5)].join(' | '),
+          play: [makeMutedChugBar(E5), makeMutedChugBar(A5), makeMutedChugBar(E5), makeMutedChugBar(B5)].join(' | '),
         },
         gtrChorus: {
           inst: 'rhythmOpen',
           strum: 0.012,
           vel: 0.17,
-          notes: [makeChorusChordBar(E5), makeChorusChordBar(B5), makeChorusChordBar(CS5), makeChorusChordBar(A5)].join(' | '),
+          play: [makeChorusChordBar(E5), makeChorusChordBar(B5), makeChorusChordBar(CS5), makeChorusChordBar(A5)].join(' | '),
         },
-        gtrBridgeWhole: { inst: 'rhythmOpen', strum: 0.014, vel: 0.17, notes: CS5 + ':15+16 | ' + A5 + ':15+16 | ' + B5 + ':15+16 | ' + B5 + ':15+16' },
+        gtrBridgeWhole: { inst: 'rhythmOpen', strum: 0.014, vel: 0.17, play: CS5 + ':15+16 | ' + A5 + ':15+16 | ' + B5 + ':15+16 | ' + B5 + ':15+16' },
         gtrBridgeChorus: {
           inst: 'rhythmOpen',
           strum: 0.012,
           vel: 0.17,
-          notes: [makeChorusChordBar(CS5), makeChorusChordBar(A5), makeChorusChordBar(B5), makeChorusChordBar(B5)].join(' | '),
+          play: [makeChorusChordBar(CS5), makeChorusChordBar(A5), makeChorusChordBar(B5), makeChorusChordBar(B5)].join(' | '),
         },
         leadMain: {
           inst: 'lead',
           strum: 0.009,
           vel: 0.19,
           gate: 0.94,
-          notes:
+          play:
             '[B4,E5]:3.6+4@0.20 [B4,D#5]:1.8+2@0.16 [G#4,C#5]:3.6+4@0.19 [G#4,B4]:4.2+6@0.18 | ' +
             '[G#4,C#5]:3.6+4@0.19 [B4,E5]:3.6+4@0.20 [B4,D#5]:6.2+8@0.21 | ' +
             '[C#5,F#5]:3.6+4@0.21 [B4,E5]:1.8+2@0.16 [B4,D#5]:3.6+4@0.19 [G#4,C#5]:4.2+6@0.18 | ' +
@@ -117,7 +117,7 @@
           strum: 0.009,
           vel: 0.11,
           gate: 0.94,
-          notes:
+          play:
             '[B5,E6]:3.6+4@0.11 [B5,D#6]:1.8+2@0.09 [G#5,C#6]:3.6+4@0.11 [G#5,B5]:4.2+6@0.10 | ' +
             '[G#5,C#6]:3.6+4@0.11 [B5,E6]:3.6+4@0.11 [B5,D#6]:6.2+8@0.12 | ' +
             '[C#6,F#6]:3.6+4@0.12 [B5,E6]:1.8+2@0.09 [B5,D#6]:3.6+4@0.11 [G#5,C#6]:4.2+6@0.10 | ' +
@@ -128,14 +128,14 @@
           strum: 0.009,
           vel: 0.19,
           gate: 0.94,
-          notes: '.16 | [G#4,C#5]:3.8+8@0.19 [F#4,B4]:5.6+8@0.18 | .16 | [B4,D#5]:3.8+8@0.19 [B4,E5]:5.8+8@0.20',
+          play: '.16 | [G#4,C#5]:3.8+8@0.19 [F#4,B4]:5.6+8@0.18 | .16 | [B4,D#5]:3.8+8@0.19 [B4,E5]:5.8+8@0.20',
         },
         leadBridge: {
           inst: 'lead',
           strum: 0.009,
           vel: 0.20,
           gate: 0.94,
-          notes:
+          play:
             '[E5,G#5]:5.8+8@0.20 [D#5,F#5]:5.8+8@0.19 | ' +
             '[B4,E5]:5.8+8@0.20 [E5,A5]:5.8+8@0.21 | ' +
             '[C#5,F#5]:5.8+8@0.20 [F#5,B5]:5.8+8@0.21 | ' +
@@ -143,27 +143,27 @@
         },
         drumsVerse: {
           tracks: [
-            { inst: 'kick', vel: 0.58, grid: 'x.......x.x.....' },
-            { inst: 'snare', vel: 0.44, grid: '....x.......x...' },
-            { inst: 'hat', vel: 0.10, grid: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'kick', vel: 0.58, play: 'x.......x.x.....' },
+            { inst: 'snare', vel: 0.44, play: '....x.......x...' },
+            { inst: 'hat', vel: 0.10, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         drumsChorus: {
           tracks: [
-            { inst: 'kick', vel: 0.60, grid: 'x.....x.x.....x.' },
-            { inst: 'snare', vel: 0.45, grid: '....x.......x...' },
-            { inst: 'hat', vel: 0.09, durSec: 0.13, grid: 'x.x.x.x.x.x.x.x.' },
+            { inst: 'kick', vel: 0.60, play: 'x.....x.x.....x.' },
+            { inst: 'snare', vel: 0.45, play: '....x.......x...' },
+            { inst: 'hat', vel: 0.09, durSec: 0.13, play: 'x.x.x.x.x.x.x.x.' },
           ],
         },
         rockFill: {
           tracks: [
-            { inst: 'tom', vel: 0.43, pan: -0.35, grid: '............x...' },
-            { inst: 'tom', vel: 0.43, pan: 0, grid: '.............x..' },
-            { inst: 'tom', vel: 0.38, pan: 0.35, grid: '..............x.' },
-            { inst: 'snare', vel: 0.46, softVel: 0.35, grid: '..............ox' },
+            { inst: 'tom', vel: 0.43, pan: -0.35, play: '............x...' },
+            { inst: 'tom', vel: 0.43, pan: 0, play: '.............x..' },
+            { inst: 'tom', vel: 0.38, pan: 0.35, play: '..............x.' },
+            { inst: 'snare', vel: 0.46, softVel: 0.35, play: '..............ox' },
           ],
         },
-        crashHit: { inst: 'crash', vel: 0.14, grid: 'x...............' },
+        crashHit: { inst: 'crash', vel: 0.14, play: 'x...............' },
       },
       sections: [
         { name: 'hookIntro', bars: 4, tracks: ['bassChorus', 'gtrChorus', 'drumsChorus', 'leadMain', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'rockFill', fromBar: 3, toBar: 4 }] },

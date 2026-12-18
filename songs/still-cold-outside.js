@@ -25,7 +25,7 @@
     style: 'Slow Minor Blues',
     keyLabel: 'B minor',
     synthesisSummary: 'String-score DSP kernel: 70 BPM 12-bar B minor slow blues, stretched singing electric lead with blooming vibrato, warm ringing combo-cab rhythm chords, smoky Hammond organ, icy Rhodes e-piano, filtered Karplus electric bass, modal acoustic drums',
-    metrics: { engineHash: 'b8962171', songHash: 'e5d7e923', integratedLufs: -6.8, maxMomentaryLufs: -4.5, bandPower: [[90, 98, 45], [92, 99, 42], [91, 99, 34], [95, 90, 39], [89, 100, 39], [92, 99, 41], [91, 98, 41], [96, 90, 36], [90, 99, 37], [93, 99, 41], [92, 99, 39], [94, 97, 41], [92, 98, 39], [92, 97, 39], [93, 99, 39], [96, 87, 35], [90, 100, 48], [92, 99, 39], [91, 97, 37], [96, 90, 38], [90, 98, 42], [94, 99, 40], [92, 99, 42], [95, 96, 42], [90, 99, 45], [91, 100, 40], [91, 99, 39], [95, 89, 38], [89, 100, 39], [91, 100, 41], [90, 99, 38], [96, 90, 41], [89, 100, 47], [93, 99, 41], [92, 99, 39], [95, 100, 43]] },
+    metrics: { engineHash: 'faf9387f', songHash: '0a0dcbb5', integratedLufs: -6.8, maxMomentaryLufs: -4.5, bandPower: [[90, 98, 45], [92, 99, 42], [91, 99, 34], [95, 90, 39], [89, 100, 39], [92, 99, 41], [91, 98, 41], [96, 90, 36], [90, 99, 37], [93, 99, 41], [92, 99, 39], [94, 97, 41], [92, 98, 39], [92, 97, 39], [93, 99, 39], [96, 87, 35], [90, 100, 48], [92, 99, 39], [91, 97, 37], [96, 90, 38], [90, 98, 42], [94, 99, 40], [92, 99, 42], [95, 96, 42], [90, 99, 45], [91, 100, 40], [91, 99, 39], [95, 89, 38], [89, 100, 39], [91, 100, 41], [90, 99, 38], [96, 90, 41], [89, 100, 47], [93, 99, 41], [92, 99, 39], [95, 100, 43]] },
     reverbSend: 0.34,
     delaySend: 0.14,
     instruments: {
@@ -48,30 +48,30 @@
       patterns: {
         drumsSlow: {
           tracks: [
-            { inst: 'kick', vel: 0.48, softVel: 0.26, grid: 'x.......x.....o. | x.....o.x.......' },
-            { inst: 'snare', vel: 0.29, ghostVel: 0.065, ghostDurSec: 0.10, grid: '....x.g.....x.g. | ....x.g.....x.g.' },
-            { inst: 'ride', vel: 0.09, durSec: 0.34, softVel: 0.055, softDurSec: 0.20, grid: 'x...x.o.x...x.o. | x...x.o.x...x.o.' },
+            { inst: 'kick', vel: 0.48, softVel: 0.26, play: 'x.......x.....o. | x.....o.x.......' },
+            { inst: 'snare', vel: 0.29, ghostVel: 0.065, ghostDurSec: 0.10, play: '....x.g.....x.g. | ....x.g.....x.g.' },
+            { inst: 'ride', vel: 0.09, durSec: 0.34, softVel: 0.055, softDurSec: 0.20, play: 'x...x.o.x...x.o. | x...x.o.x...x.o.' },
           ],
         },
         drumsSparse: {
           tracks: [
-            { inst: 'kick', vel: 0.44, grid: 'x.......x.......' },
-            { inst: 'snare', vel: 0.25, ghostVel: 0.055, ghostDurSec: 0.09, grid: '....x.......x.g.' },
-            { inst: 'ride', vel: 0.075, durSec: 0.34, softVel: 0.045, softDurSec: 0.18, grid: 'x...x.o.x...x.o.' },
+            { inst: 'kick', vel: 0.44, play: 'x.......x.......' },
+            { inst: 'snare', vel: 0.25, ghostVel: 0.055, ghostDurSec: 0.09, play: '....x.......x.g.' },
+            { inst: 'ride', vel: 0.075, durSec: 0.34, softVel: 0.045, softDurSec: 0.18, play: 'x...x.o.x...x.o.' },
           ],
         },
         turnFill: {
           tracks: [
-            { inst: 'snare', vel: 0.27, durSec: 0.17, softVel: 0.22, softDurSec: 0.14, grid: '............x.o.' },
-            { inst: 'tom', vel: 0.25, durSec: 0.22, grid: '..............x.' },
-            { inst: 'kick', vel: 0.38, durSec: 0.22, grid: '...............x' },
+            { inst: 'snare', vel: 0.27, durSec: 0.17, softVel: 0.22, softDurSec: 0.14, play: '............x.o.' },
+            { inst: 'tom', vel: 0.25, durSec: 0.22, play: '..............x.' },
+            { inst: 'kick', vel: 0.38, durSec: 0.22, play: '...............x' },
           ],
         },
-        crashHit: { inst: 'crash', vel: 0.11, grid: 'x...............' },
+        crashHit: { inst: 'crash', vel: 0.11, play: 'x...............' },
         bass12: {
           inst: 'bass',
           vel: 0.36,
-          notes:
+          play:
             'B1:7.2+8@0.44 F#2:3.6+4 A2:3.6+4 | ' +
             'B1:5.6+6@0.44 D2:1.8+2 F#2:3.6+4 A2:3.6+4 | ' +
             'B1:7.2+8@0.44 D2:3.6+4 F#2:3.6+4 | ' +
@@ -88,7 +88,7 @@
         rhythmChords12: {
           inst: 'rhythmGuitar',
           strum: 0.018,
-          notes: [
+          play: [
             chordBar(BM7), chordBar(BM7), chordBar(BM7), chordBar(BM7),
             chordBar(EM7), chordBar(EM7), chordBar(BM7), chordBar(BM7),
             chordBar(GMAJ7), chordBar(FS7), chordBar(BM7), chordBar(FS7),
@@ -97,7 +97,7 @@
         rhythmSparse4: {
           inst: 'rhythmGuitar',
           strum: 0.020,
-          notes: [
+          play: [
             sparseChordBar(BM7), sparseChordBar(BM7), sparseChordBar(BM7), sparseChordBar(BM7),
           ].join(' | '),
         },
@@ -105,7 +105,7 @@
           inst: 'organ',
           vel: 0.13,
           gate: 0.96,
-          notes: [
+          play: [
             BM7_ORG + ':15+16', BM7_ORG + ':15+16', BM7_ORG + ':15+16', BM7_ORG + ':15+16',
             EM7_ORG + ':15+16', EM7_ORG + ':15+16', BM7_ORG + ':15+16', BM7_ORG + ':15+16',
             GMAJ7_ORG + ':15+16', FS7_ORG + ':15+16', BM7_ORG + ':15+16', FS7_ORG + ':15+16',
@@ -115,7 +115,7 @@
           inst: 'epiano',
           strum: 0.012,
           vel: 0.068,
-          notes: [
+          play: [
             '.8 [D4,F#4,A4]:5+8', '.10 [A4,D5]:4+6', '.8 [D4,F#4,A4]:5+8', '.10 [F#4,A4,C#5]:4+6',
             '.8 [G4,B4,D5]:5+8', '.10 [B4,E5]:4+6', '.8 [D4,F#4,A4]:5+8', '.10 [F#4,A4]:4+6',
             '.4 [B4,D5,F#5]:8+12', '.4 [A#4,C#5,E5]:8+12', '.8 [D4,F#4,A4]:5+8', '.6 [A#4,E5]:4+6 [C#5,F#5]:3+4',
@@ -125,7 +125,7 @@
           inst: 'leadGuitar',
           vel: 0.20,
           gate: 0.96,
-          notes:
+          play:
             '.4 A4>B4~0.38:10 .2 | ' +
             '.2 D5:2 E5>F#5~0.46:10 .2 | ' +
             'F5:2 E5:2 D5:4 B4:6 .2 | ' +
@@ -143,7 +143,7 @@
           inst: 'leadGuitar',
           vel: 0.19,
           gate: 0.96,
-          notes:
+          play:
             '.6 B4:2 D5>E5~0.42:8 | ' +
             'D5:4 B4:8 .4 | ' +
             '.4 A4>B4~0.36:6 D5:6 | ' +
@@ -161,7 +161,7 @@
           inst: 'leadGuitar',
           vel: 0.22,
           gate: 0.96,
-          notes:
+          play:
             '.2 A5>B5~0.52:12 .2 | ' +
             'A5:2 F#5:2 E5>F#5~0.44:10 .2 | ' +
             'F5:2 E5:2 D5:4 B4:6 .2 | ' +

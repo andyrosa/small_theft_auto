@@ -7,7 +7,7 @@
     style: 'Rap / Hip-Hop',
     keyLabel: 'C minor',
     synthesisSummary: 'String-score DSP kernel: G-funk whistle glide lead, Moog bass with 808 sub, swung 16th hats, clap-snare backbeat',
-    metrics: { engineHash: 'b8962171', songHash: '3641a07c', integratedLufs: -11.1, maxMomentaryLufs: -5.2, bandPower: [[99, 73, 45], [99, 72, 40], [97, 71, 45], [98, 76, 51], [99, 66, 43], [98, 67, 39], [97, 64, 42], [98, 71, 49], [100, 70, 40], [98, 69, 41], [97, 67, 43], [98, 74, 49], [100, 72, 44], [99, 71, 41], [98, 70, 41], [98, 76, 50], [94, 72, 20], [95, 70, 20], [100, 71, 39], [98, 74, 50], [99, 72, 42], [100, 72, 40], [98, 71, 42], [98, 76, 51]] },
+    metrics: { engineHash: 'faf9387f', songHash: 'e7fdd4e8', integratedLufs: -11.0, maxMomentaryLufs: -5.3, bandPower: [[99, 72, 46], [99, 71, 40], [98, 71, 46], [98, 76, 52], [99, 66, 45], [99, 66, 41], [97, 64, 42], [98, 71, 50], [100, 70, 41], [98, 69, 41], [97, 66, 44], [98, 74, 50], [100, 73, 45], [99, 71, 42], [98, 70, 42], [98, 76, 50], [94, 72, 20], [95, 69, 20], [100, 71, 40], [98, 75, 51], [99, 72, 43], [100, 71, 41], [98, 70, 43], [98, 76, 51]] },
     reverbSend: 0.22,
     delaySend: 0.20,
     instruments: {
@@ -28,12 +28,12 @@
       patterns: {
         bassMain: {
           tracks: [
-            { inst: 'sub808', vel: 0.30, notes: 'C2:6+16 | G#1:6+16 | F1:6+16 | G1:6+16' },
+            { inst: 'sub808', vel: 0.30, play: 'C2:6+16 | G#1:6+16 | F1:6+16 | G1:6+16' },
             {
               inst: 'moogBass',
               vel: 0.20,
               gate: 0.92,
-              notes:
+              play:
                 'C2:3 C2:1+3 C3:1 Bb2:2+3 G2:2 C2:2 Eb2:2 | ' +
                 'G#1:3 G#1:1+3 G#2:1 F#2:2+3 D#2:2 G#1:2 B1:2 | ' +
                 'F1:3 F1:1+3 F2:1 Eb2:2+3 C2:2 F1:2 G#1:2 | ' +
@@ -43,18 +43,18 @@
         },
         bassBridgeSparse: {
           tracks: [
-            { inst: 'sub808', vel: 0.30, notes: 'D#2:6+16 | G#1:6+16 | D2:6+16 | G1:6+16' },
-            { inst: 'moogBass', vel: 0.20, notes: 'D#2:2.7+16 | G#1:2.7+16 | D2:2.7+16 | G1:2.7+16' },
+            { inst: 'sub808', vel: 0.30, play: 'D#2:6+16 | G#1:6+16 | D2:6+16 | G1:6+16' },
+            { inst: 'moogBass', vel: 0.20, play: 'D#2:2.7+16 | G#1:2.7+16 | D2:2.7+16 | G1:2.7+16' },
           ],
         },
         bassBridgeFull: {
           tracks: [
-            { inst: 'sub808', vel: 0.30, notes: 'D#2:6+16 | G#1:6+16 | D2:6+16 | G1:6+16' },
+            { inst: 'sub808', vel: 0.30, play: 'D#2:6+16 | G#1:6+16 | D2:6+16 | G1:6+16' },
             {
               inst: 'moogBass',
               vel: 0.20,
               gate: 0.92,
-              notes:
+              play:
                 'D#2:3 D#2:1+3 D#3:1 C#3:2+3 Bb2:2 D#2:2 F#2:2 | ' +
                 'G#1:3 G#1:1+3 G#2:1 F#2:2+3 D#2:2 G#1:2 B1:2 | ' +
                 'D2:3 D2:1+3 D3:1 C3:2+3 A2:2 D2:2 F2:2 | ' +
@@ -66,7 +66,7 @@
           inst: 'rhodes',
           strum: 0.01,
           vel: 0.09,
-          notes:
+          play:
             '[D#3,G3,Bb3,D4]:6+10 [D#3,G3,Bb3,D4]:4+6 | [D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | ' +
             '[D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | [F3,B3,D4,Bb4]:6+10 [F3,B3,D4,Bb4]:4+6',
         },
@@ -74,40 +74,40 @@
           inst: 'rhodes',
           strum: 0.01,
           vel: 0.09,
-          notes: '[D#3,G3,Bb3,D4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [F3,B3,D4,Bb4]:6+16',
+          play: '[D#3,G3,Bb3,D4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [D#3,G3,G#3,C4]:6+16 | [F3,B3,D4,Bb4]:6+16',
         },
         rhodesBridge: {
           inst: 'rhodes',
           strum: 0.01,
           vel: 0.09,
-          notes:
+          play:
             '[D3,G3,Bb3,D4]:6+10 [D3,G3,Bb3,D4]:4+6 | [D#3,G3,G#3,C4]:6+10 [D#3,G3,G#3,C4]:4+6 | ' +
             '[D3,F3,G#3,C4]:6+10 [D3,F3,G#3,C4]:4+6 | [F3,B3,D4,Bb4]:6+10 [F3,B3,D4,Bb4]:4+6',
         },
         glideMain: {
           inst: 'whistle',
           vel: 0.055,
-          notes:
+          play:
             'G5>C6~0.12:6+8 D6>C6~0.08:4 Bb5>G5~0.1:4 | ' +
             'G#5>C6~0.14:8 Bb5>G#5~0.08:8 | ' +
             'F5>G#5~0.12:6+8 C6>Bb5~0.1:4 G#5>F5~0.1:4 | ' +
             'G5>B5~0.14:8 D6>B5~0.1:8',
         },
-        glideVerse: { inst: 'whistle', vel: 0.055, notes: '.16 | G#5>C6~0.14:8+16 | .16 | G5>B5~0.14:8+16' },
-        glideBridge: { inst: 'whistle', vel: 0.055, notes: 'Bb5>D6~0.14:12+16 | G#5>C6~0.14:12+16 | G#5>F5~0.12:12+16 | B5>D6~0.14:12+16' },
-        hats16: { inst: 'hat', vel: 0.07, softVel: 0.05, ghostVel: 0.03, grid: 'xgogxgogxgogxgog' },
+        glideVerse: { inst: 'whistle', vel: 0.055, play: '.16 | G#5>C6~0.14:8+16 | .16 | G5>B5~0.14:8+16' },
+        glideBridge: { inst: 'whistle', vel: 0.055, play: 'Bb5>D6~0.14:12+16 | G#5>C6~0.14:12+16 | G#5>F5~0.12:12+16 | B5>D6~0.14:12+16' },
+        hats16: { inst: 'hat', vel: 0.07, softVel: 0.05, ghostVel: 0.03, play: 'xgogxgogxgogxgog' },
         drumsVerse: {
           tracks: [
-            { inst: 'kick', vel: 0.42, grid: 'x......x..x.....' },
-            { inst: 'snare', vel: 0.22, grid: '....x.......x...' },
-            { inst: 'clap', vel: 0.16, grid: '....x.......x...' },
+            { inst: 'kick', vel: 0.42, play: 'x......x..x.....' },
+            { inst: 'snare', vel: 0.22, play: '....x.......x...' },
+            { inst: 'clap', vel: 0.16, play: '....x.......x...' },
           ],
         },
-        chorusKickAdd: { inst: 'kick', vel: 0.42, grid: '.............x..' },
+        chorusKickAdd: { inst: 'kick', vel: 0.42, play: '.............x..' },
         rapFill: {
           tracks: [
-            { inst: 'snare', vel: 0.24, grid: '............xx..' },
-            { inst: 'rim', vel: 0.15, grid: '..............xx' },
+            { inst: 'snare', vel: 0.24, play: '............xx..' },
+            { inst: 'rim', vel: 0.15, play: '..............xx' },
           ],
         },
       },

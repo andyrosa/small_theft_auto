@@ -13,7 +13,7 @@
     style: 'Hard Rock',
     keyLabel: 'A Mixolydian',
     synthesisSummary: 'String-score DSP kernel: crunchy open power-chord riff with tight rests, blues-pentatonic lead, straight 4/4 kit',
-    metrics: { engineHash: 'b8962171', songHash: 'b78e04e4', integratedLufs: -7.3, maxMomentaryLufs: -4.9, bandPower: [[96, 97, 61], [97, 98, 61], [99, 96, 61], [98, 99, 63], [98, 87, 58], [98, 90, 58], [98, 87, 56], [98, 90, 61], [97, 97, 61], [97, 98, 61], [99, 96, 60], [97, 99, 64], [97, 97, 61], [98, 98, 61], [99, 96, 60], [97, 99, 61], [97, 97, 60], [97, 98, 61], [99, 96, 60], [97, 99, 64], [89, 97, 53], [94, 94, 52], [98, 97, 56], [100, 94, 61], [99, 96, 60], [97, 97, 61], [98, 96, 60], [97, 97, 61], [99, 96, 60], [96, 97, 61], [98, 96, 59], [97, 97, 63]] },
+    metrics: { engineHash: 'faf9387f', songHash: '55244945', integratedLufs: -7.2, maxMomentaryLufs: -4.6, bandPower: [[97, 98, 61], [97, 100, 60], [98, 97, 61], [97, 99, 63], [98, 88, 56], [98, 90, 57], [99, 88, 55], [99, 90, 59], [97, 98, 60], [96, 100, 59], [98, 97, 60], [97, 99, 63], [97, 98, 61], [97, 100, 59], [98, 97, 60], [97, 99, 60], [98, 98, 60], [96, 100, 60], [98, 97, 60], [96, 99, 63], [89, 96, 52], [90, 97, 51], [98, 96, 55], [99, 97, 59], [98, 97, 60], [97, 98, 60], [97, 97, 60], [97, 98, 60], [98, 97, 60], [96, 98, 61], [97, 97, 60], [97, 98, 62]] },
     reverbSend: 0.14,
     delaySend: 0.04,
     instruments: {
@@ -34,17 +34,17 @@
         bassMain: {
           inst: 'bass',
           vel: 0.25,
-          notes:
+          play:
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 | ' +
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 | ' +
             'A1:1.5+2 A1:1.5+2 A1:1.5+2 A1:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 | ' +
             'D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2',
         },
-        bassBridgeSparse: { inst: 'bass', vel: 0.25, notes: 'D2:1.5+8 C2:1.5+8 | G1:1.5+8 E2:1.5+8' },
+        bassBridgeSparse: { inst: 'bass', vel: 0.25, play: 'D2:1.5+8 C2:1.5+8 | G1:1.5+8 E2:1.5+8' },
         bassBridgeFull: {
           inst: 'bass',
           vel: 0.25,
-          notes:
+          play:
             'D2:1.5+2 D2:1.5+2 D2:1.5+2 D2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 C2:1.5+2 | ' +
             'G1:1.5+2 G1:1.5+2 G1:1.5+2 G1:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2 E2:1.5+2',
         },
@@ -52,7 +52,7 @@
           inst: 'rhythm',
           vel: 0.16,
           gate: 0.9,
-          notes:
+          play:
             A5 + ':3+4 ' + A5 + ':2 ' + D5 + ':2 ' + G5 + ':2 ' + D5 + ':3+6 | ' +
             A5 + ':3+4 ' + G5 + ':2 ' + D5 + ':2 ' + A5 + ':4 ' + E5 + ':3+4 | ' +
             A5 + ':3+4 ' + C5 + ':2 ' + D5 + ':2 ' + G5 + ':3+4 ' + D5 + ':3+4 | ' +
@@ -62,7 +62,7 @@
           inst: 'rhythm',
           vel: 0.16,
           gate: 0.9,
-          notes:
+          play:
             A5 + ':3+8 ' + G5 + ':2+8 | ' + A5 + ':3+8 ' + D5 + ':3+8 | ' +
             A5 + ':3+8 ' + C5 + ':2+8 | ' + D5 + ':3+8 ' + E5 + ':3+8',
         },
@@ -70,13 +70,13 @@
           inst: 'rhythm',
           vel: 0.16,
           gate: 0.9,
-          notes: D5 + ':6+8 ' + C5 + ':6+8 | ' + G5 + ':6+8 ' + E5 + ':6+8',
+          play: D5 + ':6+8 ' + C5 + ':6+8 | ' + G5 + ':6+8 ' + E5 + ':6+8',
         },
         licksMain: {
           inst: 'lead',
           vel: 0.18,
           gate: 0.92,
-          notes:
+          play:
             'A4:3+6 C5:2 D5:2 E5:3+6 | A5:3+4 G5:2 E5:2 D5:3+4 C5:3+4 | ' +
             'A5:3+4 C6:2 D6:2 E6:3+4 D6:3+4 | C6:2 A5:2 G5:2 A5:2 G5:4 E5:3+4',
         },
@@ -84,27 +84,27 @@
           inst: 'lead',
           vel: 0.18,
           gate: 0.92,
-          notes:
+          play:
             'A5:3+6 C6:2 D6:2 E6:3+6 | A6:3+4 G6:2 E6:2 D6:3+4 C6:3+4 | ' +
             'A6:3+4 C7:2 D7:2 E7:3+4 D7:3+4 | C7:2 A6:2 G6:2 A6:2 G6:4 E6:3+4',
         },
-        licksBridge: { inst: 'lead', vel: 0.18, gate: 0.92, notes: 'D5:4+8 C5:4+8 | G5:4+8 B5:6+8' },
-        hats8: { inst: 'hat', vel: 0.095, softVel: 0.065, grid: 'x.o.x.o.x.o.x.o.' },
+        licksBridge: { inst: 'lead', vel: 0.18, gate: 0.92, play: 'D5:4+8 C5:4+8 | G5:4+8 B5:6+8' },
+        hats8: { inst: 'hat', vel: 0.095, softVel: 0.065, play: 'x.o.x.o.x.o.x.o.' },
         drumsRock: {
           tracks: [
-            { inst: 'kick', vel: 0.48, grid: 'x.......x.......' },
-            { inst: 'snare', vel: 0.31, grid: '....x.......x...' },
+            { inst: 'kick', vel: 0.48, play: 'x.......x.......' },
+            { inst: 'snare', vel: 0.31, play: '....x.......x...' },
           ],
         },
         rockFill: {
           tracks: [
-            { inst: 'tom', vel: 0.30, pan: -0.35, grid: '............x...' },
-            { inst: 'tom', vel: 0.30, pan: 0, grid: '.............x..' },
-            { inst: 'tom', vel: 0.26, pan: 0.35, grid: '..............x.' },
-            { inst: 'snare', vel: 0.31, softVel: 0.25, grid: '..............ox' },
+            { inst: 'tom', vel: 0.30, pan: -0.35, play: '............x...' },
+            { inst: 'tom', vel: 0.30, pan: 0, play: '.............x..' },
+            { inst: 'tom', vel: 0.26, pan: 0.35, play: '..............x.' },
+            { inst: 'snare', vel: 0.31, softVel: 0.25, play: '..............ox' },
           ],
         },
-        crashHit: { inst: 'crash', vel: 0.11, grid: 'x...............' },
+        crashHit: { inst: 'crash', vel: 0.11, play: 'x...............' },
       },
       sections: [
         { name: 'hookIntro', bars: 4, tracks: ['bassMain', 'riffMain', 'licksMain', 'drumsRock', 'hats8', { pattern: 'crashHit', fromBar: 0, toBar: 1 }, { pattern: 'rockFill', fromBar: 3, toBar: 4 }] },
