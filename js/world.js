@@ -1291,10 +1291,16 @@
     }
   }
 
+  // Each car shadow is its own template, so that the renderer can leave it out while the car is in the air.
+  function makeCarShadowBuilder(width, depth) {
+    return function buildCarShadow(floats) {
+      tplPlane(floats, width, depth, 0.07, CAR_SHADOW, MAT_SURFACE);
+    };
+  }
+
   function buildSedan(floats) {
     const part = (lx, ly, lz, width, height, depth, color, matId) =>
       tplBox(floats, lx, ly, lz, width, height, depth, color, 0, 0, matId);
-    tplPlane(floats, 2.52, 4.97, 0.07, CAR_SHADOW, MAT_SURFACE);
     part(0, 0.43,  0,    2.08, 0.69, 4.48, SLOT_BODY, MAT_SURFACE);
     part(0, 1.11, -0.40, 1.74, 0.55, 2.02, PALETTE.glass, MAT_SURFACE);
     part(0, 1.64, -0.50, 1.65, 0.09, 1.32, SLOT_BODY, MAT_SURFACE);
@@ -1330,7 +1336,6 @@
       tplBox(floats, lx, ly, lz, width, height, depth, color, 0, 0, matId);
     const taper = (lx, ly, lz, wb, wf, hb, hf, depth, color) =>
       tplTaperBox(floats, lx, ly, lz, wb, wf, hb, hf, depth, color, 0, 0, MAT_SURFACE);
-    tplPlane(floats, 2.52, 5.05, 0.07, CAR_SHADOW, MAT_SURFACE);
 
     taper(0, 0.34,  1.65, 2.04, 1.56, 0.62, 0.26, 1.32, SLOT_BODY);
     taper(0, 0.34,  0.00, 2.12, 2.04, 0.72, 0.62, 2.00, SLOT_BODY);
@@ -1361,7 +1366,6 @@
   function buildWreck(floats) {
     const part = (lx, ly, lz, width, height, depth, color) =>
       tplBox(floats, lx, ly, lz, width, height, depth, color, 0, 0, MAT_SURFACE);
-    tplPlane(floats, 2.55, 4.55, 0.07, CAR_SHADOW, MAT_SURFACE);
     part(0, 0.32, -0.56, 2.09, 0.64, 3.32, SLOT_BODY);
     part(0.12, 0.31, 1.25, 1.76, 0.34, 0.94, SLOT_BODY);
     part(0.09, 0.67, 1.31, 1.21, 0.32, 0.66, PALETTE.dark);
@@ -1617,6 +1621,9 @@
     police: buildPolice,
     slick: buildSlick,
     wreck: buildWreck,
+    sedanShadow: makeCarShadowBuilder(2.52, 4.97),
+    slickShadow: makeCarShadowBuilder(2.52, 5.05),
+    wreckShadow: makeCarShadowBuilder(2.55, 4.55),
     humanGent: buildHumanGent,
     humanDame: buildHumanDame,
     humanGentSwim: buildHumanGentSwim,

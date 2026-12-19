@@ -9,7 +9,7 @@
     WATER_Y, WATER_LINE_OUT, CAMERA_MIN_WATER_CLEARANCE,
     CAMERA_MODE_CHASE, CAMERA_MODE_AERIAL, CAMERA_MODE_POV, CAMERA_MODE_DOWN,
     SKY_COLOR, NIGHT_SKY_COLOR, SUN_DIR, MOON_DIR, PALETTE, SKIN_COLORS, STAR_SEED,
-    FAMILY_CAR_ENGINE, CLOUD_WRAP, CLOUD_FADE_MARGIN,
+    FAMILY_CAR_ENGINE, CAR_AIRBORNE_MIN_LIFT, CLOUD_WRAP, CLOUD_FADE_MARGIN,
     STATIC_FLOATS_PER_VERTEX, TEMPLATE_FLOATS, SHORE_STATIONS,
     sandHeightAt, groundHeightAt, carFloorY, isFlatCityArea,
     createMeshBuilder, pushTri, pushGradTri, pushQuad,
@@ -476,6 +476,9 @@ void main() {
       police: createInstanceList(ranges.police, 16),
       slick: createInstanceList(ranges.slick, 16),
       wreck: createInstanceList(ranges.wreck, 16),
+      sedanShadow: createInstanceList(ranges.sedanShadow, 112),
+      slickShadow: createInstanceList(ranges.slickShadow, 16),
+      wreckShadow: createInstanceList(ranges.wreckShadow, 16),
       humanGent: createInstanceList(ranges.humanGent, 96),
       humanDame: createInstanceList(ranges.humanDame, 96),
       humanGentSwim: createInstanceList(ranges.humanGentSwim, 4),
@@ -558,12 +561,15 @@ void main() {
     }
 
     let targetList = sceneLists.sedan;
+    let shadowTargetList = sceneLists.sedanShadow;
     let sirenRed = NO_COLOR;
     let sirenBlue = NO_COLOR;
     if (car.kind === 'wreck') {
       targetList = sceneLists.wreck;
+      shadowTargetList = sceneLists.wreckShadow;
     } else if (car.slick) {
       targetList = sceneLists.slick;
+      shadowTargetList = sceneLists.slickShadow;
     } else if (car.police) {
       targetList = sceneLists.police;
       const active = car === game.car || game.cops.includes(car);
@@ -575,6 +581,9 @@ void main() {
     }
     const lightsOn = hasHeadlightsOn(car) ? 1 : 0;
     pushInstance(targetList, car.posX, groundY, car.posZ, car.yaw, pitch, roll, 0, 1, 1, 1, car.color, sirenRed, sirenBlue, 0, lightsOn);
+    if (car.lift <= CAR_AIRBORNE_MIN_LIFT) {
+      pushInstance(shadowTargetList, car.posX, groundY, car.posZ, car.yaw, pitch, roll, 0, 1, 1, 1, NO_COLOR, NO_COLOR, NO_COLOR, 0, 0);
+    }
   }
 
   function pushColaVendor() {
