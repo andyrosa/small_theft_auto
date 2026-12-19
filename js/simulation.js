@@ -17,11 +17,13 @@
     TIRE_GRIP_G, SLICK_TIRE_GRIP_G, MIN_GRIP_SPEED,
     LOCKED_TIRE_GRIP_RATIO, SLIDE_SCRUB_DECEL,
     FRONT_AXLE_GRIP_SHARE, MAX_LONG_G_RATIO, RESTORE_YAW_RATE,
-    STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO, UNDERSTEER_SCRUB_DECEL, CAR_AIRBORNE_MIN_LIFT,
+    STEER_OVERDRIVE_RATIO, FRONT_SLIDE_GRIP_RATIO,
+    KEY_STEER_GENTLE_INPUT, KEY_STEER_TURN_IN_RATE, KEY_STEER_WIND_RATE, KEY_STEER_CENTER_RATE, UNDERSTEER_SCRUB_DECEL, CAR_AIRBORNE_MIN_LIFT,
     WALL_SCRAPE_FRICTION, WALL_BOUNCE,
     CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_COLLISION_RADIUS,
     BRAKE_DECEL, COAST_DECEL, REVERSE_ACCEL, THROTTLE_BRAKE_MIN_SPEED,
-    FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, engineAccel,
+    KEY_BRAKE_START_PEDAL, KEY_BRAKE_BUILD_RATE, KEY_THROTTLE_RISE_RATE, KEY_THROTTLE_FALL_RATE,
+    FAMILY_CAR_ENGINE, SLICK_CAR_ENGINE, engineAccel, driveWheelAccel,
     WRECK_IMPACT, WASTED_IMPACT, PED_WASTED_IMPACT,
     ENTER_CAR_DISTANCE, ENTER_CAR_MAX_SPEED, EXIT_MAX_SPEED,
     NOTE_SECONDS, isLocalNight,
@@ -1654,6 +1656,25 @@
     }
   }
 
+  // Moves the car's keyboard steering input (car.keySteer, -1 to 1) toward the held key's direction and returns it.
+  // keyDirection is -1, 0, or 1. A released key returns the wheel to center at KEY_STEER_CENTER_RATE. A held key moves the
+  // wheel at KEY_STEER_TURN_IN_RATE, also through center from the other side, up to KEY_STEER_GENTLE_INPUT, then at KEY_STEER_WIND_RATE.
+  function windKeySteer(car, keyDirection, deltaSeconds) {
+    const current = car.keySteer || 0;
+    let next;
+    if (keyDirection === 0) {
+      next = slowBy(current, KEY_STEER_CENTER_RATE * deltaSeconds);
+    } else {
+      const along = current * keyDirection;
+      const nextAlong = along < KEY_STEER_GENTLE_INPUT
+        ? Math.min(KEY_STEER_GENTLE_INPUT, along + KEY_STEER_TURN_IN_RATE * deltaSeconds)
+        : Math.min(1, along + KEY_STEER_WIND_RATE * deltaSeconds);
+      next = nextAlong * keyDirection;
+    }
+    car.keySteer = next;
+    return next;
+  }
+
   function driveCar(car, deltaSeconds, keyForward, mousePedal, forward, manualTurn) {
     const waterDepth = WATER_Y - (carFloorY(car) + car.lift);
     if (waterDepth > CAR_FLOOD_DEPTH) floodCar(car, deltaSeconds);
@@ -1678,14 +1699,42 @@
     const revSpeed = (car.slick ? -35 : -30) * MPH_TO_MPS;
     const uncappedSpeed = cheats.noCrash && !game.demo;
     const throttleBrakes = throttle !== 0 && Math.abs(car.speed) > THROTTLE_BRAKE_MIN_SPEED && Math.sign(throttle) !== Math.sign(car.speed);
+    const braking = footBrake || throttleBrakes;
     car.slip = car.slip || 0;
     let longitudinalG = 0;
 
-    if (footBrake || throttleBrakes) {
-      longitudinalG = BRAKE_DECEL / GRAVITY;
-      car.speed = slowBy(car.speed, BRAKE_DECEL * deltaSeconds);
+    // The keys and touch buttons move the pedals gradually; the mouse pedal and the Demo mode driver press them fully at once.
+    const instantPedals = Boolean(autopilot) || (keyForward === 0 && !touch.gas && !touch.brake);
+    const lastBrakePedal = car.brakePedal || 0;
+    car.brakePedal = !braking ? 0
+      : instantPedals ? 1
+      : lastBrakePedal > 0 ? Math.min(1, lastBrakePedal + KEY_BRAKE_BUILD_RATE * deltaSeconds)
+      : KEY_BRAKE_START_PEDAL;
+    const lastThrottlePedal = car.throttlePedal || 0;
+    car.throttlePedal = throttle > 0 && !braking
+      ? (instantPedals ? 1 : Math.min(1, lastThrottlePedal + KEY_THROTTLE_RISE_RATE * deltaSeconds))
+      : slowBy(lastThrottlePedal, KEY_THROTTLE_FALL_RATE * deltaSeconds);
+
+    // Braking shares the tires' grip with the cornering that the steering asks for, as on a friction circle. A brake
+    // that asks for more than the rest locks the wheels: they slide at LOCKED_TIRE_GRIP_RATIO of the grip and do not steer.
+    const grip = car.slick ? SLICK_TIRE_GRIP_G : TIRE_GRIP_G;
+    const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
+    const brakeCheckSpeed = Math.max(Math.abs(car.speed), MIN_GRIP_SPEED);
+    const steerAngleAtFullGrip = Math.abs(turnInput) * Math.min(maxWheelAngle, Math.atan(STEER_OVERDRIVE_RATIO * grip * GRAVITY * CAR_WHEELBASE / (brakeCheckSpeed * brakeCheckSpeed)));
+    const steerDemandG = Math.min(grip, brakeCheckSpeed * brakeCheckSpeed * Math.tan(steerAngleAtFullGrip) / (CAR_WHEELBASE * GRAVITY));
+    const brakeGrip = Math.sqrt(grip * grip - steerDemandG * steerDemandG);
+    const brakeDemandG = car.brakePedal * BRAKE_DECEL / GRAVITY;
+    const wheelsLocked = braking && brakeDemandG > brakeGrip;
+    car.brakeGripShare = !braking ? 0 : wheelsLocked ? 1 : brakeDemandG / brakeGrip;
+    car.wheelspin = 0;
+
+    if (braking) {
+      longitudinalG = wheelsLocked ? LOCKED_TIRE_GRIP_RATIO * grip : brakeDemandG;
+      car.speed = slowBy(car.speed, longitudinalG * GRAVITY * deltaSeconds);
     } else if (throttle > 0) {
-      const accel = engineAccel(engine, car.speed, uncappedSpeed);
+      const drive = driveWheelAccel(engine, car.speed, car.throttlePedal, uncappedSpeed);
+      const accel = drive.accel;
+      car.wheelspin = drive.wheelspin;
       longitudinalG = Math.max(0, accel) / GRAVITY;
       const vFwd = car.speed * Math.cos(car.slip) + accel * deltaSeconds;
       const vLat = car.speed * Math.sin(car.slip);
@@ -1726,8 +1775,6 @@
     car.bodyPitch = Math.atan2(hFwd - hBack, 3.6);
     car.bodyRoll = Math.atan2(hRight - hLeft, 2.0);
 
-    const grip = car.slick ? SLICK_TIRE_GRIP_G : TIRE_GRIP_G;
-    car.brakeGripShare = footBrake || throttleBrakes ? BRAKE_DECEL / GRAVITY / grip : 0;
     car.rearLocked = handbrake;
     if (handbrake) {
       car.frontOverdrive = 0;
@@ -1741,10 +1788,10 @@
     const gripSpeed = Math.max(Math.abs(car.speed), MIN_GRIP_SPEED);
     const gripYawRate = lateralGrip * GRAVITY / gripSpeed;
     const bankYawAssist = -GRAVITY * bankTan / gripSpeed;
-    const maxWheelAngle = car.slick ? SLICK_MAX_FRONT_WHEEL_ANGLE : FAMILY_MAX_FRONT_WHEEL_ANGLE;
-    const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(turnInput || 1) * bankTan);
+    const steerInput = wheelsLocked ? 0 : turnInput;
+    const effectiveLatG = lateralGrip + Math.max(0, -Math.sign(steerInput || 1) * bankTan);
     const fullLockAngle = Math.min(maxWheelAngle, Math.atan(STEER_OVERDRIVE_RATIO * effectiveLatG * GRAVITY * CAR_WHEELBASE / (gripSpeed * gripSpeed)));
-    const pathYawRate = car.speed * Math.tan(turnInput * fullLockAngle) / CAR_WHEELBASE;
+    const pathYawRate = car.speed * Math.tan(steerInput * fullLockAngle) / CAR_WHEELBASE;
     const gripYawLimit = pathYawRate >= 0
       ? Math.max(gripYawRate, gripYawRate + bankYawAssist)
       : Math.max(gripYawRate, gripYawRate - bankYawAssist);
@@ -1961,7 +2008,8 @@
 
     if (game.car) {
       game.submergedTime = 0;
-      driveCar(game.car, deltaSeconds, keyForward, mousePedal, forward, manualTurn);
+      const carTurn = windKeySteer(game.car, keyboardTurn, deltaSeconds) || touch.steer || mouseSteer();
+      driveCar(game.car, deltaSeconds, keyForward, mousePedal, forward, carTurn);
     } else if (game.windsurf && game.windsurf.riding) {
       game.submergedTime = 0;
       updateWindsurf(game.windsurf, deltaSeconds, forward, manualTurn);
@@ -2930,6 +2978,9 @@
     nearby.coastTurn = null;
     // The player's car carries its rotation rate between steps; a rotation left from a past drive does not apply now.
     nearby.spinRate = 0;
+    nearby.keySteer = 0;
+    nearby.brakePedal = 0;
+    nearby.throttlePedal = 0;
     resetNpcReverse(nearby);
     game.car = nearby;
     sound.door(true);

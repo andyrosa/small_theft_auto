@@ -222,6 +222,16 @@
   const FRONT_SLIDE_GRIP_RATIO = 0.8;
   // The handbrake's locked rear tires slide, so they grip at the same share of peak as sliding front tires.
   const LOCKED_TIRE_GRIP_RATIO = FRONT_SLIDE_GRIP_RATIO;
+  // A held steering key turns the wheel the way a driver's hands do: quickly to KEY_STEER_GENTLE_INPUT, which corners
+  // at 68% of the grip limit (the limit is input 1 / STEER_OVERDRIVE_RATIO), then slowly onward to full lock. A short
+  // hold turns within grip and stays silent; a key held through a long corner winds past the limit after about
+  // 1.2 s, and the front tires slide and squeal. Before this, a key gave full input at once, which overdrove the
+  // front tires in every turn above about 7 m/s, so no keyboard turn was quiet.
+  const KEY_STEER_GENTLE_INPUT = 0.45;
+  const KEY_STEER_TURN_IN_RATE = 3;
+  const KEY_STEER_WIND_RATE = 0.2;
+  // A released wheel returns to center at this rate (input per second).
+  const KEY_STEER_CENTER_RATE = 4;
   // Speed lost to the scrubbing front tires at full overdrive.
   const UNDERSTEER_SCRUB_DECEL = 0.3 * GRAVITY;
   // A car this far above the ground has no traction. The margin keeps the one-step hops of a fast car over a gentle crest from taking steering away.
@@ -235,21 +245,49 @@
   const COAST_DECEL = 0.1 * GRAVITY;
   const REVERSE_ACCEL = 0.3 * GRAVITY;
   const THROTTLE_BRAKE_MIN_SPEED = 0.5;
+  // A held brake key or touch Brake button presses the brake pedal (share of BRAKE_DECEL) first to KEY_BRAKE_START_PEDAL,
+  // then builds it by KEY_BRAKE_BUILD_RATE per second to full; releasing frees it at once. A short press slows gently and
+  // quietly; a long hold reaches the tires' grip, squeals, and on the family car locks the wheels.
+  const KEY_BRAKE_START_PEDAL = 0.3;
+  const KEY_BRAKE_BUILD_RATE = 0.8;
+  // A held throttle key or touch Gas button moves the throttle pedal toward full, and a released one toward 0,
+  // at these rates (share of full per second), so tapping gives a partial pedal and a gentle, quiet launch.
+  const KEY_THROTTLE_RISE_RATE = 2.5;
+  const KEY_THROTTLE_FALL_RATE = 5;
+  // Drive wheels that ask for this multiple of what their tires transmit spin fully; spinning tires transmit
+  // SPINNING_TIRE_GRIP_RATIO of it, as a sliding tire grips below its peak.
+  const FULL_WHEELSPIN_RATIO = 1.6;
+  const SPINNING_TIRE_GRIP_RATIO = FRONT_SLIDE_GRIP_RATIO;
 
-  function makeEngine(launchG, wattsPerKg, topSpeed) {
+  // launchG is the most acceleration the drive wheels' tires transmit. Near a standstill, the automatic transmission's
+  // torque converter multiplies the engine's push, so at full throttle the drive wheels ask for launchSpinRatio times
+  // that at rest, falling to 1 at spinEndSpeed (m/s): the wheels spin at launch, briefly and faintly on the family car,
+  // longer and loudly on the slick car.
+  function makeEngine(launchG, wattsPerKg, topSpeed, launchSpinRatio, spinEndSpeed) {
     return {
       launchAccel: launchG * GRAVITY,
       wattsPerKg,
       topSpeed,
       dragPerSpeedSquared: wattsPerKg / topSpeed ** 3,
+      launchSpinRatio,
+      spinEndSpeed,
     };
   }
-  const FAMILY_CAR_ENGINE = makeEngine(0.5, 75, 100 * MPH_TO_MPS);
-  const SLICK_CAR_ENGINE = makeEngine(1.0, 300, 150 * MPH_TO_MPS);
+  const FAMILY_CAR_ENGINE = makeEngine(0.5, 75, 100 * MPH_TO_MPS, 1.25, 3);
+  const SLICK_CAR_ENGINE = makeEngine(1.0, 300, 150 * MPH_TO_MPS, 1.6, 9);
+
+  // The car's forward acceleration (m/s^2) at throttle pedal share pedal (0 to 1), and the share of full wheelspin (0 to 1).
+  function driveWheelAccel(engine, speed, pedal, uncapped) {
+    const converterRatio = 1 + (engine.launchSpinRatio - 1) * Math.max(0, 1 - Math.abs(speed) / engine.spinEndSpeed);
+    const push = pedal * Math.min(engine.launchAccel * converterRatio, engine.wattsPerKg / Math.max(speed, MIN_GRIP_SPEED));
+    const wheelspin = clamp((push / engine.launchAccel - 1) / (FULL_WHEELSPIN_RATIO - 1), 0, 1);
+    const transmitted = Math.min(push, engine.launchAccel * (1 - (1 - SPINNING_TIRE_GRIP_RATIO) * wheelspin));
+    const accel = uncapped ? transmitted : transmitted - engine.dragPerSpeedSquared * speed * speed;
+    return { accel, wheelspin };
+  }
 
   function engineAccel(engine, speed, uncapped) {
-    const tractionOrPower = Math.min(engine.launchAccel, engine.wattsPerKg / Math.max(speed, MIN_GRIP_SPEED));
-    return uncapped ? tractionOrPower : tractionOrPower - engine.dragPerSpeedSquared * speed * speed;
+    return driveWheelAccel(engine, speed, 1, uncapped).accel;
   }
 
   const WRECK_IMPACT = 35 * MPH_TO_MPS;
@@ -377,6 +415,10 @@
     MAX_LONG_G_RATIO,
     RESTORE_YAW_RATE,
     STEER_OVERDRIVE_RATIO,
+    KEY_STEER_GENTLE_INPUT,
+    KEY_STEER_TURN_IN_RATE,
+    KEY_STEER_WIND_RATE,
+    KEY_STEER_CENTER_RATE,
     FRONT_SLIDE_GRIP_RATIO,
     LOCKED_TIRE_GRIP_RATIO,
     UNDERSTEER_SCRUB_DECEL,
@@ -390,6 +432,11 @@
     COAST_DECEL,
     REVERSE_ACCEL,
     THROTTLE_BRAKE_MIN_SPEED,
+    KEY_BRAKE_START_PEDAL,
+    KEY_BRAKE_BUILD_RATE,
+    KEY_THROTTLE_RISE_RATE,
+    KEY_THROTTLE_FALL_RATE,
+    driveWheelAccel,
     FAMILY_CAR_ENGINE,
     SLICK_CAR_ENGINE,
     engineAccel,

@@ -121,8 +121,9 @@
   const SQUEAL_WOBBLE_HZ = 60;
   const SQUEAL_WOBBLE_RATE = 7;
 
-  // The largest of front-tire understeer, whole-car drift, hard braking, and locked rear wheels sets the squeal,
-  // from 0 (gripping) to 1. Tires off the ground are silent.
+  // The largest of front-tire understeer, whole-car drift, hard or locked braking, locked rear wheels, and launch
+  // wheelspin sets the squeal, from 0 (gripping) to 1. Tires off the ground are silent. Spinning drive wheels squeal at
+  // any car speed, because their tread slides fast over the road even when the car barely moves.
   function tireSlideAmount(car) {
     if (car.lift > CAR_AIRBORNE_MIN_LIFT) return 0;
     const speedShare = clamp((Math.abs(car.speed) - SQUEAL_MIN_SPEED) / (SQUEAL_FULL_SPEED - SQUEAL_MIN_SPEED), 0, 1);
@@ -131,7 +132,7 @@
     const lockedShare = car.rearLocked ? 1 : 0;
     const loadShare = clamp(((car.tireLoadG || 0) - SQUEAL_MIN_LOAD_G) / (SQUEAL_FULL_LOAD_G - SQUEAL_MIN_LOAD_G), 0, 1);
     const understeerShare = (car.frontOverdrive || 0) * loadShare;
-    return speedShare * Math.max(understeerShare, driftShare, brakeShare, lockedShare);
+    return Math.max(speedShare * Math.max(understeerShare, driftShare, brakeShare, lockedShare), car.wheelspin || 0);
   }
 
   // A narrow band of looping noise gives the pitched hiss of rubber sliding on asphalt.
