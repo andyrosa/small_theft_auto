@@ -663,8 +663,10 @@
   }
 
   // The downtown landmark stands in one corner lot of this city block, in place of the ordinary building there.
-  const SALVO_COL = 4;
-  const SALVO_ROW = 2;
+  // The block is the downtown block east of the park block at column 2, row 3, and the west lot faces that park
+  // across the road, as the real tower faces its plaza.
+  const SALVO_COL = 3;
+  const SALVO_ROW = 3;
   const SALVO_OFFSET_X = -11.5;
   const SALVO_OFFSET_Z = -11.5;
   // The giant concrete hand rises from the south beach, this far east and this far out from the seawall.
